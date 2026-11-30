@@ -1,0 +1,26 @@
+{
+  "class": "redirect",
+  "rules": [
+    {
+      "id": "redirect.redir_proto_rel",
+      "family": "redir_proto_rel",
+      "weight": 3,
+      "view": "g",
+      "pattern": "^\\s*(?:[/\\\\]{2,}|/\\\\|\\\\/|/[%\\t\\n]\\w{0,2}/)"
+    },
+    {
+      "id": "redirect.redir_userinfo",
+      "family": "redir_userinfo",
+      "weight": 3,
+      "view": "g",
+      "pattern": "^\\s*https?:[/\\\\]*[^/\\s?#]*@"
+    },
+    {
+      "id": "redirect.redir_scheme",
+      "family": "redir_scheme",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*(?:javascript|data|vbscript):"
+    }
+  ]
+}

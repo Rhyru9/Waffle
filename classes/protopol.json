@@ -1,0 +1,19 @@
+{
+  "class": "protopol",
+  "rules": [
+    {
+      "id": "protopol.proto_key",
+      "family": "proto_key",
+      "weight": 3,
+      "view": "k",
+      "pattern": "(?:^|[\\[.])__proto__(?:$|[\\[\\].])|\\bconstructor\\s*(?:\\.|\\[\\s*['\"]?)\\s*prototype\\b|^constructor\\[prototype\\]"
+    },
+    {
+      "id": "protopol.proto_json",
+      "family": "proto_json",
+      "weight": 3,
+      "view": "n",
+      "pattern": "[\"']__proto__[\"']\\s*:|[\\[.]__proto__[\\].=]|\\bconstructor\\s*\\.\\s*prototype\\b"
+    }
+  ]
+}

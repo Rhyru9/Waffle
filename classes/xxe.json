@@ -1,0 +1,47 @@
+{
+  "class": "xxe",
+  "rules": [
+    {
+      "id": "xxe.xxe_entity",
+      "family": "xxe_entity",
+      "weight": 4,
+      "view": "n",
+      "pattern": "<!entity\\s+(?:%\\s*)?[\\w:.-]+\\s+(?:system|public)\\s+['\"]"
+    },
+    {
+      "id": "xxe.xxe_subset",
+      "family": "xxe_subset",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<!doctype\\s+[\\w:.-]+\\s*\\["
+    },
+    {
+      "id": "xxe.xxe_doctype",
+      "family": "xxe_doctype",
+      "weight": 2,
+      "view": "n",
+      "pattern": "<!doctype\\s+[\\w:.-]+\\s+(?:system|public)\\b"
+    },
+    {
+      "id": "xxe.xxe_xinclude",
+      "family": "xxe_xinclude",
+      "weight": 3,
+      "view": "n",
+      "pattern": "xmlns:xi\\s*=\\s*['\"]http://www\\.w3\\.org/2001/xinclude|<xi:include\\b"
+    },
+    {
+      "id": "xxe.xslt",
+      "family": "xslt",
+      "weight": 2,
+      "view": "n",
+      "pattern": "<xsl:(?:value-of|stylesheet|import|include|template)\\b|\\bdocument\\s*\\(\\s*['\"]|\\bsystem-property\\s*\\("
+    },
+    {
+      "id": "xxe.entity_ref",
+      "family": "entity_ref",
+      "weight": 1,
+      "view": "n",
+      "pattern": "&\\w{2,30};"
+    }
+  ]
+}

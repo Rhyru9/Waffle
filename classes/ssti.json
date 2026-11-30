@@ -1,0 +1,61 @@
+{
+  "class": "ssti",
+  "rules": [
+    {
+      "id": "ssti.tpl_arith",
+      "family": "tpl_arith",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:\\{\\{|\\$\\{|#\\{|<%=?|\\{%)\\s*[\\d(]\\s*\\d*\\s*[*+\\-/]\\s*\\d+"
+    },
+    {
+      "id": "ssti.tpl_walk",
+      "family": "tpl_walk",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:\\{\\{|\\{%)[^}]{0,80}(?:__class__|__mro__|__subclasses__|__globals__|__builtins__|__import__|\\.constructor|getclass\\(\\)|config\\.items|request\\.application|lipsum|cycler|joiner)"
+    },
+    {
+      "id": "ssti.tpl_exec",
+      "family": "tpl_exec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:\\$\\{|#\\{|\\{\\{|<%|\\{%)[^}]{0,100}(?:runtime\\.exec|processbuilder|os\\.popen|subprocess|system\\s*\\(|popen\\s*\\(|exec\\s*\\()"
+    },
+    {
+      "id": "ssti.tpl_freemarker",
+      "family": "tpl_freemarker",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<#assign\\b|freemarker\\.template\\.utility\\.execute|\\?new\\s*\\(\\s*\\)"
+    },
+    {
+      "id": "ssti.tpl_velocity",
+      "family": "tpl_velocity",
+      "weight": 3,
+      "view": "n",
+      "pattern": "#set\\s*\\(\\s*\\$\\w+\\s*=|#foreach\\s*\\(\\s*\\$\\w+"
+    },
+    {
+      "id": "ssti.tpl_erb",
+      "family": "tpl_erb",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<%[=-]?\\s*(?:system|exec|`|%x|io\\.popen|eval)"
+    },
+    {
+      "id": "ssti.expr_lang",
+      "family": "expr_lang",
+      "weight": 3,
+      "view": "n",
+      "pattern": "%\\{[^}]{1,200}\\}|\\bt\\(\\s*java\\.lang\\.\\w+\\s*\\)|#_memberaccess|\\bognlcontext\\b|\\b_memberaccess\\b"
+    },
+    {
+      "id": "ssti.tpl_delims",
+      "family": "tpl_delims",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\{\\{[^}]{1,80}\\}\\}|\\$\\{[^}]{1,80}\\}|<%[=#-]?[^%]{1,80}%>|\\{%[^%]{1,80}%\\}"
+    }
+  ]
+}

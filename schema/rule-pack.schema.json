@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wafer.invalid/rule-pack.schema.json",
+  "title": "Wafer rule pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "engineApi",
+    "status",
+    "threshold",
+    "maxPatternLength",
+    "redirectKey",
+    "classes",
+    "deferred"
+  ],
+  "properties": {
+    "name": {
+      "const": "wafer-rules"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "engineApi": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "example",
+        "research",
+        "stable"
+      ]
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "maxPatternLength": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "redirectKey": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Python re pattern for the parameter names that gate the redirect view. The engines also require its length to be at most maxPatternLength (a cross-field rule a JSON schema cannot state)."
+    },
+    "classes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "file",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^classes/[a-z][a-z0-9]*\\.json$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "description": "Listed in the order the engines use to break score ties (earliest class wins). Class ids must be unique (checked by the engines)."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "class": "nosqli",
+  "rules": [
+    {
+      "id": "nosqli.nosql_op_json",
+      "family": "nosql_op_json",
+      "weight": 3,
+      "view": "n",
+      "pattern": "[\"']\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator)[\"']\\s*:"
+    },
+    {
+      "id": "nosqli.nosql_op_bare",
+      "family": "nosql_op_bare",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\{\\s*\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr)\\s*:"
+    },
+    {
+      "id": "nosqli.nosql_op_key",
+      "family": "nosql_op_key",
+      "weight": 3,
+      "view": "k",
+      "pattern": "\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not)\\]|^\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists)$"
+    },
+    {
+      "id": "nosqli.nosql_where",
+      "family": "nosql_where",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\$where\\s*:"
+    },
+    {
+      "id": "nosqli.nosql_js",
+      "family": "nosql_js",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bthis\\.\\w+(?:\\.\\w+)*\\s*(?:\\.match\\s*\\(|==|!=|=~)|\\bdb\\.\\w+\\.(?:find|insert|update|remove|drop|aggregate)\\w*\\s*\\(|['\"]\\s*\\|\\|\\s*['\"]?1['\"]?\\s*==\\s*['\"]?1"
+    }
+  ]
+}

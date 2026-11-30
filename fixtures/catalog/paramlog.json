@@ -1,0 +1,6 @@
+{
+  "method": "POST",
+  "uri": "/users/12?q=1%20UNION%20SELECT%202",
+  "ctype": "application/json",
+  "body": "{\"name\":\"A\",\"extra\":1}"
+}

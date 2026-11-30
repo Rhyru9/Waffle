@@ -1,0 +1,69 @@
+{
+  "openapi": "3.0.3",
+  "paths": {
+    "/users/me": {
+      "get": { "operationId": "me", "parameters": [] }
+    },
+    "/users/{id}": {
+      "get": {
+        "operationId": "getUser",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true },
+          { "name": "q", "in": "query" },
+          { "name": "filter", "in": "query", "style": "deepObject" },
+          { "name": "X-Request-Id", "in": "header" },
+          { "name": "sid", "in": "cookie" }
+        ]
+      },
+      "post": {
+        "operationId": "createUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": { "type": "string" },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": { "sku": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "email": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loose": {
+      "post": {
+        "operationId": "loose",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "ok": { "type": "boolean" } } }
+            }
+          }
+        }
+      }
+    },
+    "/refs": {
+      "get": {
+        "operationId": "refs",
+        "parameters": [{ "$ref": "#/components/parameters/Missing" }]
+      }
+    }
+  }
+}

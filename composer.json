@@ -1,0 +1,29 @@
+{
+  "name": "wafer/rules",
+  "description": "Aturan penanda parameter dan mesin PHP. Bukan WAF. Belum dipublikasikan.",
+  "type": "library",
+  "license": "proprietary",
+  "version": "0.1.0",
+  "require": {
+    "php": ">=8.2",
+    "ext-mbstring": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Wafer\\": "engines/php/src/"
+    }
+  },
+  "scripts": {
+    "test": [
+      "php engines/php/test/inspect.php",
+      "php engines/php/test/raw.php",
+      "php engines/php/test/pcre.php",
+      "php engines/php/test/dialect.php",
+      "php engines/php/test/unwrap.php",
+      "php engines/php/test/badpacks.php",
+      "php engines/php/test/schema.php",
+      "php engines/php/test/linear.php",
+      "php engines/php/test/v3oracle.php"
+    ]
+  }
+}

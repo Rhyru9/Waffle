@@ -1,0 +1,26 @@
+{
+  "class": "upload",
+  "rules": [
+    {
+      "id": "upload.upload_double_ext",
+      "family": "upload_double_ext",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\.(?:jpe?g|png|gif|pdf|txt|bmp)\\.(?:php\\d?|phtml|phar|asp|aspx|jsp|jspx|cgi)\\b|\\.(?:php\\d?|phtml|phar|asp|aspx|jsp|jspx)\\.(?:jpe?g|png|gif|pdf|txt)\\b"
+    },
+    {
+      "id": "upload.upload_nullbyte",
+      "family": "upload_nullbyte",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\.(?:php\\d?|asp|aspx|jsp)\\x00"
+    },
+    {
+      "id": "upload.upload_ext",
+      "family": "upload_ext",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\.(?:php\\d?|phtml|phar|jspx?|aspx?|ashx|cer|htaccess)(?:\\x00|;|\\s|$)"
+    }
+  ]
+}

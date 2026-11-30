@@ -1,0 +1,40 @@
+{
+  "class": "crlf",
+  "rules": [
+    {
+      "id": "crlf.crlf_hi",
+      "family": "crlf_hi",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}(?:set-cookie|transfer-encoding|content-length)\\s{0,40}:"
+    },
+    {
+      "id": "crlf.crlf_lo",
+      "family": "crlf_lo",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}(?:location|content-type|host|refresh|x-[\\w-]+)\\s{0,40}:"
+    },
+    {
+      "id": "crlf.crlf_split",
+      "family": "crlf_split",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\n[^\\S\\n]{0,40}\\n[^\\S\\n]{0,40}(?:<|http/\\d)|\\nhttp/\\d\\.\\d\\s{0,40}\\d{3}"
+    },
+    {
+      "id": "crlf.mail_bcc",
+      "family": "mail_bcc",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}bcc\\s{0,40}:"
+    },
+    {
+      "id": "crlf.mail_hdr",
+      "family": "mail_hdr",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}(?:cc|to|subject)\\s{0,40}:\\s{0,40}[\\w.+-]+@[\\w.-]+"
+    }
+  ]
+}

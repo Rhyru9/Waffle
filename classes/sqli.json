@@ -1,0 +1,264 @@
+{
+  "class": "sqli",
+  "rules": [
+    {
+      "id": "sqli.cmp_generic",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:and|or)\\s*(?:\\(+\\s*)?\\d+\\s*(?:=|<>|!=|<=|>=|<|>|like|rlike|regexp)\\s*(?:\\(+\\s*)?(?:\\d|select\\b|['\"(]|\\w+\\s*\\()"
+    },
+    {
+      "id": "sqli.cmp_str",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:and|or)\\s*(?:\\(+\\s*)?(['\"])\\w*\\1\\s*(?:=|like|rlike|regexp)\\s*(?:\\(+\\s*)?['\"]"
+    },
+    {
+      "id": "sqli.select_struct",
+      "family": "subquery",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\bselect\\s+(?:\\*\\s|\\d+\\s*(?:,|from\\b|--|#|;|\\)|$)|null\\b|@@\\w+|case\\s+when\\b|\\(|[a-z_][\\w$.]*\\s*\\(|[\\w$.\"`]+\\s*,\\s*[\\w$.\"`(*]+)"
+    },
+    {
+      "id": "sqli.from_obj",
+      "family": "subquery",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\bfrom\\s+(?:[\\w$]+\\.)?[\\w$]+(?:\\s+(?:as\\s+)?\\w+)?\\s*(?:,|where\\b|limit\\b|group\\b|order\\b|having\\b|--|#|;|\\)|$)"
+    },
+    {
+      "id": "sqli.case_when",
+      "family": "conditional",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\bcase\\s+when\\b.{0,120}?\\bthen\\b"
+    },
+    {
+      "id": "sqli.func_exotic",
+      "family": "function",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:elt|make_set|load_file|randomblob|generate_series|regexp_substring|sys_context|dbms_\\w+|utl_\\w+|crypt_key)\\s*\\("
+    },
+    {
+      "id": "sqli.func_common",
+      "family": "function",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\b(?:concat(?:_ws)?|group_concat|ascii|substring|substr|ifnull|coalesce|cast|convert|char|chr|version|database)\\s*\\("
+    },
+    {
+      "id": "sqli.hex_lit",
+      "family": "function",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\b0x[0-9a-f]{4,}\\b"
+    },
+    {
+      "id": "sqli.quote_break",
+      "family": "quote",
+      "weight": 2,
+      "view": "n",
+      "pattern": "['\"]\\s*\\)*\\s*(?:and|or|union|having|;|\\|\\|)"
+    },
+    {
+      "id": "sqli.stacked2",
+      "family": "stacked",
+      "weight": 3,
+      "view": "n",
+      "pattern": ";\\s*(?:select\\s+(?:\\*|\\d|null|@@|\\w+\\s*\\(|[\\w$.]+\\s*,)|insert\\s+into\\b|update\\s+[\\w.$]+\\s+set\\b|delete\\s+from\\b|drop\\s+(?:table|database|view|index)\\b|create\\s+(?:table|user|database)\\b|alter\\s+(?:table|user)\\b|truncate\\s+table\\b|exec(?:ute)?\\s+(?:master|xp_|sp_)|declare\\s+@|waitfor\\s+delay\\b|shutdown\\b)"
+    },
+    {
+      "id": "sqli.heavy_count",
+      "family": "time",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bcount\\s*\\(\\s*\\*\\s*\\)\\s*from\\b"
+    },
+    {
+      "id": "sqli.time_heavy",
+      "family": "time",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:randomblob|dbms_pipe\\.receive_message|dbms_lock\\.sleep|generate_series)\\s*\\("
+    },
+    {
+      "id": "sqli.schema2",
+      "family": "schema",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:sysibm\\.\\w+|rdb\\$\\w+|sys\\.(?:tables|objects|columns|databases)|mysql\\.user|all_users|user_tables|all_tables|msysobjects)\\b|\\bfrom\\s+dual\\b"
+    },
+    {
+      "id": "sqli.boolean_mode",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bin\\s+boolean\\s+mode\\b"
+    },
+    {
+      "id": "sqli.concat_select",
+      "family": "subquery",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\|\\|\\s*\\(?\\s*select\\b"
+    },
+    {
+      "id": "sqli.rlike_select",
+      "family": "subquery",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:rlike|regexp)\\s*(?:\\(\\s*)?select\\b"
+    },
+    {
+      "id": "sqli.in_select",
+      "family": "subquery",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:in|any|all|exists)\\s*\\(\\s*select\\b"
+    },
+    {
+      "id": "sqli.order_group_n",
+      "family": "order",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:order|group)\\s+by\\s+\\d+\\s*(?:--|#|,|;|\\)|['\"]|$)"
+    },
+    {
+      "id": "sqli.union_all",
+      "family": "union",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bunion\\s+(?:all|distinct)\\s+select\\b"
+    },
+    {
+      "id": "sqli.sysvar",
+      "family": "schema",
+      "weight": 3,
+      "view": "n",
+      "pattern": "@@(?:version|servername|hostname|datadir|basedir|spid|language|microsoftversion|identity|global\\.\\w+)\\b"
+    },
+    {
+      "id": "sqli.mssql_proc",
+      "family": "mssql",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:xp_cmdshell|xp_regread|xp_dirtree|sp_oacreate|sp_executesql|openrowset|opendatasource)\\b"
+    },
+    {
+      "id": "sqli.mssql_exec",
+      "family": "stacked",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bexec(?:ute)?\\s+(?:master\\s*\\.\\.|sp_|xp_)"
+    },
+    {
+      "id": "sqli.empty_cmp",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"]\\s*(?:or|and)\\s+['\"]{2}|\\bor\\s*['\"]{2}\\s*=\\s*['\"]"
+    },
+    {
+      "id": "sqli.ident_cmp",
+      "family": "boolean",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:or|and)\\s+[a-z_]\\w*\\s*(?:=|<>|!=)\\s*[a-z_]\\w*\\s*(?:--|#|$)"
+    },
+    {
+      "id": "sqli.into_file",
+      "family": "fileio",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\binto\\s+(?:out|dump)file\\b|\\bload\\s+data\\s+(?:local\\s+)?infile\\b"
+    },
+    {
+      "id": "sqli.having_cmp",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bhaving\\s+\\d+\\s*=\\s*\\d+"
+    },
+    {
+      "id": "sqli.or_true",
+      "family": "boolean",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:or|and)\\s+(?:true|false|1|0)\\s*(?:--|#|/\\*|$)"
+    },
+    {
+      "id": "sqli.union",
+      "family": "union",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bunion(?:\\s+(?:all|distinct))?\\s+select(?:\\s+(?:null\\b|\\d|@@|\\w+\\s*\\()|\\s[\\w.,'\"()*\\s]+?\\sfrom\\b)"
+    },
+    {
+      "id": "sqli.time",
+      "family": "time",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:sleep|pg_sleep|benchmark)\\s*\\(|\\bwaitfor\\s+delay\\b"
+    },
+    {
+      "id": "sqli.bool_num",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:or|and)\\s+['\"]?\\d+['\"]?\\s*(?:=|<>|!=|<|>|like)\\s*['\"]?\\d+"
+    },
+    {
+      "id": "sqli.bool_str",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:or|and)\\s+(['\"])(\\w*)\\1\\s*=\\s*\\1\\2\\1?"
+    },
+    {
+      "id": "sqli.stacked",
+      "family": "stacked",
+      "weight": 3,
+      "view": "n",
+      "pattern": ";\\s*(?:select\\s.+\\sfrom\\b|insert\\s+into\\b|update\\s+\\w+\\s+set\\b|delete\\s+from\\b|drop\\s+(?:table|database)\\b|exec(?:ute)?\\s)"
+    },
+    {
+      "id": "sqli.schema",
+      "family": "schema",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\binformation_schema\\b|\\bsqlite_master\\b|\\bpg_catalog\\b|\\bsysobjects\\b"
+    },
+    {
+      "id": "sqli.error",
+      "family": "error",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:extractvalue|updatexml)\\s*\\("
+    },
+    {
+      "id": "sqli.quote_comment",
+      "family": "comment",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"]\\s*(?:--[\\s+-]*$|#\\s*$)"
+    },
+    {
+      "id": "sqli.order_by",
+      "family": "order",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"]\\s*order\\s+by\\s+\\d+|^\\s*\\d+\\s+order\\s+by\\s+\\d+\\s*(?:--[\\s+-]*|#)?$"
+    },
+    {
+      "id": "sqli.paren_comment",
+      "family": "comment",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\)\\s*(?:--[\\s+-]*$|#\\s*$)"
+    }
+  ]
+}

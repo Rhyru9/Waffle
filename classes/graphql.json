@@ -1,0 +1,19 @@
+{
+  "class": "graphql",
+  "rules": [
+    {
+      "id": "graphql.gql_introspection",
+      "family": "gql_introspection",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b__schema\\b|\\b__type\\s*\\(|\\bintrospectionquery\\b"
+    },
+    {
+      "id": "graphql.gql_op",
+      "family": "gql_op",
+      "weight": 1,
+      "view": "n",
+      "pattern": "^\\s*(?:query|mutation|subscription)\\b[^{]{0,60}\\{|^\\s*\\{\\s*\\w[\\w\\s(),:\"$!]*\\{"
+    }
+  ]
+}

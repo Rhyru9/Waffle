@@ -1,0 +1,16 @@
+# pack.json holds the sha256 of every class file, and integrity.json that of pack.json and of the locked fixtures and
+# schemas: they are hashes of exact BYTES. A checkout that turns LF into CRLF (Windows with core.autocrlf=true, some archive
+# tools and editors) changes the bytes, and both engines then refuse to load the pack. Their message says "CRLF"; this file is
+# the fix. tools/integrity.py also refuses to lock a CRLF file, so a bad checkout cannot become the new locked value.
+* text=auto eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.php text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+
+/engines/js export-ignore
+/.github export-ignore
+/.gitattributes export-ignore

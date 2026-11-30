@@ -1,0 +1,26 @@
+{
+  "class": "ldapi",
+  "rules": [
+    {
+      "id": "ldapi.ldap_break",
+      "family": "ldap_break",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\)\\s*\\(\\s*[|&!]\\s*\\(|\\*\\)\\s*\\(\\s*\\w+\\s*=\\s*\\*|\\*\\)\\(|\\)\\(\\s*(?:uid|cn|objectclass|mail|sn|userpassword)\\s*=\\s*\\*"
+    },
+    {
+      "id": "ldapi.ldap_filter",
+      "family": "ldap_filter",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\(\\s*(?:objectclass|uid|cn|samaccountname|userpassword|mail|memberof)\\s*=\\s*[^)]{0,40}\\)"
+    },
+    {
+      "id": "ldapi.ldap_wild_close",
+      "family": "ldap_wild_close",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\*\\s*\\)\\s*\\)"
+    }
+  ]
+}

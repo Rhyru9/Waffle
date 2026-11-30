@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wafer.invalid/class-file.schema.json",
+  "title": "Wafer class file (classes/<id>.json)",
+  "description": "Shape of one class file. Rules the engines enforce on top of this and a schema cannot state: class equals the id listed in pack.json; every rule id starts with '<class>.'; rule ids are unique inside the file; every pattern is at most pack.maxPatternLength UTF-16 units long and compiles (Python re dialect).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "class",
+    "rules"
+  ],
+  "properties": {
+    "class": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "family",
+          "weight",
+          "view",
+          "pattern"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*\\.[a-z0-9_]+$"
+          },
+          "family": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "view": {
+            "enum": [
+              "r",
+              "n",
+              "h",
+              "j",
+              "k",
+              "g"
+            ],
+            "description": "r raw-lower, n normalised, h html-decoded, j jndi/lookup-resolved, k key, g redirect-gated value"
+          },
+          "pattern": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  }
+}

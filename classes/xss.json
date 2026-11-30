@@ -1,0 +1,103 @@
+{
+  "class": "xss",
+  "rules": [
+    {
+      "id": "xss.tag_script",
+      "family": "tag",
+      "weight": 3,
+      "view": "h",
+      "pattern": "<\\s*/?\\s*script\\b"
+    },
+    {
+      "id": "xss.tag_event",
+      "family": "event",
+      "weight": 3,
+      "view": "h",
+      "pattern": "<[^>]{0,200}?\\bon[a-z]{3,20}\\s*="
+    },
+    {
+      "id": "xss.js_scheme",
+      "family": "scheme",
+      "weight": 3,
+      "view": "h",
+      "pattern": "\\bjavascript\\s*:|\\bvbscript\\s*:|\\bdata\\s*:\\s*text/html"
+    },
+    {
+      "id": "xss.js_scheme_split",
+      "family": "scheme",
+      "weight": 3,
+      "view": "h",
+      "pattern": "j\\s*a\\s*v\\s*a\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t\\s*:"
+    },
+    {
+      "id": "xss.css_expr",
+      "family": "css",
+      "weight": 3,
+      "view": "h",
+      "pattern": "\\b(?:expression|behavior)\\s*\\(|url\\s*\\(\\s*(?:['\"]\\s*)?javascript"
+    },
+    {
+      "id": "xss.tag_danger",
+      "family": "tag",
+      "weight": 2,
+      "view": "h",
+      "pattern": "<\\s*(?:img|svg|iframe|object|embed|body|link|meta|style|details|video|audio|marquee|input|form|math|base)\\b"
+    },
+    {
+      "id": "xss.tag_src_ext",
+      "family": "tag",
+      "weight": 1,
+      "view": "h",
+      "pattern": "<\\s*(?:iframe|embed|object)\\b[^>]{0,200}\\b(?:src|data|srcdoc)\\s*="
+    },
+    {
+      "id": "xss.attr_breakout",
+      "family": "breakout",
+      "weight": 1,
+      "view": "h",
+      "pattern": "['\"]\\s*/?>\\s*<"
+    },
+    {
+      "id": "xss.attr_event",
+      "family": "event",
+      "weight": 2,
+      "view": "h",
+      "pattern": "['\"\\s/]on[a-z]{3,20}\\s*=\\s*['\"]?\\s*[\\w.(]"
+    },
+    {
+      "id": "xss.dom_sink",
+      "family": "dom",
+      "weight": 2,
+      "view": "h",
+      "pattern": "\\bdocument\\s*\\.\\s*(?:cookie|write|location|domain)|\\bwindow\\s*\\.\\s*location|\\binnerhtml\\b"
+    },
+    {
+      "id": "xss.fromcharcode",
+      "family": "dom",
+      "weight": 2,
+      "view": "h",
+      "pattern": "\\bfromcharcode\\s*\\("
+    },
+    {
+      "id": "xss.alert_call",
+      "family": "call",
+      "weight": 1,
+      "view": "h",
+      "pattern": "\\b(?:alert|prompt|confirm)\\s*\\("
+    },
+    {
+      "id": "xss.eval_call",
+      "family": "call",
+      "weight": 1,
+      "view": "h",
+      "pattern": "\\b(?:eval|settimeout|setinterval)\\s*\\("
+    },
+    {
+      "id": "xss.entity_enc",
+      "family": "encoding",
+      "weight": 1,
+      "view": "n",
+      "pattern": "&#x?[0-9a-f]{2,6};"
+    }
+  ]
+}

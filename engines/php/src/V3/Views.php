@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+namespace Wafer\V3;
+
+use Wafer\Py\Lower;
+use Wafer\Py\Preg;
+use Wafer\Py\Html;
+use Wafer\Py\Strip;
+use Wafer\Py\Utf8;
+
+/**
+ * The six views of deteksi_luas_v3.score_classes(), built exactly as v3 builds them:
+ *   r  raw value, str.lower()            n  norm(value)               h  html.unescape(n)
+ *   j  _unwrap(n) when n has "${"        k  norm(parameter name)      g  n, but only when the (stripped)
+ *                                                                        name matches REDIRECT_KEY
+ * Two v3 behaviours are reproduced on purpose (see README "Sama dengan v3"):
+ *   - classify_kv(param, value) is classify(param . "\x1f" . value) and score_classes splits that string at the
+ *     FIRST "\x1f", so a parameter name containing "\x1f" moves the key/value boundary;
+ *   - classify(value) without a parameter ($param === null) splits the VALUE at its first "\x1f" if it has one;
+ *     without one there is no key at all: view k and g are null and their rules are skipped.
+ * k = norm(key) is NOT stripped; only the redirect gate uses strip(k).
+ * Mirrors engines/js/src/v3/views.js.
+ * Proven by: tools/check_v3.py (class, score, family AND the list of rules that fired, for all 20 classes).
+ *
+ * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string}
+ */
+final class Views
+{
+    public const SEP = "\x1f";
+
+    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string} */
+    public static function build(?string $param, string $value, string $redirectRx): array
+    {
+        $value = Utf8::scrub($value);
+        $key = null;
+        if ($param === null) {
+            $cut = strpos($value, self::SEP);
+            if ($cut !== false) {
+                $key = substr($value, 0, $cut);
+                $value = substr($value, $cut + 1);
+            }
+        } else {
+            $joined = Utf8::scrub($param) . self::SEP . $value;
+            $cut = (int) strpos($joined, self::SEP);
+            $key = substr($joined, 0, $cut);
+            $value = substr($joined, $cut + 1);
+        }
+        $k = $key === null ? null : Norm::norm($key);
+        $n = Norm::norm($value);
+        return [
+            "r" => Lower::lower($value),
+            "n" => $n,
+            "h" => Html::unescape($n),
+            "j" => str_contains($n, '${') ? Unwrap::unwrap($n) : $n,
+            "k" => $k,
+            "g" => $k !== null && Preg::matches($redirectRx, Strip::strip($k), "redirectKey") ? $n : null,
+        ];
+    }
+}

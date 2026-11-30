@@ -1,0 +1,30 @@
+{
+  "name": "@wafer/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mesin inspeksi untuk paket aturan wafer. Bukan WAF.",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "probe",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "@wafer/rules": "0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@wafer/rules": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

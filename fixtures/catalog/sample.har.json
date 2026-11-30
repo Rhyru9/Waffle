@@ -1,0 +1,15 @@
+{
+  "log": {
+    "entries": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://shop.example/users/12?q=kaos",
+          "headers": [{ "name": "X-Request-Id", "value": "abc" }],
+          "cookies": [{ "name": "sid", "value": "s1" }],
+          "postData": { "mimeType": "application/json", "text": "{\"name\":\"A\",\"items\":[{\"sku\":\"KAOS-01\"}]}" }
+        }
+      }
+    ]
+  }
+}

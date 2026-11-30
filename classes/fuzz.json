@@ -1,0 +1,19 @@
+{
+  "class": "fuzz",
+  "rules": [
+    {
+      "id": "fuzz.fmtstr",
+      "family": "fmtstr",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:%\\d*\\$?[snxp]){3,}"
+    },
+    {
+      "id": "fuzz.overflow",
+      "family": "overflow",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(.)\\1{255}"
+    }
+  ]
+}

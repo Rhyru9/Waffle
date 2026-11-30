@@ -1,0 +1,33 @@
+{
+  "class": "xpathi",
+  "rules": [
+    {
+      "id": "xpathi.xpath_func",
+      "family": "xpath_func",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:string-length|normalize-space|substring-before|substring-after|local-name|namespace-uri)\\s*\\(|\\bname\\s*\\(\\s*(?:\\.\\.?/?|/\\*)"
+    },
+    {
+      "id": "xpathi.xpath_axis",
+      "family": "xpath_axis",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:ancestor|descendant|following|preceding|parent|child|self|attribute)(?:-or-self|-sibling)?::"
+    },
+    {
+      "id": "xpathi.xpath_union",
+      "family": "xpath_union",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\]\\s*\\|\\s*/{1,2}\\w"
+    },
+    {
+      "id": "xpathi.xpath_count",
+      "family": "xpath_count",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\bcount\\s*\\(\\s*/"
+    }
+  ]
+}

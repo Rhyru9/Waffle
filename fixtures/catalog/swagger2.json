@@ -1,0 +1,14 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/login": {
+      "post": {
+        "operationId": "login",
+        "parameters": [
+          { "name": "email", "in": "formData", "type": "string" },
+          { "name": "body", "in": "body", "schema": { "type": "object", "properties": { "otp": { "type": "string" } } } }
+        ]
+      }
+    }
+  }
+}

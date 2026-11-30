@@ -1,0 +1,75 @@
+{
+  "class": "deser",
+  "rules": [
+    {
+      "id": "deser.java_b64",
+      "family": "java_b64",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bro0ab[\\w+/=]{8,}"
+    },
+    {
+      "id": "deser.java_hex",
+      "family": "java_hex",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\baced0005\\b"
+    },
+    {
+      "id": "deser.php_serial",
+      "family": "php_serial",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bo:\\d+:\"[\\w\\\\]+\":\\d+:\\{"
+    },
+    {
+      "id": "deser.php_array",
+      "family": "php_array",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\ba:\\d+:\\{(?:i|s):\\d+"
+    },
+    {
+      "id": "deser.pickle_b64",
+      "family": "pickle_b64",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:gasv|gaj[a-z])[\\w+/=]{12,}"
+    },
+    {
+      "id": "deser.pickle_op",
+      "family": "pickle_op",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bc(?:posix|os|subprocess|builtins|__builtin__)\\n(?:system|popen|exec|eval|getoutput)\\b|\\b__reduce__\\b"
+    },
+    {
+      "id": "deser.dotnet_b64",
+      "family": "dotnet_b64",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\baaeaaad/{4,}"
+    },
+    {
+      "id": "deser.gadget_names",
+      "family": "gadget_names",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\b(?:commonscollections\\d?|commonsbeanutils|transformedmap|invokertransformer|chainedtransformer|templatesimpl|annotationinvocationhandler|objectdatasourceinstance|typeconfusedelegate)\\b"
+    },
+    {
+      "id": "deser.yaml_tag",
+      "family": "yaml_tag",
+      "weight": 3,
+      "view": "n",
+      "pattern": "!!(?:python/object(?:/apply|/new)?|java\\.\\w+|javax\\.\\w+|ruby/object)\\b"
+    },
+    {
+      "id": "deser.json_type",
+      "family": "json_type",
+      "weight": 3,
+      "view": "n",
+      "pattern": "[\"']@type[\"']\\s*:\\s*[\"'](?:java|javax|com\\.sun|org\\.apache|org\\.springframework|com\\.alibaba)|[\"']\\$type[\"']\\s*:\\s*[\"']system\\."
+    }
+  ]
+}

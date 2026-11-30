@@ -1,0 +1,26 @@
+{
+  "class": "jndi",
+  "rules": [
+    {
+      "id": "jndi.jndi_scheme",
+      "family": "jndi_scheme",
+      "weight": 4,
+      "view": "j",
+      "pattern": "\\$\\{\\s*jndi\\s*:\\s*(?:ldaps?|rmi|dns|iiop|corba|nis|nds|https?)\\b"
+    },
+    {
+      "id": "jndi.jndi_bare",
+      "family": "jndi_bare",
+      "weight": 2,
+      "view": "j",
+      "pattern": "\\bjndi\\s*:\\s*(?:ldaps?|rmi|dns)://"
+    },
+    {
+      "id": "jndi.log4j_lookup",
+      "family": "log4j_lookup",
+      "weight": 2,
+      "view": "j",
+      "pattern": "\\$\\{\\s*(?:env|sys|java|ctx|bundle|k8s|docker|web|main|log4j)\\s*:\\s*[\\w.:-]+\\}"
+    }
+  ]
+}

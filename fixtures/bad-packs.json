@@ -1,0 +1,1890 @@
+{
+ "about": "Packs that both engines (engines/js/test/pack-bad.test.js and engines/php/test/badpacks.php) must reject, or accept, in the same way. Each case starts from a copy of the real pack, applies `steps`, then recomputes locks as `relock` says (none: leave them stale; integrity: integrity.json only; all: class hashes in pack.json and integrity.json). `error`: a string both engines must contain in their message, null: any rejection (message text is engine specific), false: the pack must load. `schema`: what schema/rule-pack.schema.json + schema/class-file.schema.json say about the mutated JSON (tools/check_schema.py): reject, allow (a rule only the code enforces), n/a (not expressible: hashes, files, symlinks). Steps: set/delete (path into the JSON), append (copy of the value at `from`), swap, write (whole file), prefix, crlf (every line ending of the file becomes CRLF, like a Windows checkout with core.autocrlf=true), remove, symlink (file becomes a link to a copy outside the pack).",
+ "cases": [
+  {
+   "name": "clean copy, locks recomputed",
+   "steps": [],
+   "relock": "all",
+   "error": false,
+   "schema": "allow"
+  },
+  {
+   "name": "deferred list with an entry",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ],
+     "value": [
+      {
+       "id": "x",
+       "reason": "belum diaudit"
+      }
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": false,
+   "schema": "allow"
+  },
+  {
+   "name": "class order swapped",
+   "steps": [
+    {
+     "op": "swap",
+     "file": "pack.json",
+     "path": [
+      "classes"
+     ],
+     "a": 0,
+     "b": 1
+    }
+   ],
+   "relock": "integrity",
+   "error": false,
+   "schema": "allow"
+  },
+  {
+   "name": "threshold 1 and 4 are the limits",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": 4
+    }
+   ],
+   "relock": "integrity",
+   "error": false,
+   "schema": "allow"
+  },
+  {
+   "name": "maxPatternLength 2000",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "maxPatternLength"
+     ],
+     "value": 2000
+    }
+   ],
+   "relock": "integrity",
+   "error": false,
+   "schema": "allow"
+  },
+  {
+   "name": "extra key in pack.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "integrity",
+   "error": "kunci pack.json ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "deferred missing",
+   "steps": [
+    {
+     "op": "delete",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": "kunci pack.json ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "pack.json is a list",
+   "steps": [
+    {
+     "op": "write",
+     "file": "pack.json",
+     "text": "[]\n"
+    }
+   ],
+   "relock": "integrity",
+   "error": "kunci pack.json ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "version \"1.0\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "version"
+     ],
+     "value": "1.0"
+    }
+   ],
+   "relock": "integrity",
+   "error": "versi ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "version \"v1.0.0\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "version"
+     ],
+     "value": "v1.0.0"
+    }
+   ],
+   "relock": "integrity",
+   "error": "versi ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "version 100",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "version"
+     ],
+     "value": 100
+    }
+   ],
+   "relock": "integrity",
+   "error": "versi ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "version \"1.0.0.0\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "version"
+     ],
+     "value": "1.0.0.0"
+    }
+   ],
+   "relock": "integrity",
+   "error": "versi ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "version \"1.0.0\\n\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "version"
+     ],
+     "value": "1.0.0\n"
+    }
+   ],
+   "relock": "integrity",
+   "error": "versi ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "version \"\\u0661.\\u0660.\\u0660\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "version"
+     ],
+     "value": "١.٠.٠"
+    }
+   ],
+   "relock": "integrity",
+   "error": "versi ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "name changed",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "name"
+     ],
+     "value": "other"
+    }
+   ],
+   "relock": "integrity",
+   "error": "nama paket ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "engineApi 2",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "engineApi"
+     ],
+     "value": 2
+    }
+   ],
+   "relock": "integrity",
+   "error": "engineApi tidak didukung",
+   "schema": "reject"
+  },
+  {
+   "name": "engineApi 0",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "engineApi"
+     ],
+     "value": 0
+    }
+   ],
+   "relock": "integrity",
+   "error": "engineApi tidak didukung",
+   "schema": "reject"
+  },
+  {
+   "name": "engineApi \"1\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "engineApi"
+     ],
+     "value": "1"
+    }
+   ],
+   "relock": "integrity",
+   "error": "engineApi tidak didukung",
+   "schema": "reject"
+  },
+  {
+   "name": "engineApi null",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "engineApi"
+     ],
+     "value": null
+    }
+   ],
+   "relock": "integrity",
+   "error": "engineApi tidak didukung",
+   "schema": "reject"
+  },
+  {
+   "name": "status unknown",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "status"
+     ],
+     "value": "beta"
+    }
+   ],
+   "relock": "integrity",
+   "error": "status ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "threshold 0",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": 0
+    }
+   ],
+   "relock": "integrity",
+   "error": "ambang ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "threshold 5",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": 5
+    }
+   ],
+   "relock": "integrity",
+   "error": "ambang ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "threshold 3.5",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": 3.5
+    }
+   ],
+   "relock": "integrity",
+   "error": "ambang ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "threshold \"3\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": "3"
+    }
+   ],
+   "relock": "integrity",
+   "error": "ambang ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "threshold null",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": null
+    }
+   ],
+   "relock": "integrity",
+   "error": "ambang ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "maxPatternLength 19",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "maxPatternLength"
+     ],
+     "value": 19
+    }
+   ],
+   "relock": "integrity",
+   "error": "maxPatternLength ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "maxPatternLength 2001",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "maxPatternLength"
+     ],
+     "value": 2001
+    }
+   ],
+   "relock": "integrity",
+   "error": "maxPatternLength ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "maxPatternLength \"500\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "maxPatternLength"
+     ],
+     "value": "500"
+    }
+   ],
+   "relock": "integrity",
+   "error": "maxPatternLength ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "maxPatternLength 20.5",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "maxPatternLength"
+     ],
+     "value": 20.5
+    }
+   ],
+   "relock": "integrity",
+   "error": "maxPatternLength ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "redirectKey empty",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "redirectKey"
+     ],
+     "value": ""
+    }
+   ],
+   "relock": "integrity",
+   "error": "redirectKey ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "redirectKey not a string",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "redirectKey"
+     ],
+     "value": 7
+    }
+   ],
+   "relock": "integrity",
+   "error": "redirectKey ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "redirectKey longer than maxPatternLength",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "maxPatternLength"
+     ],
+     "value": 20
+    },
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "redirectKey"
+     ],
+     "value": "^(?:next|url|uri|redirect)$"
+    }
+   ],
+   "relock": "integrity",
+   "error": "redirectKey ditolak",
+   "schema": "allow",
+   "note": "cross-field rule, only the code can check it"
+  },
+  {
+   "name": "classes empty",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes"
+     ],
+     "value": []
+    }
+   ],
+   "relock": "integrity",
+   "error": "daftar kelas kosong",
+   "schema": "reject"
+  },
+  {
+   "name": "classes not a list",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes"
+     ],
+     "value": {
+      "a": 1
+     }
+    }
+   ],
+   "relock": "integrity",
+   "error": "daftar kelas kosong",
+   "schema": "reject"
+  },
+  {
+   "name": "deferred not a list",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ],
+     "value": {}
+    }
+   ],
+   "relock": "integrity",
+   "error": "deferred ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "deferred entry without reason",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ],
+     "value": [
+      {
+       "id": "x"
+      }
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": "deferred ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "deferred entry with empty id",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ],
+     "value": [
+      {
+       "id": "",
+       "reason": "r"
+      }
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": "deferred ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "deferred entry with empty reason",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ],
+     "value": [
+      {
+       "id": "x",
+       "reason": ""
+      }
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": "alasan deferred kosong",
+   "schema": "reject"
+  },
+  {
+   "name": "deferred entry with extra key",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "deferred"
+     ],
+     "value": [
+      {
+       "id": "x",
+       "reason": "r",
+       "n": 1
+      }
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": "deferred ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class entry with extra key",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class id with uppercase",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "id"
+     ],
+     "value": "Sqli"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class id with a trailing newline",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "id"
+     ],
+     "value": "sqli\n"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class id with a dash",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "id"
+     ],
+     "value": "sql-i"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class file classes/../fixtures/inspect.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "file"
+     ],
+     "value": "classes/../fixtures/inspect.json"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class file /etc/passwd",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "file"
+     ],
+     "value": "/etc/passwd"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class file classes/sqli.JSON",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "file"
+     ],
+     "value": "classes/sqli.JSON"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class file classes/sub/sqli.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "file"
+     ],
+     "value": "classes/sub/sqli.json"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class file https://x.test/sqli.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "file"
+     ],
+     "value": "https://x.test/sqli.json"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class file classes\\sqli.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "file"
+     ],
+     "value": "classes\\sqli.json"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class sha256 uppercase",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "sha256"
+     ],
+     "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "class sha256 too short",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "classes",
+      0,
+      "sha256"
+     ],
+     "value": "ab"
+    }
+   ],
+   "relock": "integrity",
+   "error": "entri kelas ditolak",
+   "schema": "reject"
+  },
+  {
+   "name": "same class listed twice",
+   "steps": [
+    {
+     "op": "append",
+     "file": "pack.json",
+     "path": [
+      "classes"
+     ],
+     "from": [
+      "classes",
+      0
+     ]
+    }
+   ],
+   "relock": "integrity",
+   "error": "kelas ganda: sqli",
+   "schema": "allow"
+  },
+  {
+   "name": "class file names another class",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "class"
+     ],
+     "value": "xss"
+    }
+   ],
+   "relock": "all",
+   "error": "kelas di berkas bukan sqli",
+   "schema": "allow"
+  },
+  {
+   "name": "class file is a list",
+   "steps": [
+    {
+     "op": "write",
+     "file": "classes/sqli.json",
+     "text": "[]\n"
+    }
+   ],
+   "relock": "all",
+   "error": "kelas di berkas bukan sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "extra key in a class file",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "all",
+   "error": "kunci kelas ditolak: sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "class without rules",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules"
+     ],
+     "value": []
+    }
+   ],
+   "relock": "all",
+   "error": "kelas kosong: sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "rules is not a list",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules"
+     ],
+     "value": {
+      "a": 1
+     }
+    }
+   ],
+   "relock": "all",
+   "error": "kelas kosong: sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "rule with an extra key",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "all",
+   "error": "kunci aturan ditolak: sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "rule without family",
+   "steps": [
+    {
+     "op": "delete",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "family"
+     ]
+    }
+   ],
+   "relock": "all",
+   "error": "kunci aturan ditolak: sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "rule is a string",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0
+     ],
+     "value": "x"
+    }
+   ],
+   "relock": "all",
+   "error": "kunci aturan ditolak: sqli",
+   "schema": "reject"
+  },
+  {
+   "name": "rule id of another class",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "id"
+     ],
+     "value": "xss.cmp_generic"
+    }
+   ],
+   "relock": "all",
+   "error": "id aturan ditolak: xss.cmp_generic",
+   "schema": "allow",
+   "note": "the prefix must equal the class: cross-field"
+  },
+  {
+   "name": "rule id uppercase",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "id"
+     ],
+     "value": "sqli.Cmp"
+    }
+   ],
+   "relock": "all",
+   "error": "id aturan ditolak: sqli.Cmp",
+   "schema": "reject"
+  },
+  {
+   "name": "rule id without a dot",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "id"
+     ],
+     "value": "sqlicmp"
+    }
+   ],
+   "relock": "all",
+   "error": "id aturan ditolak: sqlicmp",
+   "schema": "reject"
+  },
+  {
+   "name": "rule id not a string",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "id"
+     ],
+     "value": 5
+    }
+   ],
+   "relock": "all",
+   "error": "id aturan ditolak: 5",
+   "schema": "reject"
+  },
+  {
+   "name": "two rules with one id",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0
+     ],
+     "value": {
+      "id": "sqli.dup_probe",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "union\\s+select"
+     }
+    },
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      1
+     ],
+     "value": {
+      "id": "sqli.dup_probe",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "union\\s+select"
+     }
+    }
+   ],
+   "relock": "all",
+   "error": "id ganda: sqli.dup_probe",
+   "schema": "allow",
+   "note": "uniqueness across a list of objects"
+  },
+  {
+   "name": "family with a space",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "family"
+     ],
+     "value": "bad family"
+    }
+   ],
+   "relock": "all",
+   "error": "family ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "family empty",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "family"
+     ],
+     "value": ""
+    }
+   ],
+   "relock": "all",
+   "error": "family ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "weight 0",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "weight"
+     ],
+     "value": 0
+    }
+   ],
+   "relock": "all",
+   "error": "bobot ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "weight 5",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "weight"
+     ],
+     "value": 5
+    }
+   ],
+   "relock": "all",
+   "error": "bobot ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "weight 2.5",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "weight"
+     ],
+     "value": 2.5
+    }
+   ],
+   "relock": "all",
+   "error": "bobot ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "weight \"3\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "weight"
+     ],
+     "value": "3"
+    }
+   ],
+   "relock": "all",
+   "error": "bobot ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "weight null",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "weight"
+     ],
+     "value": null
+    }
+   ],
+   "relock": "all",
+   "error": "bobot ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "view \"z\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "view"
+     ],
+     "value": "z"
+    }
+   ],
+   "relock": "all",
+   "error": "view ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "view \"R\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "view"
+     ],
+     "value": "R"
+    }
+   ],
+   "relock": "all",
+   "error": "view ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "view \"\"",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "view"
+     ],
+     "value": ""
+    }
+   ],
+   "relock": "all",
+   "error": "view ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "view null",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "view"
+     ],
+     "value": null
+    }
+   ],
+   "relock": "all",
+   "error": "view ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "view 1",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "view"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "all",
+   "error": "view ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "pattern empty",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": ""
+    }
+   ],
+   "relock": "all",
+   "error": "pola ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "pattern not a string",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": 5
+    }
+   ],
+   "relock": "all",
+   "error": "pola ditolak: sqli.cmp_generic",
+   "schema": "reject"
+  },
+  {
+   "name": "pattern longer than maxPatternLength",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "relock": "all",
+   "error": "pola ditolak: sqli.cmp_generic",
+   "schema": "allow",
+   "note": "schema caps at 2000; the pack's own maxPatternLength is cross-field"
+  },
+  {
+   "name": "pattern of 500 UTF-16 units is accepted",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "relock": "all",
+   "error": false,
+   "schema": "allow"
+  },
+  {
+   "name": "pattern of 250 astral characters is 500 units",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    }
+   ],
+   "relock": "all",
+   "error": false,
+   "schema": "allow",
+   "note": "length counts UTF-16 code units in both engines"
+  },
+  {
+   "name": "pattern of 251 astral characters is 502 units",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    }
+   ],
+   "relock": "all",
+   "error": "pola ditolak: sqli.cmp_generic",
+   "schema": "allow"
+  },
+  {
+   "name": "pattern that is not a regular expression",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "pattern"
+     ],
+     "value": "(unclosed"
+    }
+   ],
+   "relock": "all",
+   "error": null,
+   "schema": "allow",
+   "note": "message differs between the engines (compile error text)"
+  },
+  {
+   "name": "extra key in integrity.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "none",
+   "error": "integrity.json bentuknya salah",
+   "schema": "n/a"
+  },
+  {
+   "name": "integrity.json without files",
+   "steps": [
+    {
+     "op": "delete",
+     "file": "integrity.json",
+     "path": [
+      "files"
+     ]
+    }
+   ],
+   "relock": "none",
+   "error": "integrity.json bentuknya salah",
+   "schema": "n/a"
+  },
+  {
+   "name": "algorithm md5",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "algorithm"
+     ],
+     "value": "md5"
+    }
+   ],
+   "relock": "none",
+   "error": "algoritma integrity ditolak",
+   "schema": "n/a"
+  },
+  {
+   "name": "files empty",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "files"
+     ],
+     "value": {}
+    }
+   ],
+   "relock": "none",
+   "error": "integrity.json tidak mengunci fixtures/inspect.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "files lacks the schema",
+   "steps": [
+    {
+     "op": "delete",
+     "file": "integrity.json",
+     "path": [
+      "files",
+      "schema/rule-pack.schema.json"
+     ]
+    }
+   ],
+   "relock": "none",
+   "error": "integrity.json tidak mengunci schema/rule-pack.schema.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "files is a list",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "files"
+     ],
+     "value": [
+      "fixtures/inspect.json"
+     ]
+    }
+   ],
+   "relock": "none",
+   "error": "integrity.json: files ditolak",
+   "schema": "n/a"
+  },
+  {
+   "name": "pack hash is not a string",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "pack"
+     ],
+     "value": 5
+    }
+   ],
+   "relock": "none",
+   "error": "pack.json tidak cocok dengan integrity.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "pack.json changed after locking",
+   "steps": [
+    {
+     "op": "set",
+     "file": "pack.json",
+     "path": [
+      "threshold"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "none",
+   "error": "pack.json tidak cocok dengan integrity.json",
+   "schema": "allow"
+  },
+  {
+   "name": "locked fixture changed",
+   "steps": [
+    {
+     "op": "write",
+     "file": "fixtures/inspect.json",
+     "text": "{}\n"
+    }
+   ],
+   "relock": "none",
+   "error": "berkas tidak cocok dengan integrity: fixtures/inspect.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "locked schema changed",
+   "steps": [
+    {
+     "op": "write",
+     "file": "schema/rule-pack.schema.json",
+     "text": "{}\n"
+    }
+   ],
+   "relock": "none",
+   "error": "berkas tidak cocok dengan integrity: schema/rule-pack.schema.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "class file changed, pack.json not updated",
+   "steps": [
+    {
+     "op": "set",
+     "file": "classes/sqli.json",
+     "path": [
+      "rules",
+      0,
+      "weight"
+     ],
+     "value": 1
+    }
+   ],
+   "relock": "integrity",
+   "error": "hash tidak cocok: classes/sqli.json",
+   "schema": "allow"
+  },
+  {
+   "name": "locked path ../outside.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "files",
+      "../outside.json"
+     ],
+     "value": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "relock": "none",
+   "error": "path ditolak: ../outside.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "locked path /etc/passwd",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "files",
+      "/etc/passwd"
+     ],
+     "value": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "relock": "none",
+   "error": "path ditolak: /etc/passwd",
+   "schema": "n/a"
+  },
+  {
+   "name": "locked path https://x.test/a.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "files",
+      "https://x.test/a.json"
+     ],
+     "value": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "relock": "none",
+   "error": "path ditolak: https://x.test/a.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "locked path a\\b.json",
+   "steps": [
+    {
+     "op": "set",
+     "file": "integrity.json",
+     "path": [
+      "files",
+      "a\\b.json"
+     ],
+     "value": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "relock": "none",
+   "error": "path ditolak: a\\b.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "class file is a symlink to a file outside the pack",
+   "steps": [
+    {
+     "op": "symlink",
+     "file": "classes/sqli.json"
+    }
+   ],
+   "relock": "all",
+   "error": "path keluar paket: classes/sqli.json",
+   "schema": "n/a",
+   "note": "the hash matches (computed through the link); only the real-path check stops it"
+  },
+  {
+   "name": "locked fixture is a symlink to a file outside the pack",
+   "steps": [
+    {
+     "op": "symlink",
+     "file": "fixtures/inspect.json"
+    }
+   ],
+   "relock": "all",
+   "error": "path keluar paket: fixtures/inspect.json",
+   "schema": "n/a"
+  },
+  {
+   "name": "class file missing",
+   "steps": [
+    {
+     "op": "remove",
+     "file": "classes/sqli.json"
+    }
+   ],
+   "relock": "integrity",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "locked fixture missing",
+   "steps": [
+    {
+     "op": "remove",
+     "file": "fixtures/inspect.json"
+    }
+   ],
+   "relock": "none",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "pack.json is not JSON",
+   "steps": [
+    {
+     "op": "write",
+     "file": "pack.json",
+     "text": "{nope"
+    }
+   ],
+   "relock": "integrity",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "pack.json starts with a byte order mark",
+   "steps": [
+    {
+     "op": "prefix",
+     "file": "pack.json",
+     "text": "﻿"
+    }
+   ],
+   "relock": "integrity",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "class file is not JSON",
+   "steps": [
+    {
+     "op": "write",
+     "file": "classes/sqli.json",
+     "text": "{nope"
+    }
+   ],
+   "relock": "all",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "integrity.json is not JSON",
+   "steps": [
+    {
+     "op": "write",
+     "file": "integrity.json",
+     "text": "{nope"
+    }
+   ],
+   "relock": "none",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "pack.json missing",
+   "steps": [
+    {
+     "op": "remove",
+     "file": "pack.json"
+    }
+   ],
+   "relock": "none",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "integrity.json missing",
+   "steps": [
+    {
+     "op": "remove",
+     "file": "integrity.json"
+    }
+   ],
+   "relock": "none",
+   "error": null,
+   "schema": "n/a"
+  },
+  {
+   "name": "class file checked out with CRLF line endings, hashes untouched",
+   "steps": [
+    {
+     "op": "crlf",
+     "file": "classes/sqli.json"
+    }
+   ],
+   "relock": "none",
+   "error": "CRLF",
+   "schema": "n/a"
+  },
+  {
+   "name": "locked fixture checked out with CRLF line endings, hashes untouched",
+   "steps": [
+    {
+     "op": "crlf",
+     "file": "fixtures/inspect.json"
+    }
+   ],
+   "relock": "none",
+   "error": "CRLF",
+   "schema": "n/a"
+  },
+  {
+   "name": "pack.json checked out with CRLF line endings, hashes untouched",
+   "steps": [
+    {
+     "op": "crlf",
+     "file": "pack.json"
+    }
+   ],
+   "relock": "none",
+   "error": "CRLF",
+   "schema": "n/a"
+  },
+  {
+   "name": "class file with CRLF line endings and locks recomputed is just a valid pack",
+   "steps": [
+    {
+     "op": "crlf",
+     "file": "classes/sqli.json"
+    }
+   ],
+   "relock": "all",
+   "error": false,
+   "schema": "n/a"
+  }
+ ]
+}

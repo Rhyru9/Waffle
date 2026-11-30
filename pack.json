@@ -1,0 +1,112 @@
+{
+  "name": "wafer-rules",
+  "version": "0.1.0",
+  "engineApi": 1,
+  "status": "research",
+  "threshold": 3,
+  "maxPatternLength": 500,
+  "redirectKey": "^(?:next|url|uri|redirect(?:_?(?:uri|url|to))?|return(?:_?(?:to|url|path))?|continue|dest(?:ination)?|goto|target|forward|callback|back|returnurl|redirecturl)$",
+  "classes": [
+    {
+      "id": "sqli",
+      "file": "classes/sqli.json",
+      "sha256": "5cb2bf6bcef582cb7b813a78a9b18e36dd67d36cf2e38b6b13e302a67315c5aa"
+    },
+    {
+      "id": "cmdi",
+      "file": "classes/cmdi.json",
+      "sha256": "4aa437bd6ee608de80049166ddd9d8bd26284b8a4dec30928a038964ffd5dbf3"
+    },
+    {
+      "id": "xss",
+      "file": "classes/xss.json",
+      "sha256": "5ee3d3a4dae21d76ea5e5e18f36061ca83bf47e5fbd8824766004aba861a42dd"
+    },
+    {
+      "id": "traversal",
+      "file": "classes/traversal.json",
+      "sha256": "88947a674059ea25fcffe9e8825017f636e3f0a87a5c228f9c422d0576f759f9"
+    },
+    {
+      "id": "ssti",
+      "file": "classes/ssti.json",
+      "sha256": "57787a9683971ef25a60df14aa3da56063d07a3339649c2aef077d320e7b6a41"
+    },
+    {
+      "id": "ssrf",
+      "file": "classes/ssrf.json",
+      "sha256": "04eff6cfb1ffaba253681598effcb9f4c223d0677c25298af6552601320c1d69"
+    },
+    {
+      "id": "xxe",
+      "file": "classes/xxe.json",
+      "sha256": "84790d68d66715e6e38dba915850e86aa4ecd4124ff016c02494e118bb809a0e"
+    },
+    {
+      "id": "nosqli",
+      "file": "classes/nosqli.json",
+      "sha256": "0aff4d8f530e36d4025c79ddfaa839abbc16956ca617aa1b61f5af4c1bed0ebb"
+    },
+    {
+      "id": "ldapi",
+      "file": "classes/ldapi.json",
+      "sha256": "0e344c5ac83049005fb37ca7a1d6e038fa2411bcbb32b573ab0d011bef22e1b6"
+    },
+    {
+      "id": "xpathi",
+      "file": "classes/xpathi.json",
+      "sha256": "74dca047992f8e403b92b6ddb48226d6853960394ef9762f3e4d292bbad7abd5"
+    },
+    {
+      "id": "crlf",
+      "file": "classes/crlf.json",
+      "sha256": "98cd436b2f841e50f9dd360a6c888427fcacc32975bb6549dd22854a48aebdcd"
+    },
+    {
+      "id": "jndi",
+      "file": "classes/jndi.json",
+      "sha256": "3112f640608e5dc1b5ad21df0ae5d4d9a90ace8c8da56e9f4403fbf34fc69527"
+    },
+    {
+      "id": "deser",
+      "file": "classes/deser.json",
+      "sha256": "3e125978db44850be2d078e770ddf896dc3cc78f20ff05f153d8ea1694979f78"
+    },
+    {
+      "id": "codei",
+      "file": "classes/codei.json",
+      "sha256": "c30f18114858c54661aab6e6d3cfde47c41dc8c28c39e59f5d0b9053336540e3"
+    },
+    {
+      "id": "upload",
+      "file": "classes/upload.json",
+      "sha256": "eb56484582589901f4d544f48244117e66dc72c75cd85afd7af076a39c984c3c"
+    },
+    {
+      "id": "protopol",
+      "file": "classes/protopol.json",
+      "sha256": "ae4ea8adb83ff26fdb6bf728b9891ef7fb08a6c228be9631115c96c8ee249ee8"
+    },
+    {
+      "id": "graphql",
+      "file": "classes/graphql.json",
+      "sha256": "1642a3e1675d52c130cc5ba5ad28687e07c4aa1c4ae2fc5d1df7d73de49e4121"
+    },
+    {
+      "id": "csvi",
+      "file": "classes/csvi.json",
+      "sha256": "e92c62951eddf23252f4a54e46c4b09712341f7367e6a29d6d2c9a7feccc4208"
+    },
+    {
+      "id": "fuzz",
+      "file": "classes/fuzz.json",
+      "sha256": "19741e5eace9f5b4029b464bbb80021eceab6427fcb2e72a6c0b7e018f668fd7"
+    },
+    {
+      "id": "redirect",
+      "file": "classes/redirect.json",
+      "sha256": "a678e7ded642e7b788f064d4840fcf8358428a385c6e5c46121ec25f694f17ee"
+    }
+  ],
+  "deferred": []
+}

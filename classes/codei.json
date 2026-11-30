@@ -1,0 +1,54 @@
+{
+  "class": "codei",
+  "rules": [
+    {
+      "id": "codei.php_open",
+      "family": "php_open",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<\\?\\s*php\\b|<\\?="
+    },
+    {
+      "id": "codei.php_eval",
+      "family": "php_eval",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:eval|assert)\\s*\\(\\s*(?:\\$_(?:get|post|request|cookie)|base64_decode|gzinflate|str_rot13|['\"])"
+    },
+    {
+      "id": "codei.js_node",
+      "family": "js_node",
+      "weight": 4,
+      "view": "n",
+      "pattern": "\\brequire\\s*\\(\\s*['\"](?:child_process|fs|os|vm|net|http)['\"]\\s*\\)|\\bprocess\\.(?:mainmodule|binding)\\b|\\bchild_process\\b|\\bconstructor\\s*\\.\\s*constructor\\s*\\("
+    },
+    {
+      "id": "codei.py_inject",
+      "family": "py_inject",
+      "weight": 4,
+      "view": "n",
+      "pattern": "\\b__import__\\s*\\(\\s*['\"]\\w+['\"]\\s*\\)|\\bos\\.(?:system|popen)\\s*\\(|\\bsubprocess\\.(?:popen|call|run|check_output)\\s*\\("
+    },
+    {
+      "id": "codei.ruby_exec",
+      "family": "ruby_exec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bkernel\\.(?:system|exec|spawn)\\b|\\bio\\.popen\\s*\\(|%x[\\[({]"
+    },
+    {
+      "id": "codei.java_rt",
+      "family": "java_rt",
+      "weight": 4,
+      "view": "n",
+      "pattern": "\\bruntime\\.getruntime\\(\\)\\.exec|\\bprocessbuilder\\s*\\(|\\bjava\\.lang\\.(?:runtime|processbuilder)\\b|\\bclass\\.forname\\s*\\(|\\bjavax\\.script\\.scriptengine"
+    },
+    {
+      "id": "codei.ssi_directive",
+      "family": "ssi_directive",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<!--\\s*#\\s*(?:exec|include|echo|config|printenv|fsize|flastmod|set)\\b"
+    }
+  ]
+}

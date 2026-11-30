@@ -1,0 +1,103 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: version fields match
+        run: |
+          node --input-type=module -e '
+            import { readFile } from "node:fs/promises";
+            const pack = JSON.parse(await readFile("pack.json", "utf8"));
+            const npm = JSON.parse(await readFile("package.json", "utf8"));
+            const composer = JSON.parse(await readFile("composer.json", "utf8"));
+            const core = JSON.parse(await readFile("engines/js/package.json", "utf8"));
+            if (new Set([pack.version, npm.version, composer.version, core.version]).size !== 1) {
+              throw new Error("versi tidak sama");
+            }
+            if (npm.private !== true || core.private !== true) {
+              throw new Error("paket masih private");
+            }
+          '
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: hashes in pack.json and integrity.json are current
+        run: |
+          python3 -I tools/integrity.py
+          git diff --exit-code -- pack.json integrity.json
+      - name: pack == the locked copy of v3's rules (id, family, weight, view, order, pattern text); no v3 needed
+        run: python3 -I tools/check_parity.py --manifest
+      - name: every rewrite in tools/rewrites.py is equivalent to its v3 pattern
+        run: python3 -I tools/check_rewrites.py
+      - name: layout - every module is mapped, every "Proven by" points at a file that exists
+        run: python3 -I tools/check_layout.py
+      - name: check_perf sampling is independent of PYTHONHASHSEED, and its payloads stay in small batches
+        run: python3 -I tools/check_perf.py --self-test
+      - name: JSON schemas agree with the engines and with fixtures/bad-packs.json
+        run: |
+          pip install jsonschema
+          python3 -I tools/check_schema.py
+  pytables:
+    # Python 3.13 = Unicode 15.1, the version engines/*/py data tables were generated from.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring
+      - name: generated tables are reproducible
+        run: |
+          python3 -I tools/gen_pydata.py
+          git diff --exit-code -- engines/js/src/py/data.js engines/php/src/Py/Data.php
+      - name: JS and PHP agree with Python on every code point
+        run: python3 -I tools/check_pytables.py
+      - name: no Python regex construct is silently read differently by JS or PHP (it either agrees or is refused)
+        run: python3 -I tools/check_dialect.py
+      - name: each of the 159 rules alone agrees with Python re on the locked copy of v3's patterns (no v3 needed)
+        run: python3 -I tools/check_rules.py --manifest --per-rule 1000
+  js:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring
+      - run: npm test
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: composer test
+      - run: npm test
