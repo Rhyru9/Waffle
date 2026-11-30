@@ -2,8 +2,8 @@
   "name": "@wafer/rules",
   "version": "0.1.0",
   "private": true,
-  "description": "Aturan penanda parameter untuk riset. Bukan WAF. Jangan dipublikasikan sebelum lisensi dipilih.",
-  "license": "UNLICENSED",
+  "description": "Aturan penanda parameter untuk riset. Bukan WAF.",
+  "license": "MIT",
   "exports": {
     "./pack.json": "./pack.json",
     "./integrity.json": "./integrity.json"

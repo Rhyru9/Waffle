@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Mesin inspeksi untuk paket aturan wafer. Bukan WAF.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "exports": {
     ".": "./src/index.js"
   },

@@ -1,10 +1,10 @@
 # wafer/rules
 
-Paket aturan penanda untuk riset prioritisasi parameter. Bukan WAF. Belum dipublikasikan.
+Paket aturan penanda untuk riset prioritisasi parameter. Bukan WAF. Dilisensikan MIT (lihat [`LICENSE`](LICENSE)).
 
 Akar repositori ini yang nanti di-push, bukan folder riset di atasnya. Packagist membaca `composer.json` di sini. npm membaca `package.json` di sini untuk data aturan, dan `engines/js/package.json` untuk mesin JS.
 
-`private` masih true. `npm publish` akan gagal sampai lisensi dipilih dan fixture lolos di Node serta PHP.
+`private` masih true, jadi `npm publish` tetap gagal sampai flag itu diubah. Lisensi MIT; fixture lolos di Node dan PHP.
 
 Status paket `research`. Aturan diekspor dari detektor v3. `deser.php_serial` dan `cmdi.bare_win` memakai kutip tanpa backslash, karena `\"` ditolak JavaScript di luar kelas karakter. Entri `deferred` menyimpan alasan kompilasi, bukan hanya nama aturan.
 

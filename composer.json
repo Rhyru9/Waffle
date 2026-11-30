@@ -2,7 +2,7 @@
   "name": "wafer/rules",
   "description": "Aturan penanda parameter dan mesin PHP. Bukan WAF. Belum dipublikasikan.",
   "type": "library",
-  "license": "proprietary",
+  "license": "MIT",
   "version": "0.1.0",
   "require": {
     "php": ">=8.2",
