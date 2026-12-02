@@ -20,7 +20,12 @@ test("the real pack loads: 20 classes, every rule compiled, the redirect gate co
       rules += 1;
     }
   }
-  assert.equal(rules, 159);
+  let listed = 0;
+  for (const entry of JSON.parse(await readFile(join(root, "pack.json"), "utf8")).classes) {
+    listed += JSON.parse(await readFile(join(root, entry.file), "utf8")).rules.length;
+  }
+  assert.equal(rules, listed);
+  assert.ok(rules >= 159, "rules were removed: the pack never shrinks without a decision");
   assert.ok(pack.redirectKey.test("next"));
   assert.ok(!pack.redirectKey.test("q"));
 });
@@ -35,7 +40,24 @@ test("verifyIntegrity returns the very bytes it hashed", async () => {
 test("integrity.json of the repository locks everything the engines require", async () => {
   const integrity = JSON.parse(await readFile(join(root, "integrity.json"), "utf8"));
   for (const rel of REQUIRED_LOCKED) assert.ok(Object.hasOwn(integrity.files, rel), rel);
-  for (const rel of ["fixtures/v3-oracle.json", "schema/class-file.schema.json"]) assert.ok(Object.hasOwn(integrity.files, rel), rel);
+  for (const rel of ["fixtures/regression.json", "fixtures/vectors/common.json", "fixtures/vectors/sqli.json", "schema/class-file.schema.json"]) {
+    assert.ok(Object.hasOwn(integrity.files, rel), rel);
+  }
+});
+
+test("cmdi lookaround patterns compile in this node", async () => {
+  const ids = ["cmdi.chain", "cmdi.chain2", "cmdi.path_bin", "cmdi.sleep", "cmdi.subst"];
+  const pack = JSON.parse(await readFile(join(root, "pack.json"), "utf8"));
+  const found = [];
+  for (const entry of pack.classes) {
+    const body = JSON.parse(await readFile(join(root, entry.file), "utf8"));
+    for (const rule of body.rules) {
+      if (!ids.includes(rule.id)) continue;
+      found.push(rule.id);
+      assert.doesNotThrow(() => new RegExp(rule.pattern, "u"), rule.id);
+    }
+  }
+  assert.deepEqual(found.sort(), ids.sort());
 });
 
 test("safeFile: inside the pack is fine, anything that leaves it or names a URL is refused", () => {

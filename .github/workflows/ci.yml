@@ -22,21 +22,26 @@ jobs:
               throw new Error("paket masih private");
             }
           '
-  tools:
+  locks:
+    # pack.json is the source of truth. No Python and no v3 are needed to add or change a rule.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: hashes in pack.json and integrity.json are current
+        run: node tools/integrity.mjs --check
+      - name: fixtures/regression.json holds the current answers of the pack (a rule change must be re-recorded and reviewed)
+        run: node tools/record-regression.mjs --check
+  devtools:
+    # Optional developer tools (Python): they check the regex dialect layer, not the rules' content.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: hashes in pack.json and integrity.json are current
-        run: |
-          python3 -I tools/integrity.py
-          git diff --exit-code -- pack.json integrity.json
-      - name: pack == the locked copy of v3's rules (id, family, weight, view, order, pattern text); no v3 needed
-        run: python3 -I tools/check_parity.py --manifest
-      - name: every rewrite in tools/rewrites.py is equivalent to its v3 pattern
-        run: python3 -I tools/check_rewrites.py
       - name: layout - every module is mapped, every "Proven by" points at a file that exists
         run: python3 -I tools/check_layout.py
       - name: check_perf sampling is independent of PYTHONHASHSEED, and its payloads stay in small batches
@@ -68,8 +73,8 @@ jobs:
         run: python3 -I tools/check_pytables.py
       - name: no Python regex construct is silently read differently by JS or PHP (it either agrees or is refused)
         run: python3 -I tools/check_dialect.py
-      - name: each of the 159 rules alone agrees with Python re on the locked copy of v3's patterns (no v3 needed)
-        run: python3 -I tools/check_rules.py --manifest --per-rule 1000
+      - name: each rule of the pack alone agrees with Python re on its own pattern text (JS and PHP dialect translation)
+        run: python3 -I tools/check_rules.py --per-rule 1000
   js:
     runs-on: ubuntu-latest
     strategy:
@@ -80,9 +85,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
@@ -96,8 +98,8 @@ jobs:
         with:
           php-version: "8.2"
           extensions: mbstring
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.13"
+          node-version: 22
       - run: composer test
       - run: npm test

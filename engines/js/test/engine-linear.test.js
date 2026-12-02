@@ -21,6 +21,10 @@ const shapes = {
   "${lower: repeated": "${lower:".repeat(n),
   newlines: "\n".repeat(n),
   "spaces then a payload": `${" ".repeat(n)}union select 1`,
+  // Shapes that used to be quadratic in a rule (many start points, each scanning the rest of the text): ~130 KB each.
+  "union select repeated (sqli.union)": `${"union select ".repeat(n / 4)}'\u00e9`,
+  "-powershell repeated (cmdi.ps_enc)": `${"-powershell ".repeat(n / 4)}?\u00e9`,
+  "http:// repeated (traversal.rfi_script_url)": `${"http://".repeat(n / 2)}.\u00e9`,
 };
 
 const pack = await loadPack(root);

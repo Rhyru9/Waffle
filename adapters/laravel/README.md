@@ -1,0 +1,141 @@
+# Wafer untuk Laravel
+
+Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
+header terpilih, segmen path) dengan 159 aturan, memblokir serangan, mem-ban IP secara bertingkat, dan menyediakan
+panel analytics di `/waf`.
+
+Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ dengan `mbstring`.
+
+## Pasang
+
+```sh
+composer require rhyru9/wafer
+php artisan migrate
+php artisan wafer:cache        # verifikasi + kompilasi aturan; jalankan juga di setiap deploy
+```
+
+Package discovery mendaftarkan service provider dan memasang firewall ke semua request. Mode awal adalah **shadow**:
+semua dicatat, tidak ada yang diblokir.
+
+## Alur yang disarankan
+
+1. Biarkan shadow 1–2 minggu. Buka `/waf`, periksa event. Kolom "→ block/ban" menunjukkan apa yang terjadi bila enforce.
+2. Event yang salah tandai: kecualikan path (`except.paths`) atau naikkan `block_threshold`.
+3. Pindah ke enforce dari panel (Pengaturan) atau `WAFER_MODE=enforce`.
+
+## Panel
+
+`/waf` (ubah lewat `panel.path`). Bawaan hanya terbuka di environment `local`. Untuk produksi definisikan Gate:
+
+```php
+// app/Providers/AppServiceProvider.php, method boot()
+Gate::define('viewWafer', fn ($user) => $user->is_admin);
+```
+
+Isi: ringkasan 24 jam (request, ditandai, diblokir, ban aktif, grafik per jam, kelas serangan, IP teratas), daftar
+event dengan filter, detail temuan per parameter, ban/cabut ban manual, dan pengaturan (mode, ambang, reputasi,
+kebijakan kegagalan, pengecualian). Pengaturan di panel menimpa `config/wafer.php`.
+
+## Cara memutuskan
+
+| Langkah | Shadow | Enforce |
+|---|---|---|
+| IP sedang di-ban | dicatat | 403, tidak ditulis ke event (banjir tidak membanjiri DB) |
+| Skor parameter ≥ `detect_threshold` (3) | dicatat | dicatat |
+| Skor ≥ `block_threshold` (4) | dicatat, "→ block" | 403 + nomor insiden |
+| Reputasi IP ≥ `reputation.ban_threshold` (15) | dicatat, "→ ban" | ban 10 menit → 1 jam → 1 hari → 7 hari |
+| Mesin gagal pada nilai jahat | dicatat | 403 (fail-closed, `on_error`) |
+| Nilai > 8 KB | dicatat (+1 reputasi) | sesuai `limits.oversize_action` |
+
+Reputasi = jumlah skor temuan, meluruh setengah setiap 10 menit (`reputation.half_life`). Satu temuan kecil tidak
+berarti apa-apa; serangan beruntun cepat menumpuk. Respons 403 tidak menyebut aturan yang cocok, hanya nomor insiden.
+
+## Konfigurasi
+
+```sh
+php artisan vendor:publish --tag=wafer-config
+```
+
+Yang paling sering diubah: `mode`, `block_threshold`, `client_ip.trusted_proxies`, `except.paths`, `except.params`
+(bawaan: `password`, `_token`, ...), `except.ips` (CIDR dan preset didukung; bawaan kosong), `inspect.headers`.
+
+## IP asli klien (origin IP)
+
+Wafer menentukan IP sendiri, tidak bergantung pada `TrustProxies` Laravel. Header penerusan hanya dibaca bila koneksi
+langsung (`REMOTE_ADDR`) berasal dari `client_ip.trusted_proxies`:
+
+| Penempatan | `WAFER_TRUSTED_PROXIES` |
+|---|---|
+| PHP-FPM langsung, tanpa proxy | kosong |
+| nginx/Caddy di mesin yang sama (bawaan) | `127.0.0.1,::1` |
+| Docker, Kubernetes, load balancer privat | `private` |
+| Di belakang Cloudflare | `cloudflare` (tambah `,private` bila ada proxy lokal di belakangnya) |
+
+- Urutan header: `CF-Connecting-IP`, `True-Client-IP`, `X-Forwarded-For`, `Forwarded` (RFC 7239), `X-Real-IP`.
+- `X-Forwarded-For` dibaca dari kanan: entri paling kanan yang bukan proxy tepercaya adalah klien. Entri di kiri
+  ditulis klien sendiri dan diabaikan. Entri rusak menghentikan pembacaan (tidak menebak ke kiri).
+- Header penerusan dari klien yang tidak tepercaya diabaikan dan event-nya ditandai `spoof` di panel. Penyerang tidak
+  bisa memilih IP orang lain untuk di-ban, dan tidak bisa lolos dari ban dengan IP palsu per request.
+- IPv6 dinormalisasi (`::ffff:1.2.3.4` menjadi `1.2.3.4`, port dan zona dibuang). Reputasi dan ban IPv6 berlaku untuk
+  seluruh jaringan `/64` (`client_ip.ipv6_prefix`), karena satu pelanggan memegang satu /64.
+
+Event menyimpan IP asli, IP koneksi langsung (proxy), dan header sumbernya.
+
+## Redis
+
+```sh
+composer require predis/predis      # atau ekstensi phpredis
+```
+
+```dotenv
+CACHE_STORE=redis
+REDIS_CLIENT=predis
+WAFER_STORE=redis                   # bawaan "auto": redis bila CACHE_STORE=redis
+```
+
+Dengan Redis, reputasi dihitung oleh satu skrip Lua di dalam Redis (baca, luruhkan, tambah, tulis dalam satu langkah
+atomik) memakai jam Redis, jadi beberapa server aplikasi di belakang load balancer berbagi reputasi, ban, rate limit,
+dan statistik yang sama. Tes `WaferRedisTest` menjalankan 8 proses paralel × 150 penambahan dan memeriksa hasilnya
+tepat 1.200. Driver `cache` (file/database) tetap jalan, tetapi tidak atomik dan tidak cocok untuk banyak server.
+
+| Kunci Redis | Isi | TTL |
+|---|---|---|
+| `wafer:rep:{subjek}` | hash `p` (poin), `t` (waktu) | 10 × half-life |
+| `wafer:ban:{subjek}` | status ban (JSON) atau `0` = tidak di-ban | sampai ban berakhir (maks. 1 hari) / 60 s |
+| `wafer:ban-ranges` | daftar ban CIDR aktif | 60 s |
+| `wafer:rate:{subjek}:{jendela}` | penghitung rate limit | panjang jendela |
+| `wafer:stats:{YmdH}:{counter}` | penghitung per jam | 8 hari |
+
+## Ban
+
+- Otomatis dari reputasi: 10 menit → 1 jam → 1 hari → 7 hari untuk pelanggar berulang (`reputation.ban_durations`).
+- Manual: IP tunggal, jaringan IPv6, atau rentang CIDR (`wafer:ban 198.51.100.0/24`, atau dari panel).
+- Rate limit (`WAFER_RATE_LIMIT=true`, bawaan 300 request/60 detik per subjek): melewati batas memberi 429 dengan
+  `Retry-After` dan poin reputasi per request, sehingga pembanjir berkelanjutan akhirnya di-ban. Hanya request pertama
+  yang melewati batas yang ditulis ke event.
+
+Untuk memasang hanya di route tertentu: `WAFER_GLOBAL=false`, lalu pakai middleware `wafer`.
+
+## Perintah
+
+| Perintah | Fungsi |
+|---|---|
+| `wafer:cache` / `wafer:cache --clear` | kompilasi aturan ke `bootstrap/cache/wafer-pack.php` (±160 ms → beberapa ms per request) |
+| `wafer:status` | mode, ambang, ban aktif, driver state, proxy tepercaya, rate limit |
+| `wafer:ban {ip/cidr} --minutes= --reason=` | ban manual (kosong = permanen) |
+| `wafer:unban {ip/cidr}` | cabut ban + nolkan reputasi (IPv6: seluruh /64) |
+| `wafer:prune --days=` | hapus event lama; jadwalkan harian |
+
+## Penyimpanan
+
+- `wafer_events`: hanya request yang memicu temuan (potongan nilai ≤ 512 byte, bukan nilai penuh).
+- `wafer_bans`, `wafer_settings`.
+- State cepat (reputasi, status ban, rate limit, penghitung): Redis atau cache Laravel, lihat bagian Redis.
+
+## Batas yang diketahui
+
+- Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010, recall 25% dari serangan berparameter dengan 0 false
+  positive (`shadow/REPORT.md`); parameter tampering tanpa tanda injeksi belum terdeteksi.
+- Body multipart: hanya nama file yang diperiksa, bukan isi file.
+- Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
+  bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.

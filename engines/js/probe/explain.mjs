@@ -1,6 +1,6 @@
 // Reads a JSON array of {"param": ..., "value": ...} ("param": null = classify(value)) from stdin and prints, per item,
 // {"<class>": [score, [rule ids that fired]]} for every class that scored. Counterpart of engines/php/probe/explain.php,
-// used by tools/check_v3.py to compare with deteksi_luas_v3.score_classes() for ALL classes, not only the winner.
+// for debugging a rule change: which rules fire, for ALL classes, not only the winner.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPack } from "../src/pack/load.js";

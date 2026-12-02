@@ -1,0 +1,187 @@
+{
+ "class": "xss",
+ "fires": {
+  "xss.tag_script": [
+   [
+    "q",
+    "<SCRIPT>ALERT(1)</SCRIPT>"
+   ],
+   [
+    "q",
+    "%3cscript%3ealert%281%29%3c%2fscript%3e"
+   ]
+  ],
+  "xss.tag_event": [
+   [
+    "q",
+    "whereb!\\x3conerror=7"
+   ],
+   [
+    "q",
+    "\"><SVG onloAD=ALErt(1)>"
+   ]
+  ],
+  "xss.js_scheme": [
+   [
+    "a.__proto__.b",
+    "data:text/html,x"
+   ],
+   [
+    "__proto__",
+    "data:text/html,x"
+   ]
+  ],
+  "xss.js_scheme_split": [
+   [
+    "file",
+    "javascript:alert(1)"
+   ],
+   [
+    "q",
+    "JAVASCRIPT:ALERT(1)"
+   ]
+  ],
+  "xss.css_expr": [
+   [
+    "q",
+    "ExPrESsIOn(alerT(1))"
+   ],
+   [
+    "q",
+    "expression%28alert%281%29%29"
+   ]
+  ],
+  "xss.tag_danger": [
+   [
+    "q",
+    "\"><SVG onloAD=ALErt(1)>"
+   ],
+   [
+    "q",
+    "\"><SVG OnLoad=ALert(1)>"
+   ]
+  ],
+  "xss.tag_src_ext": [
+   [
+    "q",
+    "<IFRAME SRC=//EVIL></IFRAME>"
+   ],
+   [
+    "q",
+    "<iframe+src=//evil></iframe>"
+   ]
+  ],
+  "xss.attr_breakout": [
+   [
+    "q",
+    "\"><SVG onloAD=ALErt(1)>"
+   ],
+   [
+    "q",
+    "\"><SVG OnLoad=ALert(1)>"
+   ]
+  ],
+  "xss.attr_event": [
+   [
+    "q",
+    "\"><SVG onloAD=ALErt(1)>"
+   ],
+   [
+    "q",
+    "\"><SVG OnLoad=ALert(1)>"
+   ]
+  ],
+  "xss.dom_sink": [
+   [
+    "q",
+    "javAsCrIpt:aLERt(DoCUMEnT.cookiE)"
+   ],
+   [
+    "q",
+    "JAVASCript:aLerT(DoCumeNt.CooKIe)"
+   ]
+  ],
+  "xss.fromcharcode": [
+   [
+    "q",
+    "fromcharcode("
+   ],
+   [
+    "q",
+    "fromcharcode%28"
+   ]
+  ],
+  "xss.alert_call": [
+   [
+    "Next",
+    "'-prompt(1)-'"
+   ],
+   [
+    "q",
+    "\\x41'-prompt(1)-'"
+   ]
+  ],
+  "xss.eval_call": [
+   [
+    "q",
+    "<BODY ONLOAD=EVAL(ATOB('YQ=='))>"
+   ],
+   [
+    "q",
+    "<body onload=eval(atob('YQ=='))>\\xe9"
+   ]
+  ],
+  "xss.entity_enc": [
+   [
+    "q",
+    "&#97;.php%00.png"
+   ],
+   [
+    "RETURN_URL",
+    "&#97;.php%00.png"
+   ]
+  ],
+  "xss.js_breakout": [
+   [
+    "q",
+    "'-alert(1)-'"
+   ],
+   [
+    "q",
+    "\";alert(document.domain)//"
+   ],
+   [
+    "q",
+    "&#39;-prompt(1)-&#39;"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "<script>alert(1)</script>",
+   "xss"
+  ],
+  [
+   "q",
+   "<svg/onload=alert(1)>",
+   "xss"
+  ],
+  [
+   "q",
+   "\"><img src=x onerror=alert(1)>",
+   "xss"
+  ],
+  [
+   "q",
+   "<a href=\"jav&#x09;ascript:alert(1)\">",
+   "xss"
+  ],
+  [
+   "q",
+   "'-alert(1)-'",
+   "xss"
+  ]
+ ],
+ "benign": []
+}

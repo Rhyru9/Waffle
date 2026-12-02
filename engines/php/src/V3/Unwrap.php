@@ -8,7 +8,7 @@ use Wafer\Py\Preg;
 /**
  * deteksi_luas_v3._unwrap(): opens Log4Shell-style lookups. Up to 4 rounds of ${lower:x} / ${upper:x} -> x,
  * then ${anything:...-x} -> x. Mirrors engines/js/src/v3/unwrap.js.
- * Proven by: engines/php/test/unwrap.php (the round count), tools/check_v3.py (view "j" feeds the jndi rules) and engines/php/test/inspect.php.
+ * Proven by: engines/php/test/unwrap.php (the round count), engines/php/test/regression.php (view "j" feeds the jndi rules) and engines/php/test/inspect.php.
  */
 final class Unwrap
 {

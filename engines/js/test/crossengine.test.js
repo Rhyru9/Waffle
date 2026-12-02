@@ -3,7 +3,7 @@
 // Both engines translate the v3 patterns to Python's dialect (\w \d \s \b . $ with Python's Unicode
 // tables), so they agree on non-ASCII text, Unicode spaces, the BOM, U+0085, U+2028 and a trailing
 // newline too. The first version of this test had to stay inside ASCII (B5); it no longer does.
-// The comparison with the Python detector itself is v3oracle.test.js and tools/check_v3.py.
+// The recorded answers of the pack are regression.test.js (JS) and engines/php/test/regression.php (PHP).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";

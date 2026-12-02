@@ -1,0 +1,43 @@
+{
+ "class": "ldapi",
+ "fires": {
+  "ldapi.ldap_break": [
+   [
+    "q",
+    "aDMiN)(&(1=1"
+   ],
+   [
+    "q",
+    "*)(UID=*))(|(UID=*"
+   ]
+  ],
+  "ldapi.ldap_filter": [
+   [
+    "q",
+    "*)(UID=*))(|(UID=*"
+   ],
+   [
+    "q",
+    "*)(UiD=*))(|(UID=*"
+   ]
+  ],
+  "ldapi.ldap_wild_close": [
+   [
+    "q",
+    "*)(UID=*))(|(UID=*"
+   ],
+   [
+    "q",
+    "*)(UiD=*))(|(UID=*"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "*)(uid=*))(|(uid=*",
+   "ldapi"
+  ]
+ ],
+ "benign": []
+}

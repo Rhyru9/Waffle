@@ -4,12 +4,19 @@
 //   classify(value, pack)             -> classify(value): no parameter name (see v3/views.js)
 // The winner is the highest score, the earliest class in pack order on a tie, and only if score >= pack.threshold
 // (v3: max(ORDER, key=(score, -index)) and score >= TAU). Families are sorted and unique, as in v3.
-// Proven by: tools/check_v3.py (compares the full scoreClasses() output with score_classes()),
+// Proven by: test/regression.test.js (the full scoreClasses() output on 4,000+ recorded inputs),
 // tools/check_rules.py (each rule alone) and test/v3-score.test.js.
+import { pyStrip } from "../py/strip.js";
 import { buildViews } from "./views.js";
 
 export function scoreClasses(param, value, pack) {
   const views = buildViews(param, value, pack.redirectKey);
+  // Rules with a "key" run only when the stripped norm(parameter name) matches it (same stripping as the redirect gate).
+  let strippedKey;
+  const keyMatches = (rule) => {
+    if (strippedKey === undefined) strippedKey = views.k === null ? null : pyStrip(views.k);
+    return strippedKey !== null && rule.keyRx.test(strippedKey);
+  };
   return pack.classes.map((cls) => {
     let score = 0;
     const rules = [];
@@ -17,6 +24,7 @@ export function scoreClasses(param, value, pack) {
     for (const rule of cls.rules) {
       const text = views[rule.view];
       if (text == null) continue;
+      if (rule.keyRx && !keyMatches(rule)) continue;
       if (!rule.rx.test(text)) continue;
       score += rule.weight;
       rules.push(rule.id);

@@ -1,0 +1,27 @@
+{
+ "class": "protopol",
+ "fires": {
+  "protopol.proto_key": [
+   [
+    "a.__proto__.b",
+    "g"
+   ],
+   [
+    "__proto__",
+    "e"
+   ]
+  ],
+  "protopol.proto_json": [
+   [
+    "q",
+    "constructor%252eprototype%252ex"
+   ],
+   [
+    "file",
+    "%7b%22%5f%5fproto%5f%5f%22%3a%7b%22a%22%3a1%7d%7d"
+   ]
+  ]
+ },
+ "detect": [],
+ "benign": []
+}

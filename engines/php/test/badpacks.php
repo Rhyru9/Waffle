@@ -56,7 +56,7 @@ function freshPack(string $root): array
     return ["base" => $base, "dir" => $base . "/pack", "outside" => $base . "/outside"];
 }
 
-/** JSON the way tools/integrity.py writes it: two-space indent, no escaped slashes or unicode, trailing newline. */
+/** JSON the way tools/integrity.mjs writes it: two-space indent, no escaped slashes or unicode, trailing newline. */
 function encodeJson(mixed $value): string
 {
     $text = json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
@@ -205,13 +205,13 @@ foreach ($list->cases as $item) {
     }
 }
 
-// ---- relock() is what tools/integrity.py writes --------------------------------------------------------------
+// ---- relock() is what tools/integrity.mjs writes --------------------------------------------------------------
 $pack = freshPack($root);
 try {
     relock($pack["dir"], "all");
     foreach (["pack.json", "integrity.json"] as $file) {
         if (file_get_contents($pack["dir"] . "/" . $file) !== file_get_contents($root . "/" . $file)) {
-            $fail("relock() changed {$file} of the clean pack: its bytes differ from tools/integrity.py's");
+            $fail("relock() changed {$file} of the clean pack: its bytes differ from tools/integrity.mjs's");
         }
     }
 } finally {

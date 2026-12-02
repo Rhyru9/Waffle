@@ -1,0 +1,37 @@
+{
+ "class": "upload",
+ "fires": {
+  "upload.upload_double_ext": [
+   [
+    "q",
+    "SHELL.PHP.JPG"
+   ],
+   [
+    "q",
+    "ShEll.PHp.jpg"
+   ]
+  ],
+  "upload.upload_nullbyte": [
+   [
+    "q",
+    "&#97;.php%00.png"
+   ],
+   [
+    "RETURN_URL",
+    "&#97;.php%00.png"
+   ]
+  ],
+  "upload.upload_ext": [
+   [
+    "q",
+    "X.pHP;.JPG"
+   ],
+   [
+    "q",
+    "&#97;.php%00.png"
+   ]
+  ]
+ },
+ "detect": [],
+ "benign": []
+}

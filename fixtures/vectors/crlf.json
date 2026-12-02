@@ -1,0 +1,59 @@
+{
+ "class": "crlf",
+ "fires": {
+  "crlf.crlf_hi": [
+   [
+    "q",
+    "%0D%0ASET-COOKIE: A=B"
+   ],
+   [
+    "q",
+    "%0d%0aSet-COoKie: A=b"
+   ]
+  ],
+  "crlf.crlf_lo": [
+   [
+    "q",
+    "x%0aHost%3a%20evil"
+   ]
+  ],
+  "crlf.crlf_split": [
+   [
+    "Key",
+    " v}$#^᠎onerror=xsleep(\u001dmrand\"~,&lt;\f>́& |sleep(jndiand.:sleep(\n\n%3c9𐐀/ "
+   ],
+   [
+    "q",
+    "​%0a\n%3chttp://4\u0000../\\x3c3Kéw ๐onerror=script`\\x3cjndi,0x41414141𝟎>0\n\\w;andunion~onerror=4"
+   ]
+  ],
+  "crlf.mail_bcc": [
+   [
+    "q",
+    "x\r\nBcc: a@b.c"
+   ],
+   [
+    "q",
+    "X\r\nBCC: A@B.C"
+   ]
+  ],
+  "crlf.mail_hdr": [
+   [
+    "q",
+    "\ncc:\t \u001cIcJ@4C6"
+   ],
+   [
+    "q",
+    "\ncc:\t \u001c-IcJ@4C6"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "%0d%0aSet-Cookie:x=1",
+   "crlf"
+  ]
+ ],
+ "benign": []
+}

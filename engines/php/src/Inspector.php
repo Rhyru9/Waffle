@@ -18,7 +18,7 @@ foreach (["Py/Data", "Py/Preg", "Py/Utf8", "Py/Lower", "Py/Strip", "Py/Html", "P
  * Entry point of the PHP engine: a loaded pack plus the same operations as the JS engine (engines/js/src/index.js).
  * Everything with logic lives in the modules (see docs/ARCHITECTURE.md); this class only holds the pack and keeps
  * the old static helpers the tools and tests call.
- * Proven by: engines/php/test/inspect.php, engines/php/test/raw.php, engines/php/test/v3oracle.php, tools/check_v3.py.
+ * Proven by: engines/php/test/inspect.php, engines/php/test/raw.php, engines/php/test/regression.php, engines/php/test/vectors.php.
  */
 final class Inspector
 {
@@ -79,7 +79,7 @@ final class Inspector
         return Html::unescape($value);
     }
 
-    /** True if the pattern compiles exactly as the loader will compile it (used by tools/export_rules.py). */
+    /** True if the pattern compiles exactly as the loader will compile it (used by tools that check a pattern before adding it). */
     public static function compiles(string $pattern): bool
     {
         return Dialect::compiles($pattern);

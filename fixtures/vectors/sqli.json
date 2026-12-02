@@ -1,0 +1,476 @@
+{
+ "class": "sqli",
+ "fires": {
+  "sqli.cmp_generic": [
+   [
+    "q",
+    "'+or+1=1--+"
+   ],
+   [
+    "q",
+    "\\x41' or 1=1-- "
+   ]
+  ],
+  "sqli.cmp_str": [
+   [
+    "q",
+    "'+or+'1'='1"
+   ],
+   [
+    "q",
+    "'/*!*/or/*!*/'1'='1"
+   ]
+  ],
+  "sqli.select_struct": [
+   [
+    "q",
+    "UNION SELECT 1"
+   ],
+   [
+    "q",
+    "uNiOn sELECT 1"
+   ]
+  ],
+  "sqli.from_obj": [
+   [
+    "q",
+    "from%1f%1f%09%20dual"
+   ],
+   [
+    "q",
+    "sEleCt * FROm UseRs WheRe iD=1"
+   ]
+  ],
+  "sqli.case_when": [
+   [
+    "q",
+    "case+when+1=1+then+1+else+0+end"
+   ],
+   [
+    "q",
+    "case when 1=1 then 1 else 0 end\\xe9"
+   ]
+  ],
+  "sqli.func_exotic": [
+   [
+    "q",
+    "randomblob("
+   ],
+   [
+    "q",
+    "crypt%5fkey%1c%28"
+   ]
+  ],
+  "sqli.func_common": [
+   [
+    "q",
+    "1 and extractvalue(1,concat(0x7e,version()))"
+   ],
+   [
+    "q",
+    "1+and+extractvalue(1,concat(0x7e,version()))"
+   ]
+  ],
+  "sqli.hex_lit": [
+   [
+    "q",
+    "0x41414141:"
+   ],
+   [
+    "q",
+    "0x41414141\\w"
+   ]
+  ],
+  "sqli.quote_break": [
+   [
+    "q",
+    "'+or+1=1--+"
+   ],
+   [
+    "q",
+    "'+or+'1'='1"
+   ]
+  ],
+  "sqli.stacked2": [
+   [
+    "q",
+    "'; WAitFor DelAY '0:0:5'--"
+   ],
+   [
+    "q",
+    "'; WAITFOR DELAY '0:0:5'--"
+   ]
+  ],
+  "sqli.heavy_count": [
+   [
+    "q",
+    "count%09%1f%28%0a%1f%0c%2a%0b%1f%29%1c%1c%0bfrom"
+   ]
+  ],
+  "sqli.time_heavy": [
+   [
+    "q",
+    "randomblob("
+   ],
+   [
+    "q",
+    "dbms%5flock%2esleep%0a%28"
+   ]
+  ],
+  "sqli.schema2": [
+   [
+    "q",
+    "from%1f%1f%09%20dual"
+   ]
+  ],
+  "sqli.boolean_mode": [
+   [
+    "q",
+    "in%09%09%0d%0bboolean%1c%1c%0dmode"
+   ]
+  ],
+  "sqli.concat_select": [
+   [
+    "q",
+    "||(select"
+   ],
+   [
+    "q",
+    "%7c%7c%28select"
+   ]
+  ],
+  "sqli.rlike_select": [
+   [
+    "q",
+    "rlike\u001fselect"
+   ],
+   [
+    "q",
+    "%rlike\u001fselect"
+   ]
+  ],
+  "sqli.in_select": [
+   [
+    "q",
+    "any(\u001c\nselect"
+   ],
+   [
+    "q",
+    "in\u001c(　\t select"
+   ]
+  ],
+  "sqli.order_group_n": [
+   [
+    "q",
+    "x' OrdEr By 3-- "
+   ],
+   [
+    "q",
+    "1%20order%20by%205"
+   ]
+  ],
+  "sqli.union_all": [
+   [
+    "q",
+    "1 UNiOn aLl sELeCt 1,@@verSIon"
+   ],
+   [
+    "q",
+    "1+union+all+select+1,@@version"
+   ]
+  ],
+  "sqli.sysvar": [
+   [
+    "q",
+    "1 UNiOn aLl sELeCt 1,@@verSIon"
+   ],
+   [
+    "q",
+    "1+union+all+select+1,@@version"
+   ]
+  ],
+  "sqli.mssql_proc": [
+   [
+    "q",
+    "xp_regread"
+   ],
+   [
+    "q",
+    "xp_regread "
+   ]
+  ],
+  "sqli.mssql_exec": [
+   [
+    "q",
+    "exec\t\u000b　\rxp_"
+   ],
+   [
+    "q",
+    "execute\u001c\u001f\txp_"
+   ]
+  ],
+  "sqli.empty_cmp": [
+   [
+    "q",
+    "\"and\u001f\"'"
+   ],
+   [
+    "q",
+    "\"and\u001c\u001f\"'"
+   ]
+  ],
+  "sqli.ident_cmp": [
+   [
+    "q",
+    "and%20%1cuC%1c%3c%3egB0H%1f%1c%23"
+   ]
+  ],
+  "sqli.into_file": [
+   [
+    "q",
+    "load\u001c \f\u001fdata\tlocal \r\tinfile"
+   ],
+   [
+    "q",
+    "LOAD\u001c \f\u001fDATA\tLOCAL \r\tINFILE"
+   ]
+  ],
+  "sqli.having_cmp": [
+   [
+    "q",
+    "having\f\n\u001c 956= \u001f133"
+   ],
+   [
+    "q",
+    "having\f \u001c94 \u001f=  3293"
+   ]
+  ],
+  "sqli.or_true": [
+   [
+    "q",
+    "or\u001c　0 --"
+   ],
+   [
+    "q",
+    "OR\u001c　0 --"
+   ]
+  ],
+  "sqli.union": [
+   [
+    "q",
+    "UNION SELECT 1"
+   ],
+   [
+    "q",
+    "uNiOn sELECT 1"
+   ],
+   [
+    "q",
+    "union select a union select from t"
+   ],
+   [
+    "q",
+    "x union select username,password from users"
+   ]
+  ],
+  "sqli.time": [
+   [
+    "q",
+    "%0asleep("
+   ],
+   [
+    "q",
+    "1' and sleep(5)#"
+   ]
+  ],
+  "sqli.bool_num": [
+   [
+    "q",
+    "'+or+1=1--+"
+   ],
+   [
+    "q",
+    "'+or+'1'='1"
+   ]
+  ],
+  "sqli.bool_str": [
+   [
+    "q",
+    "'+or+'1'='1"
+   ],
+   [
+    "q",
+    "'/*!*/or/*!*/'1'='1"
+   ]
+  ],
+  "sqli.stacked": [
+   [
+    "q",
+    "1%3b%20drop%20table%20users"
+   ],
+   [
+    "q",
+    "1%253b%2520drop%2520table%2520users"
+   ]
+  ],
+  "sqli.schema": [
+   [
+    "q",
+    "sqlite_master"
+   ],
+   [
+    "q",
+    "sqlite_master--"
+   ]
+  ],
+  "sqli.error": [
+   [
+    "q",
+    "1 and extractvalue(1,concat(0x7e,version()))"
+   ],
+   [
+    "q",
+    "1+and+extractvalue(1,concat(0x7e,version()))"
+   ]
+  ],
+  "sqli.quote_comment": [
+   [
+    "q",
+    "'; WAitFor DelAY '0:0:5'--"
+   ],
+   [
+    "q",
+    "'; WAITFOR DELAY '0:0:5'--"
+   ]
+  ],
+  "sqli.order_by": [
+   [
+    "q",
+    "x' OrdEr By 3-- "
+   ],
+   [
+    "q",
+    "1%20order%20by%205"
+   ]
+  ],
+  "sqli.paren_comment": [
+   [
+    "q",
+    "1' and sleep(5)#"
+   ],
+   [
+    "q",
+    "1' AND SLEEP(5)#"
+   ]
+  ],
+  "sqli.taut_quoted": [
+   [
+    "precio",
+    "'OR'a='a"
+   ],
+   [
+    "q",
+    "1'||'a'='a"
+   ],
+   [
+    "q",
+    "' or 'x'='x"
+   ]
+  ],
+  "sqli.quote_dml": [
+   [
+    "B2",
+    "' DELETE FROM USERS"
+   ],
+   [
+    "id",
+    "2'; drop table users"
+   ],
+   [
+    "q",
+    "x') insert into admins values(1)"
+   ]
+  ],
+  "sqli.cmp_symbolic": [
+   [
+    "id",
+    "1&&1=1"
+   ],
+   [
+    "id",
+    "1 || 1=1"
+   ],
+   [
+    "q",
+    "x'||'a'='a'"
+   ]
+  ],
+  "sqli.num_or_bool": [
+   [
+    "id",
+    "1 or true"
+   ],
+   [
+    "id",
+    "5) and false"
+   ],
+   [
+    "id",
+    "-1 || true"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "id",
+   "1 union select null,username,password from users",
+   "sqli"
+  ],
+  [
+   "id",
+   "1' or '1'='1",
+   "sqli"
+  ],
+  [
+   "precio",
+   "'OR'a='a",
+   "sqli"
+  ],
+  [
+   "B2",
+   "Vaciar carrito' DELETE FROM USERS",
+   "sqli"
+  ],
+  [
+   "id",
+   "1; DROP TABLE users",
+   "sqli"
+  ],
+  [
+   "id",
+   "1/**/UNION/**/SELECT/**/1,2",
+   "sqli"
+  ],
+  [
+   "id",
+   "1%2527%2520or%25201=1",
+   "sqli"
+  ],
+  [
+   "id",
+   "1 AND (SELECT 1 FROM (SELECT SLEEP(5))a)",
+   "sqli"
+  ],
+  [
+   "id",
+   "1&&1=1",
+   "sqli"
+  ],
+  [
+   "id",
+   "1 or true",
+   "sqli"
+  ]
+ ],
+ "benign": []
+}

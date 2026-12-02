@@ -1,0 +1,94 @@
+{
+ "class": "ssti",
+ "fires": {
+  "ssti.tpl_arith": [
+   [
+    "q",
+    "${7*7}"
+   ],
+   [
+    "Next",
+    "{{7*7}}"
+   ]
+  ],
+  "ssti.tpl_walk": [
+   [
+    "q",
+    "{{ConfIG.__clASs__.__mRO__}}"
+   ],
+   [
+    "q",
+    "{{config.__cl&#x61;&#x73;s__.__mro__}}"
+   ]
+  ],
+  "ssti.tpl_exec": [
+   [
+    "q",
+    "%7b%7b%1c4%7eprocessbuilder"
+   ]
+  ],
+  "ssti.tpl_freemarker": [
+   [
+    "q",
+    "<#assign"
+   ],
+   [
+    "q",
+    "_<#assign"
+   ]
+  ],
+  "ssti.tpl_velocity": [
+   [
+    "q",
+    "#sET($X=1)"
+   ],
+   [
+    "q",
+    "\\x41#set($x=1)"
+   ]
+  ],
+  "ssti.tpl_erb": [
+   [
+    "q",
+    "<%=eval"
+   ],
+   [
+    "q",
+    "<%system"
+   ]
+  ],
+  "ssti.expr_lang": [
+   [
+    "q",
+    "%{(#A=1)}"
+   ],
+   [
+    "q",
+    "%{(#a=1)}"
+   ]
+  ],
+  "ssti.tpl_delims": [
+   [
+    "q",
+    "${7*7}"
+   ],
+   [
+    "q",
+    "${ifs}"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "{{7*7}}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{{config.__class__.__init__.__globals__}}",
+   "ssti"
+  ]
+ ],
+ "benign": []
+}

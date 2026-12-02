@@ -10,22 +10,22 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "5cb2bf6bcef582cb7b813a78a9b18e36dd67d36cf2e38b6b13e302a67315c5aa"
+      "sha256": "da2181e1aec950a7dbc1339b38aca0b93c2b59034faeba1c6724a6da488361c4"
     },
     {
       "id": "cmdi",
       "file": "classes/cmdi.json",
-      "sha256": "4aa437bd6ee608de80049166ddd9d8bd26284b8a4dec30928a038964ffd5dbf3"
+      "sha256": "3882eb0601173700204cec5799f983bc809c33f486cbfdc16c3eb78af1be1a5c"
     },
     {
       "id": "xss",
       "file": "classes/xss.json",
-      "sha256": "5ee3d3a4dae21d76ea5e5e18f36061ca83bf47e5fbd8824766004aba861a42dd"
+      "sha256": "3ca2c708b8eb0a887921b573c83448e3fa88cfe713aea557fa446c40e979efa6"
     },
     {
       "id": "traversal",
       "file": "classes/traversal.json",
-      "sha256": "88947a674059ea25fcffe9e8825017f636e3f0a87a5c228f9c422d0576f759f9"
+      "sha256": "55b203241c3fd01ab96f17c0602bf3dfa8d71beef75c27f77f9b4b4ef3092ae7"
     },
     {
       "id": "ssti",
@@ -55,7 +55,7 @@
     {
       "id": "xpathi",
       "file": "classes/xpathi.json",
-      "sha256": "74dca047992f8e403b92b6ddb48226d6853960394ef9762f3e4d292bbad7abd5"
+      "sha256": "bef66350ee0f1440bc81a22c468e7fd1c733af96dbc58b5bee1664db2764b677"
     },
     {
       "id": "crlf",
@@ -100,7 +100,7 @@
     {
       "id": "fuzz",
       "file": "classes/fuzz.json",
-      "sha256": "19741e5eace9f5b4029b464bbb80021eceab6427fcb2e72a6c0b7e018f668fd7"
+      "sha256": "f151979d6a327c4481f0aed8d206a8159e4a9a420c19d58ba864852c88179fbc"
     },
     {
       "id": "redirect",

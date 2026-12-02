@@ -1,0 +1,65 @@
+{
+ "class": "xxe",
+ "fires": {
+  "xxe.xxe_entity": [
+   [
+    "q",
+    "<!DOCTYPE foo [<!ENTITY XxE SYSTEM \"filE:///ETc/paSswD\">]>"
+   ]
+  ],
+  "xxe.xxe_subset": [
+   [
+    "q",
+    "<!DOCTYPE foo [<!ENTITY XxE SYSTEM \"filE:///ETc/paSswD\">]>"
+   ]
+  ],
+  "xxe.xxe_doctype": [
+   [
+    "q",
+    "<!doctype\t\u001f\u001c\r:p\u001f \r\u001fpublic"
+   ],
+   [
+    "q",
+    "<!DOCTYPE\t\u001f\u001c\r:P\u001f \r\u001fPUBLIC"
+   ]
+  ],
+  "xxe.xxe_xinclude": [
+   [
+    "q",
+    "xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude"
+   ],
+   [
+    "q",
+    "xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude1"
+   ]
+  ],
+  "xxe.xslt": [
+   [
+    "q",
+    "<XSl:VALUE-of SElect=\"1\"/>"
+   ],
+   [
+    "q",
+    "%3cxsl%3avalue%2dof%20select%3d%221%22%2f%3e"
+   ]
+  ],
+  "xxe.entity_ref": [
+   [
+    "q",
+    "&lt;*%0a}"
+   ],
+   [
+    "q",
+    "<${union&lt;script2u"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"http://x.test/a\">]>",
+   "xxe"
+  ]
+ ],
+ "benign": []
+}

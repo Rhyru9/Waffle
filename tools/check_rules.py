@@ -1,20 +1,15 @@
-"""Diferensial TIAP ATURAN: pola v3 di Python vs aturan yang dikirim paket di mesin JS dan PHP.
+"""Diferensial TIAP ATURAN: teks pola paket di Python `re` vs aturan yang sama setelah diterjemahkan mesin JS dan PHP.
 
-check_v3.py membandingkan label akhir; label bisa menutupi selisih (ambang skor, aturan lain yang sama-sama
-menyala). Di sini setiap aturan dijalankan SENDIRIAN: untuk tiap dari 159 aturan, tools/rulegen.py membangun string
+Label akhir bisa menutupi selisih (ambang skor, aturan lain yang sama-sama menyala). Di sini setiap aturan dijalankan
+SENDIRIAN: untuk tiap dari 159 aturan, tools/rulegen.py membangun string
 dari struktur pola itu (kasus cocok) dan mengubahnya sedikit (kasus hampir cocok, tetangga kiri/kanan untuk \\b,
-spasi dan huruf Unicode); Python (`rx.search` dari v3 asli, BUKAN teks yang ada di paket) menentukan jawabannya, dan
-aturan di paket (setelah ditulis ulang bila perlu) di JS dan PHP harus menjawab sama untuk setiap string.
+spasi dan huruf Unicode); Python (`rx.search` pada teks pola di classes/*.json) menentukan jawabannya, dan aturan yang sama di JS dan PHP
+harus menjawab sama untuk setiap string.
 
-Pemakaian: python3 -I tools/check_rules.py [folder_v3] [--per-rule 700] [--seed N] [--engine js|php]
-           python3 -I tools/check_rules.py --manifest [--per-rule N] ...        (CI: tanpa v3)
-Status keluar: 0 semua sama dan tiap aturan punya cukup kasus cocok, 1 ada selisih, 2 v3 tidak ditemukan,
+Pemakaian: python3 -I tools/check_rules.py [--per-rule 700] [--seed N] [--engine js|php]
+Status keluar: 0 semua sama dan tiap aturan punya cukup kasus cocok, 1 ada selisih, 2 probe gagal,
 3 ada aturan yang pembangkitnya gagal menghasilkan kasus cocok (cakupan kurang, bukan selisih).
-
---manifest: pola Python yang menjadi jawaban diambil dari salinan terkunci fixtures/v3-rules.json (tools/v3rules.py),
-bukan dari v3. Salinan itu direkam dari v3 asli dan `check_parity.py <folder_v3>` memastikan salinan tidak basi, jadi hasilnya
-sama dengan menjalankan v3 (string yang dibangkitkan dan jawabannya identik untuk seed yang sama); itu yang membuat gerbang ini
-bisa jalan di CI. Bahwa teks aturan di paket = salinan itu dijaga `check_parity.py --manifest`.
+Alat pengembang (opsional); npm test dan composer test tidak memerlukannya.
 """
 from __future__ import annotations
 
@@ -29,18 +24,12 @@ TOOLS = Path(__file__).resolve().parent
 WAFER = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import rulegen  # noqa: E402
-import v3rules  # noqa: E402
+import packrules  # noqa: E402
 
 MIN_POSITIVE = 8
 # Karakter teks per panggilan probe. Satu JSON berisi semua string (±1,1 juta pada --per-rule 6500) membuat PHP dengan
 # memory_limit 64M fatal dan hanya lolos di 128M dengan sisa tipis; per panggilan sekecil ini cukup di 32M.
 BATCH_CHARS = 2_000_000
-
-
-def rules_from_v3(folder: Path):
-    """(id, rx) menurut urutan v3, dari v3 yang hidup."""
-    v3 = v3rules.load_v3(folder)
-    return [(f"{cls}.{name}", rx) for cls in v3.ORDER for name, (rx, _weight, _view) in v3.FEATURES[cls].items()]
 
 
 def collect(rules, per_rule: int, seed: int):
@@ -123,24 +112,11 @@ def run(engine: str, items) -> list[str] | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("folder", nargs="?", default=str(WAFER.parent))
-    parser.add_argument("--manifest", action="store_true", help="pola Python dari fixtures/v3-rules.json; v3 tidak diperlukan")
     parser.add_argument("--per-rule", type=int, default=700)
     parser.add_argument("--seed", type=int, default=20261124)
     parser.add_argument("--engine", choices=["js", "php"], action="append")
     args = parser.parse_args()
-    if args.manifest:
-        if not v3rules.MANIFEST.is_file():
-            print("fixtures/v3-rules.json tidak ada")
-            return 2
-        rules = v3rules.compiled(v3rules.read())
-        print("pola Python: salinan terkunci fixtures/v3-rules.json")
-    else:
-        folder = Path(args.folder).resolve()
-        if not (folder / "deteksi_luas_v3.py").is_file():
-            print(f"deteksi_luas_v3.py tidak ada di {folder}")
-            return 2
-        rules = rules_from_v3(folder)
+    rules = packrules.compiled()
     items, stats = collect(rules, args.per_rule, args.seed)
     total = sum(len(i["texts"]) for i in items)
     print(f"{len(items)} aturan, {total} string ({sum(p for p, _ in stats.values())} cocok / {sum(n for _, n in stats.values())} tidak cocok yang ditemukan)")

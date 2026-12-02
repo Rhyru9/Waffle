@@ -1,0 +1,67 @@
+{
+ "class": "xpathi",
+ "fires": {
+  "xpathi.xpath_func": [
+   [
+    "q",
+    "local-name("
+   ],
+   [
+    "q",
+    "LOCAL-NAME("
+   ]
+  ],
+  "xpathi.xpath_axis": [
+   [
+    "q",
+    "child-sibling::"
+   ],
+   [
+    "q",
+    "CHILD-SIBLING::"
+   ]
+  ],
+  "xpathi.xpath_union": [
+   [
+    "q",
+    "] |\u000b/T"
+   ],
+   [
+    "q",
+    "] |\u001f\u000b//c"
+   ]
+  ],
+  "xpathi.xpath_count": [
+   [
+    "q",
+    "count\r\u000b(\r\n /"
+   ],
+   [
+    "q",
+    "count \u000b\u001c( \t\u000b/"
+   ]
+  ],
+  "xpathi.xpath_break": [
+   [
+    "q",
+    "' or count(/*)=1 or '"
+   ],
+   [
+    "user",
+    "x' or name()='a"
+   ],
+   [
+    "q",
+    "' and string-length(//user[1]/pass)>3 or '"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "' or count(/*)=1 or '",
+   "xpathi"
+  ]
+ ],
+ "benign": []
+}

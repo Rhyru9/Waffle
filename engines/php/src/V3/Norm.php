@@ -16,8 +16,8 @@ use Wafer\Py\Utf8;
  *   3. slash-star-bang digits BODY star-slash -> " BODY " (re.S; \d is Unicode)   4. comments -> " " (re.S)
  *   5. runs of [ \t\r\f\v] -> " "                                           6. str.lower()  (Py\Lower)
  * Mirrors engines/js/src/v3/norm.js.
- * Proven by: tools/check_pytables.py (norm job vs tools/engine_norm.py, a copy of the real norm) and
- * tools/check_v3.py (the copy is compared with the real contoh.py first).
+ * Proven by: tools/check_pytables.py (norm job vs tools/engine_norm.py, the Python reference norm) and
+ * engines/php/test/regression.php (the answers recorded from the JS engine).
  */
 final class Norm
 {

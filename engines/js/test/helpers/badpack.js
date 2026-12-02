@@ -84,7 +84,7 @@ async function applyStep(pack, step) {
 }
 
 // none: leave every hash as it is. integrity: integrity.json only (pack hash and locked files).
-// all: first the class hashes in pack.json, then integrity.json. Same result as tools/integrity.py.
+// all: first the class hashes in pack.json, then integrity.json. Same result as tools/integrity.mjs.
 export async function relock(dir, mode) {
   if (mode === "none") return;
   if (mode === "all") {

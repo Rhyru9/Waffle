@@ -28,6 +28,13 @@
       "weight": 2,
       "view": "n",
       "pattern": "\\bcount\\s*\\(\\s*/"
+    },
+    {
+      "id": "xpathi.xpath_break",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"]\\s*(?:or|and)\\s+(?:count|name|string-length|substring|contains|local-name|text)\\s*\\("
     }
   ]
 }

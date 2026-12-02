@@ -195,7 +195,7 @@
       "family": "union",
       "weight": 3,
       "view": "n",
-      "pattern": "\\bunion(?:\\s+(?:all|distinct))?\\s+select(?:\\s+(?:null\\b|\\d|@@|\\w+\\s*\\()|\\s[\\w.,'\"()*\\s]+?\\sfrom\\b)"
+      "pattern": "\\bunion(?:\\s+(?:all|distinct))?\\s+select(?:\\s+(?:null\\b|\\d|@@|\\w+\\s*\\()|\\s(?:(?!\\bunion(?:\\s+(?:all|distinct))?\\s+select\\s)[\\w.,'\"()*\\s])*?\\bunion(?:\\s+(?:all|distinct))?\\s+select\\s+from\\b|\\s(?:(?!\\bunion(?:\\s+(?:all|distinct))?\\s+select\\s)[\\w.,'\"()*\\s])+?\\sfrom\\b)"
     },
     {
       "id": "sqli.time",
@@ -259,6 +259,34 @@
       "weight": 1,
       "view": "n",
       "pattern": "\\)\\s*(?:--[\\s+-]*$|#\\s*$)"
+    },
+    {
+      "id": "sqli.taut_quoted",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:\\b(?:or|and)|\\|\\||&&)\\s*['\"](\\w{1,32})['\"]?\\s*(?:=|like)\\s*['\"]\\1\\b"
+    },
+    {
+      "id": "sqli.quote_dml",
+      "family": "stacked",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"][\\s)]*(?:;\\s*)?(?:delete\\s+from|drop\\s+(?:table|database)|insert\\s+into|update\\s+[\\w$.]+\\s+set|truncate\\s+table|alter\\s+table)\\b"
+    },
+    {
+      "id": "sqli.cmp_symbolic",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:&&|\\|\\|)[\\s(]*(\\d+|['\"]\\w{0,32}['\"])\\s*(?:=|<>|!=|like)[\\s(]*\\1(?!\\w)"
+    },
+    {
+      "id": "sqli.num_or_bool",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*-?\\d+['\"]?[\\s)]*(?:or|and|\\|\\||&&)[\\s(]*(?:true|false)\\b"
     }
   ]
 }

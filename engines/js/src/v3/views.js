@@ -8,7 +8,7 @@
 //   * classify(value) without a parameter (param == null) splits the VALUE at its first "\x1f" if it has one;
 //     without one there is no key at all: view k and g are null and their rules are skipped.
 // k = norm(key) is NOT stripped; only the redirect gate uses k.strip().
-// Proven by: tools/check_v3.py (class, score, family AND the list of rules that fired, for all 20 classes).
+// Proven by: test/regression.test.js (class, score, family AND the list of rules that fired, for every class).
 import { pyLower } from "../py/lower.js";
 import { pyStrip } from "../py/strip.js";
 import { unescapeHtml } from "../py/html.js";

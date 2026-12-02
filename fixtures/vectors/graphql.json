@@ -1,0 +1,27 @@
+{
+ "class": "graphql",
+ "fires": {
+  "graphql.gql_introspection": [
+   [
+    "q",
+    "query IntrospectionQuery { __schema { types { name } } }"
+   ],
+   [
+    " next ",
+    "QUERY INTROSPECTIONQUERY { __SCHEMA { TYPES { NAME } } }"
+   ]
+  ],
+  "graphql.gql_op": [
+   [
+    "q",
+    "query IntrospectionQuery { __schema { types { name } } }"
+   ],
+   [
+    " next ",
+    "QUERY INTROSPECTIONQUERY { __SCHEMA { TYPES { NAME } } }"
+   ]
+  ]
+ },
+ "detect": [],
+ "benign": []
+}

@@ -97,7 +97,7 @@
       "family": "rfi",
       "weight": 2,
       "view": "n",
-      "pattern": "\\b(?:https?|ftp)://[^\\s'\"]+\\.(?:php|phtml|asp|aspx|jsp|txt|inc)\\s*\\??\\s*(?:$|\\x00)"
+      "pattern": "\\b(?:https?|ftp)://(?:(?:(?!\\b(?:https?|ftp)://)[^\\s'\"])*\\b(?:https?|ftp)://|(?:(?!\\b(?:https?|ftp)://)[^\\s'\"])+)\\.(?:php|phtml|asp|aspx|jsp|txt|inc)\\s*(?:\\?\\s*)?(?:$|\\x00)"
     }
   ]
 }

@@ -10,7 +10,7 @@ use Wafer\Py\Dialect;
  * Returns what the engine needs: version, threshold, redirectKey, redirectRx, classes: [{id, rules: [{..., rx}]}]
  * where rx is a PCRE /.../u that matches like the Python pattern (Py\Dialect).
  * Mirrors engines/js/src/pack/load.js.
- * Proven by: engines/php/test/badpacks.php, tools/check_parity.py (pack vs deteksi_luas_v3.py).
+ * Proven by: engines/php/test/badpacks.php, engines/php/test/vectors.php (every rule fires on its samples).
  */
 final class Loader
 {
@@ -35,6 +35,7 @@ final class Loader
             $rules = Validator::validateClass($entry["id"], json_decode($bytes, true, 16, JSON_THROW_ON_ERROR), $maxPatternLength);
             foreach ($rules as &$rule) {
                 $rule["rx"] = Dialect::compile($rule["pattern"], $rule["id"]);
+                $rule["keyRx"] = array_key_exists("key", $rule) ? Dialect::compile($rule["key"], $rule["id"] . ".key") : null;
             }
             unset($rule);
             $classes[] = ["id" => $entry["id"], "rules" => $rules];

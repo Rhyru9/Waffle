@@ -14,6 +14,8 @@ final class Validator
     public const VIEWS = ["r", "n", "h", "j", "k", "g"];
     public const PACK_KEYS = ["classes", "deferred", "engineApi", "maxPatternLength", "name", "redirectKey", "status", "threshold", "version"];
     public const RULE_KEYS = ["family", "id", "pattern", "view", "weight"];
+    /** Optional "key": pattern the stripped norm(parameter name) must match for the rule to run. */
+    public const RULE_KEYS_KEYED = ["family", "id", "key", "pattern", "view", "weight"];
 
     /** JSON 3 and 3.0 are the same number for JS; accept an integral float here too. */
     private static function integer(mixed $value): ?int
@@ -129,7 +131,7 @@ final class Validator
         $ids = [];
         $rules = [];
         foreach ($body["rules"] as $rule) {
-            if (!self::isMap($rule) || !self::sameKeys($rule, self::RULE_KEYS)) {
+            if (!self::isMap($rule) || !(self::sameKeys($rule, self::RULE_KEYS) || self::sameKeys($rule, self::RULE_KEYS_KEYED))) {
                 throw new \RuntimeException("kunci aturan ditolak: {$id}");
             }
             if (!is_string($rule["id"]) || preg_match('/^[a-z][a-z0-9]*\.[a-z0-9_]+\z/', $rule["id"]) !== 1 || !str_starts_with($rule["id"], $id . ".")) {
@@ -150,6 +152,9 @@ final class Validator
             }
             if (!is_string($rule["pattern"]) || $rule["pattern"] === "" || self::length($rule["pattern"]) > $maxPatternLength) {
                 throw new \RuntimeException("pola ditolak: {$rule["id"]}");
+            }
+            if (array_key_exists("key", $rule) && (!is_string($rule["key"]) || $rule["key"] === "" || self::length($rule["key"]) > $maxPatternLength)) {
+                throw new \RuntimeException("key ditolak: {$rule["id"]}");
             }
             $rule["weight"] = (int) self::integer($rule["weight"]);
             $rules[] = $rule;

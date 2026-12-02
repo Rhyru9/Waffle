@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Wafer\V3;
 
 use Wafer\Py\Preg;
+use Wafer\Py\Strip;
 
 /**
  * score_classes() / classify() / classify_kv() of deteksi_luas_v3.py on top of a loaded pack.
@@ -13,7 +14,7 @@ use Wafer\Py\Preg;
  * The winner is the highest score, the earliest class in pack order on a tie, and only if score >= threshold
  * (v3: max(ORDER, key=(score, -index)) and score >= TAU). Families are sorted and unique, as in v3.
  * Mirrors engines/js/src/v3/score.js.
- * Proven by: tools/check_v3.py (compares the full scoreClasses() output with score_classes()),
+ * Proven by: engines/php/test/regression.php (the full scoreClasses() output vs the answers recorded from the JS engine),
  * tools/check_rules.py (each rule alone) and engines/php/test/inspect.php.
  */
 final class Score
@@ -25,6 +26,8 @@ final class Score
     public static function scoreClasses(array $pack, ?string $param, string $value): array
     {
         $views = Views::build($param, $value, $pack["redirectRx"]);
+        // Rules with a "key" run only when the stripped norm(parameter name) matches it (same stripping as the redirect gate).
+        $strippedKey = false;
         $out = [];
         foreach ($pack["classes"] as $class) {
             $score = 0;
@@ -32,7 +35,18 @@ final class Score
             $families = [];
             foreach ($class["rules"] as $rule) {
                 $text = $views[$rule["view"]];
-                if ($text === null || !Preg::matches($rule["rx"], $text, $rule["id"])) {
+                if ($text === null) {
+                    continue;
+                }
+                if (($rule["keyRx"] ?? null) !== null) {
+                    if ($strippedKey === false) {
+                        $strippedKey = $views["k"] === null ? null : Strip::strip($views["k"]);
+                    }
+                    if ($strippedKey === null || !Preg::matches($rule["keyRx"], $strippedKey, $rule["id"] . ".key")) {
+                        continue;
+                    }
+                }
+                if (!Preg::matches($rule["rx"], $text, $rule["id"])) {
                     continue;
                 }
                 $score += $rule["weight"];

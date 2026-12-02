@@ -1,0 +1,14 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Wafer\Laravel\Http\Controllers\PanelController;
+
+Route::get('/', [PanelController::class, 'dashboard'])->name('dashboard');
+Route::get('/events', [PanelController::class, 'events'])->name('events');
+Route::get('/events/{id}', [PanelController::class, 'event'])->whereNumber('id')->name('event');
+Route::get('/bans', [PanelController::class, 'bans'])->name('bans');
+Route::post('/bans', [PanelController::class, 'ban'])->name('ban');
+Route::post('/bans/lift', [PanelController::class, 'unban'])->name('unban');
+Route::get('/settings', [PanelController::class, 'settings'])->name('settings');
+Route::post('/settings', [PanelController::class, 'saveSettings'])->name('settings.save');
+Route::post('/settings/reset', [PanelController::class, 'resetSettings'])->name('settings.reset');

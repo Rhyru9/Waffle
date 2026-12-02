@@ -1,0 +1,59 @@
+{
+ "class": "nosqli",
+ "fires": {
+  "nosqli.nosql_op_json": [
+   [
+    "q",
+    "{\"$where\": \"1\"}"
+   ],
+   [
+    "user[$ne]",
+    "/*x*/{\"$ne\": 1}/*y*/"
+   ]
+  ],
+  "nosqli.nosql_op_bare": [
+   [
+    "q",
+    "{$expr:"
+   ],
+   [
+    "q",
+    "%7b%1f%24expr%3a"
+   ]
+  ],
+  "nosqli.nosql_op_key": [
+   [
+    "user[$ne]",
+    "s"
+   ],
+   [
+    "user[$ne]",
+    "q)x"
+   ]
+  ],
+  "nosqli.nosql_where": [
+   [
+    "q",
+    "%24where%09%3a"
+   ]
+  ],
+  "nosqli.nosql_js": [
+   [
+    "q",
+    "this.password%0a==%0a'a'"
+   ],
+   [
+    "next",
+    "this.password%1c==%1c'a'"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "{\"$gt\":\"\"}",
+   "nosqli"
+  ]
+ ],
+ "benign": []
+}

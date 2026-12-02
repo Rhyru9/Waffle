@@ -1,9 +1,7 @@
-"""Salinan norm() dari contoh.py asli (yang dipakai v3), tanpa pustaka luar.
+"""Referensi Python untuk norm(): salinan norm() dari contoh.py (detektor v3 tempat aturan berasal), tanpa pustaka luar.
 
-Dipakai oleh tools/check_pytables.py (pembanding norm JS/PHP) dan oleh tools/stub/contoh.py, supaya
-tes diferensial (tools/check_v3.py) tetap bisa jalan bila contoh.py tidak ada di samping v3.
-Bila contoh.py ada, check_v3.py memakai yang asli; salinan ini harus identik dengan norm() di sana
-(check_v3.py memeriksanya ketika keduanya ada).
+Dipakai oleh tools/check_pytables.py sebagai pembanding norm JS/PHP pada semua titik kode. Kunci ke v3 sudah dilepas;
+berkas ini sekarang adalah definisi acuan norm() untuk lapisan dialek, bukan salinan yang harus mengikuti berkas lain.
 """
 from __future__ import annotations
 

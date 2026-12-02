@@ -317,7 +317,7 @@ final class Dialect
         return "/" . $out . "/u";
     }
 
-    /** True if the pattern compiles exactly as the loader will compile it (used by tools/export_rules.py). */
+    /** True if the pattern compiles exactly as the loader will compile it (used by tools that check a pattern before adding it). */
     public static function compiles(string $pattern): bool
     {
         try {

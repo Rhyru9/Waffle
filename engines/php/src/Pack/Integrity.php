@@ -9,7 +9,7 @@ namespace Wafer\Pack;
  * class file (checked in Loader). Nothing is read twice: the bytes that were hashed are the bytes that get
  * parsed, so a file swapped between "check" and "use" cannot slip through.
  * Mirrors engines/js/src/pack/integrity.js.
- * Proven by: engines/php/test/badpacks.php (every rejection below), tools/integrity.py writes the file.
+ * Proven by: engines/php/test/badpacks.php (every rejection below), tools/integrity.mjs writes the file.
  */
 final class Integrity
 {

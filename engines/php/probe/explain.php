@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Reads a JSON array of {"param": ..., "value": ...} ("param": null = classify(value)) from stdin and prints, per item,
 // {"<class>": [score, [rule ids that fired]]} for every class that scored. Counterpart of engines/js/probe/explain.mjs,
-// used by tools/check_v3.py to compare with deteksi_luas_v3.score_classes() for ALL classes, not only the winner.
+// for debugging a rule change: which rules fire, for ALL classes, not only the winner.
 require dirname(__DIR__) . "/src/Inspector.php";
 
 use Wafer\Inspector;

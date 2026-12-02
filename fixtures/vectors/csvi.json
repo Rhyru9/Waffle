@@ -1,0 +1,33 @@
+{
+ "class": "csvi",
+ "fires": {
+  "csvi.csv_formula": [
+   [
+    "file",
+    "=cmd|' /C calc'!A0"
+   ],
+   [
+    "a.__proto__.b",
+    "=HYPERLINK(\"http://x\")"
+   ]
+  ],
+  "csvi.csv_dde_tail": [
+   [
+    "file",
+    "=cmd|' /C calc'!A0"
+   ],
+   [
+    "q",
+    "\\x41=cmd|' /C calc'!A0"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "=cmd|' /C calc'!A0",
+   "csvi"
+  ]
+ ],
+ "benign": []
+}

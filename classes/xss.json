@@ -98,6 +98,13 @@
       "weight": 1,
       "view": "n",
       "pattern": "&#x?[0-9a-f]{2,6};"
+    },
+    {
+      "id": "xss.js_breakout",
+      "family": "breakout",
+      "weight": 3,
+      "view": "h",
+      "pattern": "['\"]\\s*[-+*/%;,|&^]\\s*(?:alert|prompt|confirm|eval|print|fetch|import)\\s*[(`]"
     }
   ]
 }

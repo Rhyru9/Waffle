@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
-import { copyFile, mkdir } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import test from "node:test";
 import { loadPack } from "../src/pack/load.js";
 import { buildCase, discard, freshPack, loadCases, relock, root } from "./helpers/badpack.js";
@@ -41,30 +40,21 @@ for (const item of cases) {
   });
 }
 
-test("relock() writes the same bytes as tools/integrity.py, for the clean pack and after a class edit", async () => {
-  const python = spawnSync("python3", ["-I", "--version"]);
-  assert.equal(python.status, 0, "python3 is needed for this check");
+test("relock() writes the same bytes as tools/integrity.mjs, for the clean pack and after a class edit", async () => {
+  const { compute } = await import("../../../tools/integrity.mjs");
   for (const edit of [false, true]) {
     const mine = await freshPack();
-    const theirs = await freshPack();
     try {
       if (edit) {
-        for (const pack of [mine, theirs]) {
-          const file = join(pack.dir, "classes/sqli.json");
-          const data = JSON.parse(await readFile(file, "utf8"));
-          data.rules[0].weight = data.rules[0].weight === 1 ? 2 : 1;
-          const { writeFile } = await import("node:fs/promises");
-          await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
-        }
+        const file = join(mine.dir, "classes/sqli.json");
+        const data = JSON.parse(await readFile(file, "utf8"));
+        data.rules[0].weight = data.rules[0].weight === 1 ? 2 : 1;
+        await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
       }
+      const theirs = await compute(mine.dir);
       await relock(mine.dir, "all");
-      await mkdir(join(theirs.dir, "tools"));
-      await copyFile(join(root, "tools/integrity.py"), join(theirs.dir, "tools/integrity.py"));
-      const run = spawnSync("python3", ["-I", join(theirs.dir, "tools/integrity.py")], { encoding: "utf8" });
-      assert.equal(run.status, 0, run.stderr);
-      for (const file of ["pack.json", "integrity.json"]) {
-        assert.equal(await readFile(join(mine.dir, file), "utf8"), await readFile(join(theirs.dir, file), "utf8"), `${file} (edit=${edit})`);
-      }
+      assert.equal(await readFile(join(mine.dir, "pack.json"), "utf8"), theirs.pack, `pack.json (edit=${edit})`);
+      assert.equal(await readFile(join(mine.dir, "integrity.json"), "utf8"), theirs.integrity, `integrity.json (edit=${edit})`);
       if (!edit) {
         for (const file of ["pack.json", "integrity.json"]) {
           assert.equal(await readFile(join(mine.dir, file), "utf8"), await readFile(join(root, file), "utf8"), `${file} is what the repository holds`);
@@ -72,7 +62,6 @@ test("relock() writes the same bytes as tools/integrity.py, for the clean pack a
       }
     } finally {
       await discard(mine);
-      await discard(theirs);
     }
   }
 });

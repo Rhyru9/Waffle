@@ -1,0 +1,345 @@
+{
+ "note": "Nilai wajar bersama yang tidak boleh mencapai ambang (inspect() = null). Nilai wajar khusus satu kelas ada di berkas kelasnya.",
+ "benign": [
+  [
+   "q",
+   "kaos polos"
+  ],
+  [
+   "nama",
+   "O'Reilly"
+  ],
+  [
+   "nama",
+   "D'Angelo"
+  ],
+  [
+   "apellidos",
+   "Torre d'En Besora, la"
+  ],
+  [
+   "q",
+   "it's a <b>bold</b> move"
+  ],
+  [
+   "comment",
+   "Mantap, barangnya bagus & cepat sampai :)"
+  ],
+  [
+   "q",
+   "select a car"
+  ],
+  [
+   "q",
+   "union station"
+  ],
+  [
+   "q",
+   "1 or 2 items"
+  ],
+  [
+   "q",
+   "rock & roll"
+  ],
+  [
+   "q",
+   "Tom & Jerry's"
+  ],
+  [
+   "q",
+   "drop shipping"
+  ],
+  [
+   "q",
+   "delete account"
+  ],
+  [
+   "q",
+   "update profile"
+  ],
+  [
+   "q",
+   "insert coin"
+  ],
+  [
+   "q",
+   "where to buy"
+  ],
+  [
+   "q",
+   "order by price"
+  ],
+  [
+   "q",
+   "and/or"
+  ],
+  [
+   "q",
+   "true or false"
+  ],
+  [
+   "q",
+   "C:\\ drive full"
+  ],
+  [
+   "q",
+   "50% off"
+  ],
+  [
+   "q",
+   "100%"
+  ],
+  [
+   "price",
+   "Rp 150.000"
+  ],
+  [
+   "price",
+   "$19.99"
+  ],
+  [
+   "price",
+   "1,234.56"
+  ],
+  [
+   "email",
+   "budi.santoso@example.co.id"
+  ],
+  [
+   "email",
+   "a+b@example.com"
+  ],
+  [
+   "phone",
+   "+62 812-3456-7890"
+  ],
+  [
+   "url",
+   "https://www.example.com/products?id=12&sort=asc"
+  ],
+  [
+   "website",
+   "http://example.org/blog/2026/12/02/hello-world"
+  ],
+  [
+   "redirect",
+   "/dashboard"
+  ],
+  [
+   "next",
+   "/account/orders?page=2"
+  ],
+  [
+   "q",
+   "C++ programming"
+  ],
+  [
+   "q",
+   "C# vs Java"
+  ],
+  [
+   "q",
+   "node.js tutorial"
+  ],
+  [
+   "q",
+   "how to use SELECT in SQL"
+  ],
+  [
+   "q",
+   "what is <div> in html"
+  ],
+  [
+   "q",
+   "#hashtag"
+  ],
+  [
+   "q",
+   "@mention"
+  ],
+  [
+   "q",
+   "a = b + c"
+  ],
+  [
+   "q",
+   "x > 5 and y < 3"
+  ],
+  [
+   "q",
+   "1 + 1 = 2"
+  ],
+  [
+   "q",
+   "SKU-2024/001"
+  ],
+  [
+   "q",
+   "Jl. Merdeka No. 10, RT 01/RW 02"
+  ],
+  [
+   "alamat",
+   "Jalan Sudirman Kav. 52-53, Jakarta Selatan"
+  ],
+  [
+   "q",
+   "Saya mau pesan 2 porsi, tolong jangan pedas ya!"
+  ],
+  [
+   "q",
+   "Harga naik 10% (sementara)"
+  ],
+  [
+   "json",
+   "{\"name\":\"Budi\",\"age\":30}"
+  ],
+  [
+   "json",
+   "[1,2,3]"
+  ],
+  [
+   "q",
+   "{\"tags\":[\"a\",\"b\"]}"
+  ],
+  [
+   "date",
+   "2026-12-02T10:00:00+07:00"
+  ],
+  [
+   "time",
+   "10:30"
+  ],
+  [
+   "uuid",
+   "550e8400-e29b-41d4-a716-446655440000"
+  ],
+  [
+   "token",
+   "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc123"
+  ],
+  [
+   "id",
+   "12345"
+  ],
+  [
+   "page",
+   "-1"
+  ],
+  [
+   "sort",
+   "created_at desc"
+  ],
+  [
+   "filter[status]",
+   "active"
+  ],
+  [
+   "ids[]",
+   "4"
+  ],
+  [
+   "q",
+   "user's guide"
+  ],
+  [
+   "q",
+   "\"quoted search\""
+  ],
+  [
+   "q",
+   "can't stop"
+  ],
+  [
+   "q",
+   "won't fix"
+  ],
+  [
+   "q",
+   "'single quoted'"
+  ],
+  [
+   "bio",
+   "I love <3 coding"
+  ],
+  [
+   "bio",
+   "Developer @ Jakarta | Coffee addict"
+  ],
+  [
+   "q",
+   "A/B testing"
+  ],
+  [
+   "q",
+   "pros & cons; summary"
+  ],
+  [
+   "q",
+   "Q&A"
+  ],
+  [
+   "q",
+   "10/12/2026"
+  ],
+  [
+   "file",
+   "laporan-akhir_v2.pdf"
+  ],
+  [
+   "file",
+   "foto profil.jpg"
+  ],
+  [
+   "path",
+   "docs/getting-started.md"
+  ],
+  [
+   "q",
+   "price < 100"
+  ],
+  [
+   "q",
+   "if (a) { b(); }"
+  ],
+  [
+   "q",
+   "println(\"hello\")"
+  ],
+  [
+   "q",
+   "Ini adalah komentar yang cukup panjang untuk menguji bahwa teks biasa tidak memicu aturan apa pun."
+  ],
+  [
+   "q",
+   "café crème brûlée"
+  ],
+  [
+   "q",
+   "日本語のテキスト"
+  ],
+  [
+   "q",
+   "Привет мир"
+  ],
+  [
+   "q",
+   "مرحبا"
+  ],
+  [
+   "q",
+   "emoji 😀👍"
+  ],
+  [
+   "password",
+   "P@ssw0rd!2026"
+  ],
+  [
+   "coupon",
+   "HEMAT50"
+  ],
+  [
+   "q",
+   "SELECT * — the band"
+  ]
+ ]
+}

@@ -18,8 +18,8 @@ $sorted = static function (array $list): array {
 $checks = [
     "pack keys" => [Validator::PACK_KEYS, $sorted(array_keys($pack["properties"]))],
     "pack keys are all required" => [Validator::PACK_KEYS, $sorted($pack["required"])],
-    "rule keys" => [Validator::RULE_KEYS, $sorted(array_keys($rule["properties"]))],
-    "rule keys are all required" => [Validator::RULE_KEYS, $sorted($rule["required"])],
+    "rule keys (incl. optional key)" => [Validator::RULE_KEYS_KEYED, $sorted(array_keys($rule["properties"]))],
+    "required rule keys" => [Validator::RULE_KEYS, $sorted($rule["required"])],
     "views" => [$sorted(Validator::VIEWS), $sorted($rule["properties"]["view"]["enum"])],
 ];
 $integrity = json_decode((string) file_get_contents($root . "/integrity.json"), true, 8, JSON_THROW_ON_ERROR);

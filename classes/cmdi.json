@@ -125,7 +125,7 @@
       "family": "powershell",
       "weight": 3,
       "view": "n",
-      "pattern": "\\b(?:invoke-expression|invoke-webrequest|downloadstring|frombase64string|-encodedcommand)\\b|\\bpowershell(?:\\.exe)?\\s+(?:-\\w+\\s+)*-(?:enc|ep|w)\\b"
+      "pattern": "\\b(?:invoke-expression|invoke-webrequest|downloadstring|frombase64string|-encodedcommand)\\b|\\bpowershell(?:\\.exe)?\\s+(?:-(?!powershell\\b)\\w+\\s+)*-(?:enc|ep|w)\\b"
     },
     {
       "id": "cmdi.glob_obf",

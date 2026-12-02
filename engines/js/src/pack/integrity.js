@@ -2,7 +2,7 @@
 // "files" (at least fixtures/inspect.json and the schema). pack.json in turn holds the SHA-256 of every
 // class file (checked in pack/load.js). Nothing is read twice: the bytes that were hashed are the bytes
 // that get parsed, so a file swapped between "check" and "use" cannot slip through.
-// Proven by: test/pack-load.test.js (every rejection below), tools/integrity.py writes the file.
+// Proven by: test/pack-load.test.js (every rejection below), tools/integrity.mjs writes the file.
 import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";

@@ -12,7 +12,8 @@ Keluarga bentuk "potongan*n + penutup" (revisi 4.3). Bentuk di atas tidak memicu
 memindai ke depan dan baru gagal di ujung teks (`[^\\s'"]+\\.php` dari tiap `ftp://`, rantai `-opsi ` dari tiap `powershell`):
 pola seperti itu hanya kuadratik bila teksnya berakhir dengan satu karakter yang hampir melengkapi cocokan (".", NUL, spasi,
 ...). Karena itu tiap aturan juga dicoba dengan potongan contoh diulang lalu satu penutup dari TAILS; namanya `sampleN/2*+'.'`.
-Tanpa keluarga ini tiga aturan kuadratik v3 (sqli.union, cmdi.ps_enc, traversal.rfi_script_url) lolos dari alat ini.
+Tanpa keluarga ini tiga aturan kuadratik v3 (sqli.union, cmdi.ps_enc, traversal.rfi_script_url) lolos dari alat ini;
+ketiganya sudah ditulis ulang linear (docs/COVERAGE.md), dan keluarga ini menjaga agar tidak kembali.
 Batasnya: pengukuran ini pada ATURAN, bukan pipeline. norm() memadatkan spasi dan mengubah teks sebelum aturan melihatnya,
 jadi aturan yang kuadratik pada spasi mentah (cmdi.chain2) tidak terjangkau lewat pipeline; sebaliknya teks non-ASCII membuat
 mesin JS memakai terjemahan penuh yang lebih lambat (lihat engines/js/src/py/dialect.js). Angka biaya terburuk pada pipeline
@@ -39,9 +40,8 @@ Batas yang perlu diketahui (diukur, bukan dijanjikan): satu nilai masukan ke pip
 Karena itu penyaring di depan (batas ukuran badan permintaan, bukan di paket ini) tetap perlu. Lihat docs/COVERAGE.md.
 
 Pemakaian:
-  python3 -I tools/check_perf.py [folder_v3] [--engine js|php] [--repeat N] [--seed N] [--large]
-  python3 -I tools/check_perf.py --manifest [...]            pola dari fixtures/v3-rules.json (tanpa v3)
-  python3 -I tools/check_perf.py [folder_v3] --plan-only     cetak jumlah dan sidik jari bentuk masukan, tanpa mesin
+  python3 -I tools/check_perf.py [--engine js|php] [--repeat N] [--seed N] [--large]
+  python3 -I tools/check_perf.py --plan-only                   cetak jumlah dan sidik jari bentuk masukan, tanpa mesin
   python3 -I tools/check_perf.py --self-test                 uji determinisme dan batching; tidak perlu v3
 Status keluar: 0 bersih (mungkin ada temuan warisan v3), 1 ada aturan lambat yang bukan warisan v3 (atau self-test
 gagal), 2 v3 tidak ditemukan / probe gagal.
@@ -64,7 +64,7 @@ TOOLS = Path(__file__).resolve().parent
 WAFER = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import rulegen  # noqa: E402
-import v3rules  # noqa: E402
+import packrules  # noqa: E402
 
 SIZES = [4000, 8000, 16000, 32000]
 LARGE_SIZES = [131072, 262144, 524288, 1048576]
@@ -302,8 +302,6 @@ def self_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("folder", nargs="?", default=str(WAFER.parent))
-    parser.add_argument("--manifest", action="store_true", help="pola dari fixtures/v3-rules.json; v3 tidak diperlukan")
     parser.add_argument("--large", action="store_true", help=f"mode besar: {LARGE_SIZES[0]}..{LARGE_SIZES[-1]} karakter, 4 bentuk per aturan")
     parser.add_argument("--seed", type=int, default=20261124)
     parser.add_argument("--engine", choices=["js", "php"], action="append")
@@ -322,18 +320,7 @@ def main() -> int:
         parser.error("--repeat harus >= 1")
     sizes = LARGE_SIZES if args.large else SIZES
     hard_ms = LARGE_HARD_MS if args.large else HARD_MS
-    if args.manifest:
-        if not v3rules.MANIFEST.is_file():
-            print("fixtures/v3-rules.json tidak ada")
-            return 2
-        rules = v3rules.compiled(v3rules.read())
-    else:
-        folder = Path(args.folder).resolve()
-        if not (folder / "deteksi_luas_v3.py").is_file():
-            print(f"deteksi_luas_v3.py tidak ada di {folder}")
-            return 2
-        v3 = v3rules.load_v3(folder)
-        rules = [(f"{cls}.{name}", rx) for cls in v3.ORDER for name, (rx, _w, _v) in v3.FEATURES[cls].items()]
+    rules = packrules.compiled()
     plan: dict[str, dict] = {}
     patterns: dict[str, object] = {}
     for rule_id, rx in rules:

@@ -1,0 +1,167 @@
+{
+ "class": "traversal",
+ "fires": {
+  "traversal.dotdot": [
+   [
+    "q",
+    ")z../7or|"
+   ],
+   [
+    "q",
+    "${?jndi../r9"
+   ]
+  ],
+  "traversal.sensitive_file": [
+   [
+    "q",
+    "fIle:///Etc/HOsTS"
+   ],
+   [
+    "q",
+    "FiLe:///eTC/hOSts"
+   ]
+  ],
+  "traversal.file_scheme": [
+   [
+    "q",
+    "fIle:///Etc/HOsTS"
+   ],
+   [
+    "q",
+    "FiLe:///eTC/hOSts"
+   ]
+  ],
+  "traversal.drive_path": [
+   [
+    "q",
+    "a:\\windows"
+   ],
+   [
+    "q",
+    "a:\\windows)"
+   ]
+  ],
+  "traversal.null_byte": [
+   [
+    "q",
+    "&#97;.php%00.png"
+   ],
+   [
+    "RETURN_URL",
+    "&#97;.php%00.png"
+   ]
+  ],
+  "traversal.overlong_enc": [
+   [
+    "Next",
+    "%c0%ae%c0%ae/"
+   ],
+   [
+    "q",
+    "%252E%252E%252f"
+   ]
+  ],
+  "traversal.dotdot_semicolon": [
+   [
+    "q",
+    "..;/"
+   ],
+   [
+    "q",
+    "x..;/"
+   ]
+  ],
+  "traversal.nix_sensitive_hi": [
+   [
+    "q",
+    "etc/my.cnf"
+   ],
+   [
+    "q",
+    "=root/.LjY"
+   ]
+  ],
+  "traversal.nix_sensitive_lo": [
+   [
+    "q",
+    "opt/j/log/"
+   ],
+   [
+    "q",
+    "'opt/j/log/"
+   ]
+  ],
+  "traversal.win_sensitive_hi": [
+   [
+    "q",
+    "a:\\windows"
+   ],
+   [
+    "q",
+    "a:\\windows)"
+   ]
+  ],
+  "traversal.log_file": [
+   [
+    "q",
+    "auth.log"
+   ],
+   [
+    "q",
+    "syslog.log"
+   ]
+  ],
+  "traversal.conf_ext": [
+   [
+    "q",
+    ".old"
+   ],
+   [
+    "q",
+    ".conf"
+   ]
+  ],
+  "traversal.php_wrapper": [
+   [
+    "q",
+    "Php://FiLtER/REad=ConveRt.BAsE64-eNcODe/reSOurcE=INdex.PHP"
+   ],
+   [
+    "q",
+    "PHp://FIlter/rEaD=cOnvErT.BaSe64-eNCODe/ReSOuRCe=INdeX.phP"
+   ]
+  ],
+  "traversal.rfi_script_url": [
+   [
+    "q",
+    "http%3a%2f%2f3V%2ejsp%3f%0b%1f"
+   ],
+   [
+    "q",
+    "http://x/http://.php"
+   ],
+   [
+    "q",
+    "?u=http://a/b?c=https://evil.test/s.txt?"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "file",
+   "../../../../etc/passwd",
+   "traversal"
+  ],
+  [
+   "file",
+   "..%2f..%2fetc%2fpasswd",
+   "traversal"
+  ],
+  [
+   "file",
+   "..\\..\\windows\\win.ini",
+   "traversal"
+  ]
+ ],
+ "benign": []
+}

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Reads a JSON array of {"param": ..., "value": ...} from stdin and prints one result per item:
 // null or {"class", "score", "families"}. A case with "param": null is classify(value) (no parameter name).
-// Used by engines/js/test/crossengine.test.js and tools/check_v3.py.
+// Used by engines/js/test/crossengine.test.js.
 require dirname(__DIR__) . "/src/Inspector.php";
 
 use Wafer\Inspector;

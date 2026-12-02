@@ -1,0 +1,83 @@
+{
+ "class": "codei",
+ "fires": {
+  "codei.php_open": [
+   [
+    "q",
+    "<?="
+   ],
+   [
+    "q",
+    "%3c%3f%3d"
+   ]
+  ],
+  "codei.php_eval": [
+   [
+    "q",
+    "eval\u001c('"
+   ],
+   [
+    "q",
+    "eval\u001c(' "
+   ]
+  ],
+  "codei.js_node": [
+   [
+    "q",
+    "require (\u001f\u001f'http'\u001c)"
+   ],
+   [
+    "q",
+    "require (\u001f\u001f'http'\u001c)a"
+   ]
+  ],
+  "codei.py_inject": [
+   [
+    "q",
+    "os.popen("
+   ],
+   [
+    "q",
+    "os%2epopen%28"
+   ]
+  ],
+  "codei.ruby_exec": [
+   [
+    "q",
+    "%x["
+   ],
+   [
+    "q",
+    "%X["
+   ]
+  ],
+  "codei.java_rt": [
+   [
+    "q",
+    "processbuilder("
+   ],
+   [
+    "q",
+    "processbuilder%28"
+   ]
+  ],
+  "codei.ssi_directive": [
+   [
+    "q",
+    "<!--#echo"
+   ],
+   [
+    "q",
+    "x <!--#echo)"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "<?php echo 1; ?>",
+   "codei"
+  ]
+ ],
+ "benign": []
+}

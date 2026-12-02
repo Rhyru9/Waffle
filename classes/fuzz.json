@@ -14,6 +14,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "(.)\\1{255}"
+    },
+    {
+      "id": "fuzz.null_byte",
+      "family": "nullbyte",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\x00"
     }
   ]
 }

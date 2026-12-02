@@ -3,8 +3,8 @@
 //   2. up to 3 rounds of urllib.parse.unquote_plus  (py/urlquote.js)
 //   3. /*!<digits>BODY*/ -> " BODY "   (re.S; \d is Unicode)      4. /*...*/ -> " "   (re.S)
 //   5. runs of [ \t\r\f\v] -> " "                                  6. str.lower()  (py/lower.js)
-// Proven by: tools/check_pytables.py (norm job vs tools/engine_norm.py, a copy of the real norm) and
-// tools/check_v3.py (the copy is compared with the real contoh.py first).
+// Proven by: tools/check_pytables.py (norm job vs tools/engine_norm.py, the Python reference norm) and
+// test/regression.test.js (recorded answers; the PHP twin must give the same).
 import { pyDigitRunEnd } from "../py/dialect.js";
 import { pyLower } from "../py/lower.js";
 import { unquotePlus } from "../py/urlquote.js";

@@ -21,7 +21,7 @@ use Wafer\Py\Utf8;
  *     without one there is no key at all: view k and g are null and their rules are skipped.
  * k = norm(key) is NOT stripped; only the redirect gate uses strip(k).
  * Mirrors engines/js/src/v3/views.js.
- * Proven by: tools/check_v3.py (class, score, family AND the list of rules that fired, for all 20 classes).
+ * Proven by: engines/php/test/regression.php (class, score, family AND the list of rules that fired, for every class).
  *
  * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string}
  */

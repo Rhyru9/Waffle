@@ -23,6 +23,12 @@ $shapes = [
     "\${lower: repeated" => str_repeat("\${lower:", $n),
     "newlines" => str_repeat("\n", $n),
     "spaces then a payload" => str_repeat(" ", $n) . "union select 1",
+    // Bentuk yang dulu kuadratik pada aturan (banyak titik awal, tiap titik memindai sisa teks). PCRE JIT menjalankan pola
+    // lama sqli.union dan rfi cukup cepat di ±130 KB, jadi keduanya dipakai pada ukuran penuh (±280-520 KB; pola linear
+    // ±150 ms, pola lama puluhan detik).
+    "union select repeated (sqli.union)" => str_repeat("union select ", $n) . "'\u{e9}",
+    "-powershell repeated (cmdi.ps_enc)" => str_repeat("-powershell ", intdiv($n, 4)) . "?\u{e9}",
+    "http:// repeated (traversal.rfi_script_url)" => str_repeat("http://", $n) . ".\u{e9}",
 ];
 $failed = 0;
 foreach ($shapes as $name => $value) {

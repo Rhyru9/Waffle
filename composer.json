@@ -1,29 +1,50 @@
 {
-  "name": "wafer/rules",
-  "description": "Aturan penanda parameter dan mesin PHP. Bukan WAF. Belum dipublikasikan.",
-  "type": "library",
-  "license": "MIT",
-  "version": "0.1.0",
-  "require": {
-    "php": ">=8.2",
-    "ext-mbstring": "*"
-  },
-  "autoload": {
-    "psr-4": {
-      "Wafer\\": "engines/php/src/"
+    "name": "rhyru9/wafer",
+    "description": "Web Application Firewall untuk PHP: deteksi serangan per parameter (SQLi, XSS, RCE, SSRF, dll.), reputasi IP, ban otomatis, dan panel. Adapter Laravel bawaan.",
+    "type": "library",
+    "keywords": [
+        "waf",
+        "firewall",
+        "security",
+        "sqli",
+        "xss",
+        "laravel",
+        "codeigniter"
+    ],
+    "license": "MIT",
+    "version": "0.1.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "laravel/framework": "Adapter Laravel (middleware, panel, ban IP) aktif otomatis lewat package discovery"
+    },
+    "autoload": {
+        "psr-4": {
+            "Wafer\\": "engines/php/src/",
+            "Wafer\\Laravel\\": "adapters/laravel/src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Wafer\\Laravel\\WaferServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": [
+            "php engines/php/test/inspect.php",
+            "php engines/php/test/raw.php",
+            "php engines/php/test/pcre.php",
+            "php engines/php/test/dialect.php",
+            "php engines/php/test/unwrap.php",
+            "php engines/php/test/badpacks.php",
+            "php engines/php/test/schema.php",
+            "php engines/php/test/linear.php",
+            "php engines/php/test/regression.php",
+            "php engines/php/test/vectors.php"
+        ]
     }
-  },
-  "scripts": {
-    "test": [
-      "php engines/php/test/inspect.php",
-      "php engines/php/test/raw.php",
-      "php engines/php/test/pcre.php",
-      "php engines/php/test/dialect.php",
-      "php engines/php/test/unwrap.php",
-      "php engines/php/test/badpacks.php",
-      "php engines/php/test/schema.php",
-      "php engines/php/test/linear.php",
-      "php engines/php/test/v3oracle.php"
-    ]
-  }
 }

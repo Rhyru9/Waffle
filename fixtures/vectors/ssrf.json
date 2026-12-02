@@ -1,0 +1,64 @@
+{
+ "class": "ssrf",
+ "fires": {
+  "ssrf.ssrf_scheme": [
+   [
+    "q",
+    "${Jndi:lDaP://X.tESt/A}"
+   ],
+   [
+    "q",
+    "${jndi:ldap://x.test/a}"
+   ]
+  ],
+  "ssrf.ssrf_loopback": [
+   [
+    "q",
+    "htTp://127.0.0.1:8080/admIn"
+   ],
+   [
+    "q",
+    "HTTP://127.0.0.1:8080/ADMIN"
+   ]
+  ],
+  "ssrf.ssrf_private": [
+   [
+    "file",
+    "http://10.0.0.5/"
+   ]
+  ],
+  "ssrf.ssrf_metadata": [
+   [
+    "q",
+    "hTTP://169.254.169.254/LatEsT/MEta-DaTA/"
+   ],
+   [
+    "q",
+    "http://169.254.169.254/latest/meta-data/"
+   ]
+  ],
+  "ssrf.ssrf_oast": [
+   [
+    "q",
+    "dNs.dnslOg.Cn"
+   ],
+   [
+    "q",
+    "dNS.DNSlOg.cn"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "url",
+   "http://169.254.169.254/latest/meta-data/",
+   "ssrf"
+  ],
+  [
+   "url",
+   "http://127.0.0.1:8080/admin",
+   "ssrf"
+  ]
+ ],
+ "benign": []
+}

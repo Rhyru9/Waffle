@@ -1,6 +1,6 @@
 // Reads a JSON array of {"param": ..., "value": ...} from stdin and prints one result per item:
 // null or {"class", "score", "families"}. A case with "param": null is classify(value) (no parameter name).
-// Counterpart of engines/php/probe/batch.php, used by tools/check_v3.py (differential test against v3).
+// Counterpart of engines/php/probe/batch.php, for ad-hoc comparisons of the two engines.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPack } from "../src/pack/load.js";

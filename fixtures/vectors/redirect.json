@@ -1,0 +1,43 @@
+{
+ "class": "redirect",
+ "fires": {
+  "redirect.redir_proto_rel": [
+   [
+    " next ",
+    "//x"
+   ],
+   [
+    " next ",
+    " //x"
+   ]
+  ],
+  "redirect.redir_userinfo": [
+   [
+    "next",
+    " http://T@"
+   ],
+   [
+    "next",
+    " http://%@"
+   ]
+  ],
+  "redirect.redir_scheme": [
+   [
+    "a.__proto__.b",
+    "data:text/html,x"
+   ],
+   [
+    "__proto__",
+    "data:text/html,x"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "next",
+   "//evil.test",
+   "redirect"
+  ]
+ ],
+ "benign": []
+}

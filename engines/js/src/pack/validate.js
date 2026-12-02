@@ -6,6 +6,8 @@
 // test/pack-bad.test.js and engines/php/test/badpacks.php) and tools/check_schema.py (schema vs engines).
 export const VIEWS = new Set(["r", "n", "h", "j", "k", "g"]);
 export const RULE_KEYS = ["family", "id", "pattern", "view", "weight"];
+// Optional: "key", a pattern the stripped norm(parameter name) must match for the rule to run (null key = rule skipped).
+export const RULE_KEYS_KEYED = ["family", "id", "key", "pattern", "view", "weight"];
 export const PACK_KEYS = ["classes", "deferred", "engineApi", "maxPatternLength", "name", "redirectKey", "status", "threshold", "version"];
 
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -58,7 +60,7 @@ export function validateClass(id, body, maxPatternLength) {
   if (!Array.isArray(body.rules) || body.rules.length === 0) throw new Error(`kelas kosong: ${id}`);
   const ids = new Set();
   return body.rules.map((rule) => {
-    if (!isObject(rule) || !sameKeys(rule, RULE_KEYS)) throw new Error(`kunci aturan ditolak: ${id}`);
+    if (!isObject(rule) || !(sameKeys(rule, RULE_KEYS) || sameKeys(rule, RULE_KEYS_KEYED))) throw new Error(`kunci aturan ditolak: ${id}`);
     if (typeof rule.id !== "string" || !RULE_ID.test(rule.id) || !rule.id.startsWith(`${id}.`)) {
       throw new Error(`id aturan ditolak: ${String(rule.id)}`);
     }
@@ -69,6 +71,9 @@ export function validateClass(id, body, maxPatternLength) {
     if (!VIEWS.has(rule.view)) throw new Error(`view ditolak: ${rule.id}`);
     if (typeof rule.pattern !== "string" || rule.pattern.length === 0 || rule.pattern.length > maxPatternLength) {
       throw new Error(`pola ditolak: ${rule.id}`);
+    }
+    if ("key" in rule && (typeof rule.key !== "string" || rule.key.length === 0 || rule.key.length > maxPatternLength)) {
+      throw new Error(`key ditolak: ${rule.id}`);
     }
     return rule;
   });

@@ -1,0 +1,101 @@
+{
+ "class": "deser",
+ "fires": {
+  "deser.java_b64": [
+   [
+    "q",
+    "rO0ABXNyABFqYXZhLnV0&#x0000061;Ww&amp;equ&#97;ls&semi;"
+   ]
+  ],
+  "deser.java_hex": [
+   [
+    "q",
+    "ACED0005"
+   ],
+   [
+    "q",
+    "ACed0005"
+   ]
+  ],
+  "deser.php_serial": [
+   [
+    "q",
+    "O:8:\"STDCLASS\":0:{}"
+   ],
+   [
+    "q",
+    "O:8\\x3a\\x22stdClass\\x22\\x3a0\\x3a{}"
+   ]
+  ],
+  "deser.php_array": [
+   [
+    "q",
+    "/*x*/a:1:{i:0;s:1:\"a\";}/*y*/"
+   ],
+   [
+    "q",
+    "a%3a1%3a%7bi%3a0%3bs%3a1%3a%22a%22%3b%7d"
+   ]
+  ],
+  "deser.pickle_b64": [
+   [
+    "q",
+    "gasvMcrJx75=dw8yi"
+   ],
+   [
+    "q",
+    "gasvMcrJx75=d3w8yi"
+   ]
+  ],
+  "deser.pickle_op": [
+   [
+    "q",
+    "cbuiltins%0apopen"
+   ]
+  ],
+  "deser.dotnet_b64": [
+   [
+    "q",
+    "aaeaaad////"
+   ],
+   [
+    "q",
+    "AAEAAAD////"
+   ]
+  ],
+  "deser.gadget_names": [
+   [
+    "q",
+    "transformedmap"
+   ],
+   [
+    "q",
+    "TRANSFORMEDMAP"
+   ]
+  ],
+  "deser.yaml_tag": [
+   [
+    "q",
+    "!!PYThoN/oBJECt/aPplY:Os.SYstEM ['id']"
+   ],
+   [
+    "user[$ne]",
+    "!!python/object/apply:os.system ['id']"
+   ]
+  ],
+  "deser.json_type": [
+   [
+    "q",
+    "%22%40type%22%09%20%0a%3a%0b%0b%27com%2ealibaba"
+   ]
+  ]
+ },
+ "detect": [
+  [
+   "q",
+   "O:8:\"stdClass\":0:{}",
+   "deser"
+  ]
+ ],
+ "benign": []
+}
