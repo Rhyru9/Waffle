@@ -49,6 +49,10 @@
    [
     "q",
     "case when 1=1 then 1 else 0 end\\xe9"
+   ],
+   [
+    "q",
+    "case when a=b\rthen 1 else 0 end"
    ]
   ],
   "sqli.func_exotic": [
@@ -418,6 +422,288 @@
     "id",
     "-1 || true"
    ]
+  ],
+  "sqli.error2": [
+   [
+    "q",
+    "' AND 1=utl_inaddr.get_host_address((SELECT SYS.LOGIN_USER FROM DUAL)) AND 'i'='i"
+   ],
+   [
+    "q",
+    "' AND 1=utl_inaddr.get_host_address((SELECT global_name FROM global_name)) AND 'i'='i"
+   ]
+  ],
+  "sqli.error_cast": [
+   [
+    "q",
+    "(CONVERT(INT,(SELECT '[DELIMITER_START]'+(SELECT (CASE WHEN ([RANDNUM]=[RANDNUM]) THEN '1' ELSE '0' END))+'[DELIMITER_STOP]')))"
+   ],
+   [
+    "q",
+    ",(SELECT [RANDNUM] WHERE [RANDNUM]=CONVERT(INT,(SELECT '[DELIMITER_START]'+(SELECT (CASE WHEN ([RANDNUM]=[RANDNUM]) THEN '1' ELSE '0' END))+'[DELIMITER_STOP]')))"
+   ]
+  ],
+  "sqli.oob": [
+   [
+    "q",
+    "'||UTL_HTTP.REQUEST"
+   ],
+   [
+    "q",
+    "'||utl_http.request('httP://192.168.1.1/')||'"
+   ]
+  ],
+  "sqli.dcl": [
+   [
+    "q",
+    "'create user name identified by 'pass123' --"
+   ],
+   [
+    "q",
+    "' grant connect to name; grant resource to name; --"
+   ]
+  ],
+  "sqli.declare_exec": [
+   [
+    "q",
+    "declare @s varchar(22) select @s ="
+   ],
+   [
+    "q",
+    "; execute immediate 'sel' || 'ect us' || 'er'"
+   ]
+  ],
+  "sqli.str_build": [
+   [
+    "q",
+    " AND (SELECT 4523 FROM(SELECT COUNT(*),CONCAT(0x716a7a6a71,(SELECT (ELT(4523=4523,1))),0x71706a6b71,FLOOR(RAND(0)*2))x FROM INFORMATION_SCHEMA.CHARACTER_SETS GROUP BY x)a)"
+   ],
+   [
+    "q",
+    ",(SELECT UPPER(XMLType(CHR(60)||CHR(58)||'[DELIMITER_START]'||(SELECT (CASE WHEN ([RANDNUM]=[RANDNUM]) THEN 1 ELSE 0 END) FROM DUAL)||'[DELIMITER_STOP]'||CHR(62))) FROM DUAL)"
+   ]
+  ],
+  "sqli.blind_extract": [
+   [
+    "q",
+    "' AND MID(VERSION(),1,1) = '5';"
+   ],
+   [
+    "q",
+    " and (select substring(@@version,2,1))='i'"
+   ]
+  ],
+  "sqli.cond_taut": [
+   [
+    "q",
+    "IF(7423=7423) SELECT 7423 ELSE DROP FUNCTION xcjl--"
+   ],
+   [
+    "q",
+    "IF(7423=7424) SELECT 7423 ELSE DROP FUNCTION xcjl--"
+   ]
+  ],
+  "sqli.fingerprint": [
+   [
+    "q",
+    "select version();\t"
+   ],
+   [
+    "q",
+    "select @@servernamee"
+   ]
+  ],
+  "sqli.schema3": [
+   [
+    "q",
+    "select * from sysusers"
+   ],
+   [
+    "q",
+    "; exec master..xp_cmdshell"
+   ]
+  ],
+  "sqli.schema4": [
+   [
+    "q",
+    ";SELECT COUNT(*) FROM ALL_USERS T1,ALL_USERS T2,ALL_USERS T3,ALL_USERS T4,ALL_USERS T5"
+   ],
+   [
+    "q",
+    "OR [RANDNUM]=(SELECT COUNT(*) FROM ALL_USERS T1,ALL_USERS T2,ALL_USERS T3,ALL_USERS T4,ALL_USERS T5)"
+   ]
+  ],
+  "sqli.quote_logic": [
+   [
+    "q",
+    "' and a='a"
+   ],
+   [
+    "q",
+    "' or user like '%"
+   ]
+  ],
+  "sqli.quote_concat": [
+   [
+    "q",
+    "1'||'asd'||'"
+   ],
+   [
+    "q",
+    "\"||pg_sleep(5)--"
+   ]
+  ],
+  "sqli.order_by_bare": [
+   [
+    "q",
+    " ORDER BY 1 "
+   ],
+   [
+    "q",
+    " ORDER BY 3 "
+   ]
+  ],
+  "sqli.order_probe": [
+   [
+    "q",
+    "ORDER BY SLEEP(5)"
+   ],
+   [
+    "q",
+    "ORDER BY SLEEP(5)#"
+   ]
+  ],
+  "sqli.ident_taut": [
+   [
+    "q",
+    " OR x=x"
+   ],
+   [
+    "q",
+    " or a=a"
+   ]
+  ],
+  "sqli.quote_comment2": [
+   [
+    "q",
+    "\"/*"
+   ],
+   [
+    "q",
+    "'/*"
+   ]
+  ],
+  "sqli.stacked3": [
+   [
+    "q",
+    ";CALL REGEXP_SUBSTRING(REPEAT(RIGHT(CHAR([RANDNUM]),0),[SLEEPTIME]00000000),NULL)"
+   ],
+   [
+    "q",
+    ";CALL REGEXP_SUBSTRING(REPEAT(LEFT(CRYPT_KEY('AES',NULL),0),[SLEEPTIME]00000000),NULL)"
+   ]
+  ],
+  "sqli.logic_subq": [
+   [
+    "q",
+    "1 AND (SELECT * FROM Users) = 1\t"
+   ],
+   [
+    "q",
+    " and (select substring(@@version,2,1))='i'"
+   ]
+  ],
+  "sqli.bool_func": [
+   [
+    "q",
+    "' AND MID(VERSION(),1,1) = '5';"
+   ],
+   [
+    "id",
+    "1 and ascii(substr(user(),1,1))>64"
+   ],
+   [
+    "id",
+    "x or length(database())=8"
+   ]
+  ],
+  "sqli.json_sqli": [
+   [
+    "q",
+    "OR JSON_KEYS((SELECT CONVERT((SELECT CONCAT('[DELIMITER_START]',(SELECT (ELT([RANDNUM]=[RANDNUM],1))),'[DELIMITER_STOP]')) USING utf8)))"
+   ],
+   [
+    "id",
+    "1 and json_extract(a,'$.b')"
+   ],
+   [
+    "id",
+    "1 or data::jsonb @> '{}'"
+   ]
+  ],
+  "sqli.union_tail": [
+   [
+    "q",
+    " UNION SELECT"
+   ],
+   [
+    "q",
+    " union select"
+   ]
+  ],
+  "sqli.case_taut": [
+   [
+    "q",
+    " RLIKE (SELECT (CASE WHEN (4346=4346) THEN 0x61646d696e ELSE 0x28 END)) AND 'Txws'='"
+   ],
+   [
+    "q",
+    " RLIKE (SELECT (CASE WHEN (4346=4347) THEN 0x61646d696e ELSE 0x28 END)) AND 'Txws'='"
+   ]
+  ],
+  "sqli.div_zero": [
+   [
+    "q",
+    "or isNULL(1/0) /*"
+   ],
+   [
+    "q",
+    "\" or isNULL(1/0) /*"
+   ]
+  ],
+  "sqli.error_cast2": [
+   [
+    "id",
+    "1 and 1=cast((select version()) as int)"
+   ],
+   [
+    "id",
+    "cast(current_user as integer)"
+   ]
+  ],
+  "sqli.time2": [
+   [
+    "id",
+    "1;select pg_sleep_for('5 seconds')"
+   ],
+   [
+    "id",
+    "1 and get_lock('x',5)"
+   ],
+   [
+    "id",
+    "1;waitfor time '23:59:00'"
+   ]
+  ],
+  "sqli.version_comment": [
+   [
+    "id",
+    "1 /*!50000union*/ select 1"
+   ],
+   [
+    "id",
+    "1/*!and*/1=1"
+   ]
   ]
  },
  "detect": [
@@ -472,5 +758,38 @@
    "sqli"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "select your size"
+  ],
+  [
+   "q",
+   "union station jakarta"
+  ],
+  [
+   "sort",
+   "order by price"
+  ],
+  [
+   "q",
+   "cast iron pan 24 cm as gift"
+  ],
+  [
+   "q",
+   "join our group by email"
+  ],
+  [
+   "q",
+   "and or not: logic gates 101"
+  ],
+  [
+   "q",
+   "length (cm) of the table"
+  ],
+  [
+   "q",
+   "SELECT * FROM menu? lol"
+  ]
+ ]
 }

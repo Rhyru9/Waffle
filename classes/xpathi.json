@@ -34,7 +34,35 @@
       "family": "boolean",
       "weight": 3,
       "view": "n",
-      "pattern": "['\"]\\s*(?:or|and)\\s+(?:count|name|string-length|substring|contains|local-name|text)\\s*\\("
+      "pattern": "['\"]\\s*(?:or|and)\\s+(?:count|name|string-length|substring|contains|starts-with|local-name|text|string|concat|translate|normalize-space|position|last|boolean|number)\\s*\\("
+    },
+    {
+      "id": "xpathi.xpath_node_cmp",
+      "family": "boolean",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:name|local-name|position|last|text|node|string-length|count)\\s*\\(\\s*\\)\\s*(?:=|!=|<|>)|\\b(?:position|last)\\s*\\(\\s*\\)\\s*(?:\\]|or\\b|and\\b)"
+    },
+    {
+      "id": "xpathi.xpath_doc",
+      "family": "xpath_func",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:doc|document|doc-available|unparsed-text|unparsed-text-available|collection)\\s*\\(\\s*['\"]?(?:https?:|file:|ftp:|/|\\.\\.|concat\\s*\\()"
+    },
+    {
+      "id": "xpathi.xpath_path",
+      "family": "xpath_path",
+      "weight": 2,
+      "view": "n",
+      "pattern": "(?:^|['\"\\]\\s(|])/{1,2}(?:\\*|[a-z_][\\w.-]{0,40})\\s*\\[\\s*(?:\\d+\\s*\\]|@?[\\w.-]+\\s*(?:=|!=|<|>)|position\\s*\\(|last\\s*\\(|contains\\s*\\(|text\\s*\\(|name\\s*\\()|/(?:text|node|comment)\\s*\\(\\s*\\)"
+    },
+    {
+      "id": "xpathi.xpath_union_break",
+      "family": "xpath_union",
+      "weight": 2,
+      "view": "n",
+      "pattern": "['\"]\\s*\\]\\s*\\|\\s*/{1,2}[\\w*@]|\\|\\s*/{1,2}\\*\\s*\\|"
     }
   ]
 }

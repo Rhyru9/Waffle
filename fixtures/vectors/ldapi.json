@@ -30,6 +30,26 @@
     "q",
     "*)(UiD=*))(|(UID=*"
    ]
+  ],
+  "ldapi.ldap_composite": [
+   [
+    "q",
+    "*(|(mail=*))"
+   ],
+   [
+    "q",
+    "*)(uid=*))(|(uid=*"
+   ]
+  ],
+  "ldapi.ldap_attr_wild": [
+   [
+    "q",
+    "*(|(mail=*))"
+   ],
+   [
+    "q",
+    "*)(uid=*))(|(uid=*"
+   ]
   ]
  },
  "detect": [
@@ -39,5 +59,42 @@
    "ldapi"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "(see note *)"
+  ],
+  [
+   "q",
+   "see (&lang=en) for details"
+  ],
+  [
+   "q",
+   "salad (&nuts=free)"
+  ],
+  [
+   "q",
+   "fn(&buf=1)"
+  ],
+  [
+   "q",
+   "x (&amp;page=2)"
+  ],
+  [
+   "q",
+   "price (&lt;=100) only"
+  ],
+  [
+   "q",
+   "if (!x=y) return"
+  ],
+  [
+   "q",
+   "AT&T (&t=1)"
+  ],
+  [
+   "q",
+   "fromonerror= lsleep(&lt;=~힣b?%3c;7\\\\wand4&#xv〇jndiª\u001e๐~Ᲊa𐐀 y5onerror=&lt;&#x"
+  ]
+ ]
 }

@@ -46,6 +46,44 @@
     "next",
     "this.password%1c==%1c'a'"
    ]
+  ],
+  "nosqli.op_bracket_value": [
+   [
+    "q",
+    "[$ne]=1"
+   ],
+   [
+    "q",
+    "username[$ne]=x"
+   ],
+   [
+    "q",
+    "a&password[$regex]=.*"
+   ]
+  ],
+  "nosqli.js_inject": [
+   [
+    "q",
+    "|| 1==1"
+   ],
+   [
+    "q",
+    "';return 'a'=='a' && ''=='"
+   ]
+  ],
+  "nosqli.redis": [
+   [
+    "q",
+    "\r\nconfig set dir /var/www/\r\n"
+   ],
+   [
+    "q",
+    "slaveof 10.0.0.1 6379"
+   ],
+   [
+    "q",
+    "flushall"
+   ]
   ]
  },
  "detect": [
@@ -55,5 +93,18 @@
    "nosqli"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "harga $10 - $20"
+  ],
+  [
+   "q",
+   "config settings page"
+  ],
+  [
+   "q",
+   "module loading time"
+  ]
+ ]
 }

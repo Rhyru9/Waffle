@@ -6,21 +6,21 @@
       "family": "nosql_op_json",
       "weight": 3,
       "view": "n",
-      "pattern": "[\"']\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator)[\"']\\s*:"
+      "pattern": "[\"']\\$(?:ne|eq|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator|elemmatch|size|type|mod|all|jsonschema|text|lookup|graphlookup)[\"']\\s*:"
     },
     {
       "id": "nosqli.nosql_op_bare",
       "family": "nosql_op_bare",
       "weight": 3,
       "view": "n",
-      "pattern": "\\{\\s*\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr)\\s*:"
+      "pattern": "[{,\\[]\\s*\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator|elemmatch|jsonschema)\\s*:"
     },
     {
       "id": "nosqli.nosql_op_key",
       "family": "nosql_op_key",
       "weight": 3,
       "view": "k",
-      "pattern": "\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not)\\]|^\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists)$"
+      "pattern": "\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator|elemmatch|jsonschema|mod|size|type|all)\\]|^\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|expr|function)$"
     },
     {
       "id": "nosqli.nosql_where",
@@ -35,6 +35,27 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\bthis\\.\\w+(?:\\.\\w+)*\\s*(?:\\.match\\s*\\(|==|!=|=~)|\\bdb\\.\\w+\\.(?:find|insert|update|remove|drop|aggregate)\\w*\\s*\\(|['\"]\\s*\\|\\|\\s*['\"]?1['\"]?\\s*==\\s*['\"]?1"
+    },
+    {
+      "id": "nosqli.op_bracket_value",
+      "family": "nosql_op_key",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|expr|function|elemmatch|not)\\]\\s*="
+    },
+    {
+      "id": "nosqli.js_inject",
+      "family": "nosql_js",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"]\\s*;\\s*(?:return\\b|var\\s+\\w|let\\s+\\w|while\\s*\\(|do\\s*\\{|for\\s*\\(|sleep\\s*\\(|\\w+\\s*=\\s*new\\s+date\\b|db\\.\\w)|['\"]\\s*(?:\\|\\||&&)\\s*['\"]?\\w*['\"]?\\s*===?\\s*['\"]?\\w*['\"]?\\s*(?:&&|\\|\\||//|;|$)|^\\s*(?:\\|\\||&&)\\s*(?:\\d+|['\"]\\w*['\"]|true)\\s*===?\\s*(?:\\d+|['\"]\\w*['\"]|true)\\b|\\bwhile\\s*\\(\\s*(?:true|1|[\\w.-]{1,20}\\s*<\\s*\\d+)\\s*\\)|\\bdo\\s*\\{[^}]{0,80}\\}\\s*while\\s*\\("
+    },
+    {
+      "id": "nosqli.redis",
+      "family": "redis",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bconfig\\s+set\\s+(?:dir|dbfilename)\\s|\\b(?:slaveof|replicaof)\\s+[\\w.-]+\\s+\\d+|\\bflushall\\b|\\bmodule\\s+load\\s+/|\\bredis\\.call\\s*\\("
     }
   ]
 }

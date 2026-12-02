@@ -10,7 +10,7 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "da2181e1aec950a7dbc1339b38aca0b93c2b59034faeba1c6724a6da488361c4"
+      "sha256": "d381c396deb3cd38c5840202287d1bccffdec377a403bc1f1c16632b1a9d19c6"
     },
     {
       "id": "cmdi",
@@ -45,17 +45,17 @@
     {
       "id": "nosqli",
       "file": "classes/nosqli.json",
-      "sha256": "0aff4d8f530e36d4025c79ddfaa839abbc16956ca617aa1b61f5af4c1bed0ebb"
+      "sha256": "99ea48460b1a67a51e3b16de35eb1c6d44ea515eaf6031c639fde08e2d048cc7"
     },
     {
       "id": "ldapi",
       "file": "classes/ldapi.json",
-      "sha256": "0e344c5ac83049005fb37ca7a1d6e038fa2411bcbb32b573ab0d011bef22e1b6"
+      "sha256": "534aae9711bdcf7f971d98e1dfd54c91ed5dc7f78194feb0606f0f85fd329534"
     },
     {
       "id": "xpathi",
       "file": "classes/xpathi.json",
-      "sha256": "bef66350ee0f1440bc81a22c468e7fd1c733af96dbc58b5bee1664db2764b677"
+      "sha256": "aab1cb3f1a7e76110196fc1f952603bf74b1eb77f51f7f502b4132bc8e600487"
     },
     {
       "id": "crlf",

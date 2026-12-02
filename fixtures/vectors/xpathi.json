@@ -54,6 +54,50 @@
     "q",
     "' and string-length(//user[1]/pass)>3 or '"
    ]
+  ],
+  "xpathi.xpath_node_cmp": [
+   [
+    "q",
+    "x' or name()='username' or 'x'='y"
+   ],
+   [
+    "q",
+    "' or name()='user"
+   ],
+   [
+    "q",
+    "x' or position()=1 or 'a'='b"
+   ]
+  ],
+  "xpathi.xpath_doc": [
+   [
+    "q",
+    "doc('http://x.test/a.xml')"
+   ],
+   [
+    "q",
+    "unparsed-text('/etc/hosts')"
+   ]
+  ],
+  "xpathi.xpath_path": [
+   [
+    "q",
+    "' or //user[1]"
+   ],
+   [
+    "q",
+    "x/text()"
+   ]
+  ],
+  "xpathi.xpath_union_break": [
+   [
+    "q",
+    "']|//*"
+   ],
+   [
+    "q",
+    "a |//*| b"
+   ]
   ]
  },
  "detect": [
@@ -63,5 +107,18 @@
    "xpathi"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "count() function docs"
+  ],
+  [
+   "q",
+   "path/to/file[1].txt"
+  ],
+  [
+   "q",
+   "a | b | c"
+  ]
+ ]
 }
