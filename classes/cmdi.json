@@ -6,7 +6,7 @@
       "family": "chain",
       "weight": 3,
       "view": "n",
-      "pattern": "(?:(?:;|\\|\\|?|&&|&)\\s*|\\n[^\\S\\n]*)(?:cat|ls|id|whoami|uname|curl|wget|nc|ncat|bash|sh|ping|nslookup|echo|python\\d?|perl|php|dir|ipconfig|ifconfig|netstat|hostname|ps|kill|chmod|rm|tftp|certutil|systeminfo|tasklist|printenv)\\b(?=\\s*$|\\s*[;|&)`\\n]|\\s+(?:-\\w|[/.~$'\"]|\\w+://|\\d{1,3}\\.\\d{1,3}\\.|[a-z]:[\\\\/]))"
+      "pattern": "(?:(?:;|\\|\\|?|&&|&)\\s*|\\n[^\\S\\n]*)(?:cat|ls|id(?!\\s*[;)]\\s*[a-z])|whoami|uname|curl|wget|nc|ncat|bash|sh|ping|nslookup|echo|python\\d?|perl|php|dir|ipconfig|ifconfig|netstat|hostname|ps|kill|chmod|rm|tftp|certutil|systeminfo|tasklist|printenv)\\b(?=\\s*$|\\s*[;|&)`\\n]|\\s+(?:-\\w|[/.~$'\"]|\\w+://|\\d{1,3}\\.\\d{1,3}\\.|[a-z]:[\\\\/]))"
     },
     {
       "id": "cmdi.path_bin",
@@ -125,7 +125,7 @@
       "family": "powershell",
       "weight": 3,
       "view": "n",
-      "pattern": "\\b(?:invoke-expression|invoke-webrequest|downloadstring|frombase64string|-encodedcommand)\\b|\\bpowershell(?:\\.exe)?\\s+(?:-(?!powershell\\b)\\w+\\s+)*-(?:enc|ep|w)\\b"
+      "pattern": "\\b(?:invoke-expression|invoke-webrequest|downloadstring|frombase64string|-encodedcommand)\\b|\\bpowershell(?:\\.exe)?\\s+(?:-(?!powershell\\b)\\w+\\s+){0,16}-(?:enc|ep|w)\\b"
     },
     {
       "id": "cmdi.glob_obf",
@@ -146,7 +146,7 @@
       "family": "chain",
       "weight": 3,
       "view": "n",
-      "pattern": "(?:(?:;|\\|\\|?|&&|&(?!\\s))\\s*|\\n[^\\S\\n]*)(?:cat|ls|id|whoami|uname|curl|wget|nc|ncat|bash|sh|ping|nslookup|echo|python\\d?|perl|php)\\b(?=\\s*$|\\s*[;|&)`\\n]|\\s+(?:-\\w|[/.~$'\"]|\\w+://|\\d{1,3}\\.\\d{1,3}\\.))"
+      "pattern": "(?:(?:;|\\|\\|?|&&|&(?!\\s))\\s*|\\n[^\\S\\n]*)(?:cat|ls|id(?!\\s*[;)]\\s*[a-z])|whoami|uname|curl|wget|nc|ncat|bash|sh|ping|nslookup|echo|python\\d?|perl|php)\\b(?=\\s*$|\\s*[;|&)`\\n]|\\s+(?:-\\w|[/.~$'\"]|\\w+://|\\d{1,3}\\.\\d{1,3}\\.))"
     },
     {
       "id": "cmdi.sleep",
@@ -168,6 +168,97 @@
       "weight": 3,
       "view": "n",
       "pattern": "/etc/(?:passwd|shadow|hosts)\\b|/bin/(?:ba|da)?sh\\b|\\bcmd(?:\\.exe)?\\s*/c\\b|\\bpowershell(?:\\.exe)?\\s+-"
+    },
+    {
+      "id": "cmdi.arith_exp",
+      "family": "arith_exp",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\$\\(\\(\\s*\\d+\\s*[-+*/%]?\\s*\\d+\\s*\\)\\)"
+    },
+    {
+      "id": "cmdi.subst_echo",
+      "family": "subst_echo",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\$\\(\\s*(?:echo|printf|expr)\\b"
+    },
+    {
+      "id": "cmdi.ifs_cmd",
+      "family": "ifs_cmd",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:cat|ls|id|echo|whoami|uname|curl|wget|nc|bash|sh|ping|sleep|python\\d?|perl|php)\\$\\{?ifs\\b"
+    },
+    {
+      "id": "cmdi.sh_if",
+      "family": "sh_if",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bif\\s+\\[\\s[^\\]\\n]{1,80}\\s\\][^\\S\\n]*[;\\n]\\s*then\\b"
+    },
+    {
+      "id": "cmdi.dl_exec",
+      "family": "dl_exec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:curl|wget)\\s[^|;&\\n]{0,200}\\|\\s*(?:sudo\\s+)?(?:ba|da|z|k)?sh\\b"
+    },
+    {
+      "id": "cmdi.revshell",
+      "family": "revshell",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:bash(?<!\\wbash)|sh(?<!\\wsh))\\s+-i\\s*[<>]&?|mkfifo(?<!\\wmkfifo)\\s+/tmp/|socat(?<!\\wsocat)\\b[^;|\\n]{0,80}\\bexec:|0(?<!\\w0)<&\\d+;exec\\b"
+    },
+    {
+      "id": "cmdi.lolbin",
+      "family": "lolbin",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bmshta(?:\\.exe)?\\s+(?:https?:|vbscript:|javascript:)|\\brundll32(?:\\.exe)?\\s+[^\\s,]{1,80},|\\bregsvr32(?:\\.exe)?\\s[^\\n]{0,60}/i:\\s*https?:|\\bcertutil(?:\\.exe)?\\s[^\\n]{0,40}-urlcache\\b|\\bbitsadmin(?:\\.exe)?\\s[^\\n]{0,40}/transfer\\b|\\bwmic\\b[^\\n]{0,60}\\bprocess\\s+call\\s+create\\b"
+    },
+    {
+      "id": "cmdi.ps_iex",
+      "family": "ps_iex",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\biex\\s*\\(\\s*(?:new-object|\\[|\\(|['\"$])|\\bnew-object\\s+(?:system\\.)?net\\.webclient\\b"
+    },
+    {
+      "id": "cmdi.quote_obf",
+      "family": "quote_obf",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:c(?:['\"\\\\]+a['\"\\\\]*|a['\"\\\\]+)t|w(?:['\"\\\\]+g['\"\\\\]*e|g['\"\\\\]+e|ge['\"\\\\]+)['\"\\\\]*t|b(?:['\"\\\\]+a['\"\\\\]*|a['\"\\\\]+)s['\"\\\\]*h)\\s+[/\\-$~]"
+    },
+    {
+      "id": "cmdi.var_insert",
+      "family": "var_insert",
+      "weight": 2,
+      "view": "n",
+      "pattern": "[a-z]\\$@[a-z]"
+    },
+    {
+      "id": "cmdi.glob_path",
+      "family": "glob_path",
+      "weight": 2,
+      "view": "n",
+      "pattern": "/(?=[a-z?]{3}/)[a-z]{0,2}\\?[a-z?]{0,2}/[a-z?]{0,5}\\?"
+    },
+    {
+      "id": "cmdi.caret_obf",
+      "family": "caret_obf",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?=[cpwn][a-z]{0,9}\\^)(?<!\\w)(?:c\\^?m\\^?d|p\\^?o\\^?w\\^?e\\^?r\\^?s\\^?h\\^?e\\^?l\\^?l|w\\^?h\\^?o\\^?a\\^?m\\^?i|n\\^?e\\^?t\\^?s\\^?t\\^?a\\^?t)\\b"
+    },
+    {
+      "id": "cmdi.win_env",
+      "family": "win_env",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:(?:^|[;|&])\\s*|\\n[^\\S\\n]*)(?:type|dir|copy|del|echo|cd|start)\\s+%(?:systemroot|windir|comspec|userprofile|homedrive|temp|appdata|programfiles)%|%comspec%"
     }
   ]
 }

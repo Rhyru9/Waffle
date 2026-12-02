@@ -49,6 +49,83 @@
       "weight": 3,
       "view": "n",
       "pattern": "<!--\\s*#\\s*(?:exec|include|echo|config|printenv|fsize|flastmod|set)\\b"
+    },
+    {
+      "id": "codei.ssi_exec",
+      "family": "ssi_exec",
+      "weight": 1,
+      "view": "n",
+      "pattern": "<!--\\s*#\\s*exec\\s+(?:cmd|cgi)\\s*="
+    },
+    {
+      "id": "codei.php_func",
+      "family": "php_func",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bphpinfo\\s*\\(\\s*\\)|\\bpreg_replace\\s*\\(\\s*['\"][^'\"]{1,200}/e['\"]|\\bcreate_function\\s*\\(|\\bcall_user_func(?:_array)?\\s*\\(\\s*['\"$]|\\bpcntl_exec\\s*\\("
+    },
+    {
+      "id": "codei.php_varfunc",
+      "family": "php_varfunc",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\$_(?:get|post|request|cookie|server)\\s*\\[[^\\]]{0,40}\\]\\s*\\(|\\bfile_put_contents\\s*\\(\\s*['\"$]"
+    },
+    {
+      "id": "codei.ognl",
+      "family": "ognl",
+      "weight": 4,
+      "view": "n",
+      "pattern": "%\\{(?:[^}%]|%(?!\\{)){0,300}?(?:#[a-z_]\\w*\\s*=(?!=)|#_?member|#context|#attr\\b|#session\\b|#request\\b|@[\\w.$]+@|\\bnew\\s+java\\.|\\bjava\\.lang\\.|\\.getruntime\\b)|#_memberaccess\\b|@java\\.lang\\.\\w+@|\\bognl\\.ognlcontext\\b|#context\\s*\\[|@ognl\\.\\w+@"
+    },
+    {
+      "id": "codei.spel",
+      "family": "spel",
+      "weight": 4,
+      "view": "n",
+      "pattern": "\\bt\\s*\\(\\s*java\\.(?:lang|io|net|nio)\\.\\w+\\s*\\)|\\bnew\\s+java\\.(?:lang\\.processbuilder|io\\.file(?:writer|outputstream)?|net\\.url)\\s*\\(|\\.getclass\\s*\\(\\s*\\)\\s*\\.\\s*forname\\s*\\("
+    },
+    {
+      "id": "codei.spring4shell",
+      "family": "spring4shell",
+      "weight": 4,
+      "view": "k",
+      "pattern": "\\bclass\\s*\\.\\s*(?:module\\s*\\.\\s*)?classloader\\b"
+    },
+    {
+      "id": "codei.el_scope",
+      "family": "el_scope",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\$\\{\\s*(?:applicationscope|sessionscope|pagecontext|facescontext|initparam)\\b"
+    },
+    {
+      "id": "codei.js_exec",
+      "family": "js_exec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:execsync|spawnsync|execfilesync)\\s*\\(\\s*['\"`]|\\bglobal\\s*\\.\\s*process\\b"
+    },
+    {
+      "id": "codei.py_exec",
+      "family": "py_exec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:eval|exec)\\s*\\(\\s*(?:compile\\s*\\(|__import__|['\"]import\\s)|\\b__builtins__\\b|\\bos\\.(?:exec[lv]p?e?|spawn[lv]p?e?)\\s*\\("
+    },
+    {
+      "id": "codei.pipe_open",
+      "family": "pipe_open",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bopen\\s*\\(\\s*['\"]\\|\\s*\\w|\\bopen\\s*\\(\\s*['\"][^'\"\\n]{1,80}\\|['\"]"
+    },
+    {
+      "id": "codei.groovy_net",
+      "family": "groovy_net",
+      "weight": 3,
+      "view": "n",
+      "pattern": "['\"][\\w\\s./-]{1,80}['\"]\\s*\\.\\s*execute\\s*\\(\\s*\\)|\\bsystem\\.diagnostics\\.process\\b|\\bprocess\\s*\\.\\s*start\\s*\\(\\s*['\"]"
     }
   ]
 }

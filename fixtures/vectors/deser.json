@@ -81,12 +81,50 @@
    [
     "user[$ne]",
     "!!python/object/apply:os.system ['id']"
+   ],
+   [
+    "q",
+    "!!python/name:os.system"
+   ],
+   [
+    "q",
+    "--- !ruby/hash:ActionController::Routing::RouteSet::NamedRouteCollection"
    ]
   ],
   "deser.json_type": [
    [
     "q",
     "%22%40type%22%09%20%0a%3a%0b%0b%27com%2ealibaba"
+   ]
+  ],
+  "deser.gadget_fqcn": [
+   [
+    "q",
+    "org.apache.commons.collections.functors.InvokerTransformer"
+   ],
+   [
+    "q",
+    "{\"@class\":\"com.sun.rowset.JdbcRowSetImpl\"}"
+   ]
+  ],
+  "deser.node_func": [
+   [
+    "q",
+    "{\"rce\":\"_$$ND_FUNC$$_function(){}()\"}"
+   ],
+   [
+    "q",
+    "_$$ND_FUNC$$_x"
+   ]
+  ],
+  "deser.php_custom": [
+   [
+    "q",
+    "C:11:\"ArrayObject\":21:{x}"
+   ],
+   [
+    "q",
+    "c:3:\"Foo\":1:{a}"
    ]
   ]
  },
@@ -95,7 +133,25 @@
    "q",
    "O:8:\"stdClass\":0:{}",
    "deser"
+  ],
+  [
+   "q",
+   "{\"x\":\"_$$ND_FUNC$$_function(){require('child_process')}()\"}",
+   "deser"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "Organisation: Apache Commons fan club"
+  ],
+  [
+   "q",
+   "C:\\Users\\Public"
+  ],
+  [
+   "q",
+   "tag: yaml tips"
+  ]
+ ]
 }

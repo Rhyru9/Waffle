@@ -70,6 +70,128 @@
     "q",
     "x <!--#echo)"
    ]
+  ],
+  "codei.ssi_exec": [
+   [
+    "q",
+    "<!--#exec cmd=\"ls\" -->"
+   ],
+   [
+    "q",
+    "<!-- #exec cgi=\"/x.cgi\" -->"
+   ]
+  ],
+  "codei.php_func": [
+   [
+    "q",
+    "phpinfo()"
+   ],
+   [
+    "q",
+    "preg_replace('/.*/e','x','y')"
+   ],
+   [
+    "q",
+    "create_function('', $x)"
+   ]
+  ],
+  "codei.php_varfunc": [
+   [
+    "q",
+    "$_GET['a']($_GET['b'])"
+   ],
+   [
+    "q",
+    "file_put_contents('s.php', $x)"
+   ]
+  ],
+  "codei.ognl": [
+   [
+    "q",
+    "%{(#_memberAccess['allowStaticMethodAccess']=true)}"
+   ],
+   [
+    "q",
+    "${@java.lang.Runtime@getRuntime()}"
+   ],
+   [
+    "q",
+    "%{(#a=1)}"
+   ],
+   [
+    "q",
+    "%{(new java.lang.ProcessBuilder('id')).start()}"
+   ]
+  ],
+  "codei.spel": [
+   [
+    "q",
+    "T(java.lang.Runtime).getRuntime()"
+   ],
+   [
+    "q",
+    "new java.lang.ProcessBuilder('id')"
+   ]
+  ],
+  "codei.spring4shell": [
+   [
+    "class.module.classLoader.resources.context.parent.pipeline.first.pattern",
+    "x"
+   ],
+   [
+    "class.classLoader.URLs[0]",
+    "x"
+   ]
+  ],
+  "codei.el_scope": [
+   [
+    "q",
+    "${applicationScope}"
+   ],
+   [
+    "q",
+    "${pageContext.request.serverName}"
+   ]
+  ],
+  "codei.js_exec": [
+   [
+    "q",
+    "require('child_process').execSync('id')"
+   ],
+   [
+    "q",
+    "global.process.exit()"
+   ]
+  ],
+  "codei.py_exec": [
+   [
+    "q",
+    "exec(compile('x','a','exec'))"
+   ],
+   [
+    "q",
+    "__builtins__['eval']"
+   ]
+  ],
+  "codei.pipe_open": [
+   [
+    "q",
+    "open('| id')"
+   ],
+   [
+    "q",
+    "open(\"ls -la |\")"
+   ]
+  ],
+  "codei.groovy_net": [
+   [
+    "q",
+    "'id'.execute()"
+   ],
+   [
+    "q",
+    "System.Diagnostics.Process.Start('cmd')"
+   ]
   ]
  },
  "detect": [
@@ -77,7 +199,51 @@
    "q",
    "<?php echo 1; ?>",
    "codei"
+  ],
+  [
+   "q",
+   "<!--#exec cmd=\"id\" -->",
+   "codei"
+  ],
+  [
+   "q",
+   "%{(#cmd='id').(@java.lang.Runtime@getRuntime().exec(#cmd))}",
+   "codei"
+  ],
+  [
+   "class.module.classLoader.resources.context.parent.pipeline.first.suffix",
+   ".jsp",
+   "codei"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "how to install phpinfo page safely"
+  ],
+  [
+   "q",
+   "100% {sale} cotton"
+  ],
+  [
+   "q",
+   "open('report.pdf')"
+  ],
+  [
+   "q",
+   "class loader documentation"
+  ],
+  [
+   "kelas",
+   "class 9 module 3"
+  ],
+  [
+   "q",
+   "${harga} rupiah"
+  ],
+  [
+   "q",
+   "please execute the plan"
+  ]
+ ]
 }

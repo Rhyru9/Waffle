@@ -62,7 +62,7 @@
       "family": "yaml_tag",
       "weight": 3,
       "view": "n",
-      "pattern": "!!(?:python/object(?:/apply|/new)?|java\\.\\w+|javax\\.\\w+|ruby/object)\\b"
+      "pattern": "!!(?:python/(?:object(?:/apply|/new)?|name|module)|java\\.\\w+|javax\\.\\w+|ruby/object)\\b|!ruby/(?:object|hash|struct):|\\btag:yaml\\.org,2002:python/"
     },
     {
       "id": "deser.json_type",
@@ -70,6 +70,27 @@
       "weight": 3,
       "view": "n",
       "pattern": "[\"']@type[\"']\\s*:\\s*[\"'](?:java|javax|com\\.sun|org\\.apache|org\\.springframework|com\\.alibaba)|[\"']\\$type[\"']\\s*:\\s*[\"']system\\."
+    },
+    {
+      "id": "deser.gadget_fqcn",
+      "family": "gadget_fqcn",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b(?:org\\.apache\\.commons\\.collections\\d?\\.functors|org\\.apache\\.commons\\.beanutils\\.beancomparator|com\\.sun\\.rowset\\.jdbcrowsetimpl|com\\.sun\\.org\\.apache\\.xalan\\.internal\\.xsltc\\.trax\\.templatesimpl|javax\\.management\\.badattributevalueexpexception|com\\.mchange\\.v2\\.c3p0|system\\.windows\\.data\\.objectdataprovider|system\\.management\\.automation\\.psobject|system\\.workflow\\.componentmodel\\.serialization\\.activitysurrogateselector)\\b"
+    },
+    {
+      "id": "deser.node_func",
+      "family": "node_func",
+      "weight": 4,
+      "view": "n",
+      "pattern": "_\\$\\$nd_func\\$\\$_"
+    },
+    {
+      "id": "deser.php_custom",
+      "family": "php_custom",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bc:\\d+:\"[\\w\\\\]+\":\\d+:\\{"
     }
   ]
 }

@@ -15,7 +15,7 @@
     {
       "id": "cmdi",
       "file": "classes/cmdi.json",
-      "sha256": "3882eb0601173700204cec5799f983bc809c33f486cbfdc16c3eb78af1be1a5c"
+      "sha256": "b0e1ddc75960519fd5f3f071622f5fcf797e93884fe3746ec34024d2622dfd4a"
     },
     {
       "id": "xss",
@@ -65,17 +65,17 @@
     {
       "id": "jndi",
       "file": "classes/jndi.json",
-      "sha256": "3112f640608e5dc1b5ad21df0ae5d4d9a90ace8c8da56e9f4403fbf34fc69527"
+      "sha256": "5683897b3b8258fd12d3eb2c9070dd019bc6b88732cee70a1195296b79e16866"
     },
     {
       "id": "deser",
       "file": "classes/deser.json",
-      "sha256": "3e125978db44850be2d078e770ddf896dc3cc78f20ff05f153d8ea1694979f78"
+      "sha256": "965f25b0de3d75858a4fef86c7fa320e7df82681881799aee123d5f9cc65fb45"
     },
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "c30f18114858c54661aab6e6d3cfde47c41dc8c28c39e59f5d0b9053336540e3"
+      "sha256": "f3fe58dc96a556bcbf4a5ab9fbbf01398d251786ff0358f961c8cb2857d6a2d8"
     },
     {
       "id": "upload",

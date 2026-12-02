@@ -21,6 +21,13 @@
       "weight": 2,
       "view": "j",
       "pattern": "\\$\\{\\s*(?:env|sys|java|ctx|bundle|k8s|docker|web|main|log4j)\\s*:\\s*[\\w.:-]+\\}"
+    },
+    {
+      "id": "jndi.nested",
+      "family": "nested",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\$\\{\\s*\\$\\{\\s*(?:lower|upper|::-|[a-z]{1,10}:[^{}]{0,40}:-)"
     }
   ]
 }

