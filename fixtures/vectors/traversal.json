@@ -59,6 +59,22 @@
    [
     "q",
     "%252E%252E%252f"
+   ],
+   [
+    "file",
+    "..%uEFC8..%uEFC8boot.ini"
+   ],
+   [
+    "file",
+    "/..%25c0%25af..%25c0%25af"
+   ],
+   [
+    "file",
+    "%fc%80%80%80%80%ae%fc%80%80%80%80%ae"
+   ],
+   [
+    "file",
+    "%%32%%65%%32%%65/etc/passwd"
    ]
   ],
   "traversal.dotdot_semicolon": [
@@ -109,6 +125,10 @@
    [
     "q",
     "syslog.log"
+   ],
+   [
+    "file",
+    "/var/www/logs/error_log"
    ]
   ],
   "traversal.conf_ext": [
@@ -144,6 +164,78 @@
     "q",
     "?u=http://a/b?c=https://evil.test/s.txt?"
    ]
+  ],
+  "traversal.nix_abs_path": [
+   [
+    "file",
+    "/etc/init.d/dancer-ircd"
+   ],
+   [
+    "file",
+    "/usr/local/apache/conf/httpd.conf"
+   ],
+   [
+    "file",
+    "/var/log/lighttpd"
+   ]
+  ],
+  "traversal.win_abs_path": [
+   [
+    "file",
+    "C:\\Program Files\\IceWarp\\html\\webmail\\client\\objects\\obj_input_tel.xml"
+   ],
+   [
+    "file",
+    "C:\\Users\\All Users\\AppData\\Local\\Temp\\setup.xml"
+   ],
+   [
+    "file",
+    "c:/windows/system32/drivers/etc/hosts"
+   ]
+  ],
+  "traversal.dotdot_hex": [
+   [
+    "file",
+    "..2f..2f..2fetc2fpasswd"
+   ],
+   [
+    "file",
+    "..2fapache2flogs2ferror.log"
+   ]
+  ],
+  "traversal.hex_sep": [
+   [
+    "file",
+    "..0x2f..0x2fboot.ini"
+   ],
+   [
+    "file",
+    "0x2e0x2e0x2fboot.ini"
+   ]
+  ],
+  "traversal.b64_path": [
+   [
+    "file",
+    "Li4vLi4vZXRjL3Bhc3N3ZA=="
+   ],
+   [
+    "file",
+    "ZXRjL3Bhc3N3ZA=="
+   ],
+   [
+    "file",
+    "L2V0Yy9wYXNzd2Q="
+   ]
+  ],
+  "traversal.dotfile": [
+   [
+    "file",
+    "/.bash_history"
+   ],
+   [
+    "file",
+    "../.ssh/id_rsa"
+   ]
   ]
  },
  "detect": [
@@ -161,7 +253,51 @@
    "file",
    "..\\..\\windows\\win.ini",
    "traversal"
+  ],
+  [
+   "file",
+   "/etc/init.d/dancer-ircd",
+   "traversal"
+  ],
+  [
+   "file",
+   "C:\\Program Files\\IceWarp\\html\\webmail\\client\\objects\\obj_input_tel.xml",
+   "traversal"
+  ],
+  [
+   "file",
+   "..0x2f..0x2fboot.ini",
+   "traversal"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "path",
+   "/library/new-books/laskar-pelangi"
+  ],
+  [
+   "path",
+   "/lib/css/style.css"
+  ],
+  [
+   "path",
+   "/system/status"
+  ],
+  [
+   "path",
+   "taruh file di /storage/app/public/photo.jpg"
+  ],
+  [
+   "path",
+   "lihat /var/log/syslog untuk detail"
+  ],
+  [
+   "path",
+   "C:\\Users\\Public"
+  ],
+  [
+   "path",
+   "C:/Program Files/App"
+  ]
+ ]
 }

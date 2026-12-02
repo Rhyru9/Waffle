@@ -41,7 +41,7 @@
       "family": "encoding",
       "weight": 3,
       "view": "r",
-      "pattern": "%c0%a[efd9]|%c1%(?:9c|1c|af)|%e0%80%af|%uff0e|%u2215|%u2216|%u002e|%252e%252e|%25%32%65|%c0%2e"
+      "pattern": "%c0%a[efd9]|%c1%(?:9c|1c|af)|%e0%80%af|%uff0e|%u2215|%u2216|%u002e|%252e%252e|%25%32%65|%c0%2e|%25c[01]|%c[01]%(?:2f|5c|5e|6e|fe|ee|9v|80|ae|af)|%e0%80%[0-9a-f]{2}|%f[89a-f](?:%80){3}%[0-9a-f]{2}|%u(?:f025|efc8|ff0f|ff3c|002f|005c|0025)|(?:%%[0-9a-f]{2}){2}"
     },
     {
       "id": "traversal.dotdot_semicolon",
@@ -76,7 +76,7 @@
       "family": "file",
       "weight": 2,
       "view": "n",
-      "pattern": "\\b(?:access|error|auth|secure|messages|syslog|php_errors|catalina)\\.log\\b|/logs?/[\\w.-]+\\.log\\b"
+      "pattern": "\\b(?:access|error|auth|secure|messages|syslog|php_errors|catalina)[._]log\\b|/logs?/[\\w.-]+\\.log\\b"
     },
     {
       "id": "traversal.conf_ext",
@@ -98,6 +98,48 @@
       "weight": 2,
       "view": "n",
       "pattern": "\\b(?:https?|ftp)://(?:(?:(?!\\b(?:https?|ftp)://)[^\\s'\"])*\\b(?:https?|ftp)://|(?:(?!\\b(?:https?|ftp)://)[^\\s'\"])+)\\.(?:php|phtml|asp|aspx|jsp|txt|inc)\\s*(?:\\?\\s*)?(?:$|\\x00)"
+    },
+    {
+      "id": "traversal.nix_abs_path",
+      "family": "abs_path",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*/(?:etc|proc|root|boot|sbin|usr|opt|sys/(?:kernel|class|devices|fs|module|power)|var/(?:log|lib|run|spool|mail|backups|cache|adm)|private/etc)/[^\\s\\x00]{1,300}(?:\\x00|\\s*$)"
+    },
+    {
+      "id": "traversal.win_abs_path",
+      "family": "abs_path",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*[a-z]:[\\\\/](?:(?:program ?files(?: \\(x86\\))?|users|programdata|documents and settings|perflogs|xampp|wamp\\d*)[\\\\/][^\\\\/]+[\\\\/][^\\\\/]|(?:windows|winnt)[\\\\/]\\w|boot\\.ini|autoexec\\.bat|config\\.sys)"
+    },
+    {
+      "id": "traversal.dotdot_hex",
+      "family": "dotdot",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:\\.\\.(?:2f|5c)){1,}|\\.\\.(?:2f|5c)\\w"
+    },
+    {
+      "id": "traversal.b64_path",
+      "family": "b64",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^(?:li4vli4v|li4vzxrj|l2v0yy9|zxrjl3bhc3n3z)"
+    },
+    {
+      "id": "traversal.hex_sep",
+      "family": "dotdot",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\.\\.0x(?:2f|5c)|0x2e0x2e0x(?:2f|5c)"
+    },
+    {
+      "id": "traversal.dotfile",
+      "family": "dotfile",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|[/\\\\])\\.(?:bash_history|bash_profile|bashrc|zsh_history|mysql_history|psql_history|netrc|npmrc|pgpass|viminfo|ssh[/\\\\]|aws[/\\\\])"
     }
   ]
 }

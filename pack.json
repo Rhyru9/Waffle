@@ -25,7 +25,7 @@
     {
       "id": "traversal",
       "file": "classes/traversal.json",
-      "sha256": "55b203241c3fd01ab96f17c0602bf3dfa8d71beef75c27f77f9b4b4ef3092ae7"
+      "sha256": "378359d6727606c22f18918f776ec705fffcd59c20ebdae4aadaac86262aa349"
     },
     {
       "id": "ssti",
