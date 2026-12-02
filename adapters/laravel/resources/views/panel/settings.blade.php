@@ -31,7 +31,7 @@
     <tr><th style="width:240px">Aktif {!! $tag('reputation.enabled') !!}</th><td><label><input type="checkbox" name="reputation__enabled" value="1" @checked($val('reputation.enabled'))> ban otomatis berdasarkan reputasi</label></td></tr>
     <tr><th>Ambang ban (poin) {!! $tag('reputation.ban_threshold') !!}</th><td>
       <input type="number" name="reputation__ban_threshold" min="1" max="1000" value="{{ $val('reputation.ban_threshold') }}">
-      <div class="muted">Tiap temuan menambah poin sebesar skornya.</div><div class="err">{{ $err('reputation.ban_threshold') }}</div>
+      <div class="muted">Temuan yang memblokir menambah poin sebesar skornya; temuan yang hanya ditandai (di bawah ambang blokir) menambah reputation.flag_points (bawaan 1).</div><div class="err">{{ $err('reputation.ban_threshold') }}</div>
     </td></tr>
     <tr><th>Half-life (detik) {!! $tag('reputation.half_life') !!}</th><td>
       <input type="number" name="reputation__half_life" min="10" max="604800" value="{{ $val('reputation.half_life') }}">

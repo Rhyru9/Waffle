@@ -58,6 +58,7 @@ return [
         'enabled' => true,
         'half_life' => 600,
         'ban_threshold' => 15,
+        'flag_points' => 1, // poin untuk temuan di bawah block_threshold (hanya ditandai). Temuan yang memblokir menambah skornya.
         'ban_durations' => [600, 3600, 86400, 604800], // 10 menit, 1 jam, 1 hari, 7 hari
         'offense_memory' => 2592000, // pelanggaran diingat 30 hari untuk eskalasi
     ],

@@ -20,7 +20,7 @@ use Wafer\Laravel\Support\Stats;
  *   2. melewati rate limit?                 -> 429 (enforce) + poin reputasi
  *   3. periksa tiap parameter dengan mesin  -> temuan (skor >= detect_threshold)
  *   4. skor tertinggi >= block_threshold    -> 403 (enforce)
- *   5. poin ke reputasi subjek              -> ban bertingkat bila >= ban_threshold (enforce)
+ *   5. poin ke reputasi subjek (skor bila >= block_threshold, selain itu flag_points) -> ban bertingkat bila >= ban_threshold (enforce)
  * Pada shadow, langkah 1, 2, 4 dan 5 hanya dicatat sebagai "would".
  */
 final class Firewall
@@ -141,7 +141,14 @@ final class Firewall
         $wouldBan = false;
         $repCfg = $s['reputation'] ?? [];
         if (($repCfg['enabled'] ?? true) && $ban === null) {
-            $points = $score > 0 ? $score : ($limited ? (float) ($rate['points'] ?? 1) : 1);
+            // Temuan di bawah ambang blokir hanya tanda: menambah flag_points (bawaan 1), bukan skornya. Kalau tidak,
+            // beberapa request wajar yang kebetulan terbaca skor 3 (mis. "%{name}") cukup untuk mem-ban pengguna asli.
+            $points = match (true) {
+                $score >= $block => (float) $score,
+                $score > 0 => (float) ($repCfg['flag_points'] ?? 1),
+                $limited => (float) ($rate['points'] ?? 1),
+                default => 1.0,
+            };
             $rep = $this->state->reputationAdd($subject, $points, (int) ($repCfg['half_life'] ?? 600));
             $wouldBan = $rep >= (float) ($repCfg['ban_threshold'] ?? 15);
         }
