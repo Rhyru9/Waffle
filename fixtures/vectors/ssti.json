@@ -65,6 +65,18 @@
    [
     "q",
     "%{(#a=1)}"
+   ],
+   [
+    "q",
+    "%{1+1}"
+   ],
+   [
+    "q",
+    "%{'a'.getClass()}"
+   ],
+   [
+    "q",
+    "%{#context['x']}"
    ]
   ],
   "ssti.tpl_delims": [
@@ -90,5 +102,26 @@
    "ssti"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "%{name} telah dibeli"
+  ],
+  [
+   "q",
+   "%{count} item"
+  ],
+  [
+   "q",
+   "Rails i18n: %{(optional)}"
+  ],
+  [
+   "q",
+   "Hello %{@name}!"
+  ],
+  [
+   "q",
+   "Saldo Anda %{amount}"
+  ]
+ ]
 }

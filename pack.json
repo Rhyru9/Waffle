@@ -30,7 +30,7 @@
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "57787a9683971ef25a60df14aa3da56063d07a3339649c2aef077d320e7b6a41"
+      "sha256": "b7444f620a3960aac8c4aad2adbe258e561b7c5c6864dbfd3fc2c83bfa16387c"
     },
     {
       "id": "ssrf",

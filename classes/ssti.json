@@ -47,8 +47,8 @@
       "id": "ssti.expr_lang",
       "family": "expr_lang",
       "weight": 3,
-      "view": "n",
-      "pattern": "%\\{[^}]{1,200}\\}|\\bt\\(\\s*java\\.lang\\.\\w+\\s*\\)|#_memberaccess|\\bognlcontext\\b|\\b_memberaccess\\b"
+      "view": "h",
+      "pattern": "%\\{(?:[^}%]|%(?!\\{)){0,200}?(?:\\d\\s*(?:[*+/-]|[=!<>]=)\\s*\\d|\\d\\s+\\d|#\\w*\\s*=(?!=)|#(?:_|context\\b|attr\\b|session\\b|request\\b|application\\b|parameters\\b|root\\b)|@[\\w.$]+@|\\bnew\\s+\\w+\\s*[.(]|[\\w')\\]]\\s*\\.\\s*\\w+\\s*\\(|&#?[a-z0-9]{2,10};)|\\bt\\(\\s*java\\.lang\\.\\w+\\s*\\)|#_memberaccess|\\bognlcontext\\b|\\b_memberaccess\\b"
     },
     {
       "id": "ssti.tpl_delims",
