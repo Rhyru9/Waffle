@@ -1,0 +1,125 @@
+{
+  "class": "recon",
+  "rules": [
+    {
+      "id": "recon.vcs",
+      "family": "vcs",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|/)\\.(?:git(?:/(?:config|head|index|objects|refs|logs|packed-refs|description|info|hooks|fetch_head|orig_head)|/?$)|svn(?:/(?:entries|wc\\.db|format|pristine|text-base)|/?$)|hg(?:/(?:store|hgrc|requires|dirstate)|/?$)|bzr(?:/branch|/?$)|cvs(?:/entries|/?$))",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.env_file",
+      "family": "env",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|/)\\.env(?:\\.[a-z0-9_.-]{1,24})?(?:[?#]|$)|(?:^|/)env\\.(?:bak|old|save|backup|local|production|prod|txt|swp)$",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.dotfile_secret",
+      "family": "secret",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|/)\\.(?:htpasswd|htaccess|npmrc|netrc|pgpass|bash_history|zsh_history|mysql_history|psql_history|git-credentials|dockercfg|my\\.cnf|ssh/(?:id_\\w+|authorized_keys|known_hosts|config)|aws/credentials|docker/config\\.json)(?:[?#]|$)|(?:^|/)id_(?:rsa|dsa|ecdsa|ed25519)(?:\\.pub)?(?:[?#]|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.ide_meta",
+      "family": "ide",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:\\.ds_store|\\.idea/|nbproject/private/|\\.[a-z][\\w-]*\\.(?:ya?ml|json|xml|ini|cfg|conf|toml)$|\\.vscode/(?:settings|launch|sftp)\\.json|\\.project$|\\.classpath$|\\.settings/|\\.buildpath$|sftp-config\\.json$|\\.travis\\.yml$|\\.gitlab-ci\\.yml$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.laravel_internal",
+      "family": "laravel",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|/)(?:_ignition/(?:execute-solution|health-check|scripts)|storage/logs/[\\w.-]+\\.log|storage/framework/(?:sessions|cache|views)(?:/|$)|bootstrap/cache/(?:config|services|packages|routes[\\w-]*)\\.php|vendor/(?:phpunit|composer/installed\\.json|laravel/framework|symfony|monolog|facade)(?:/|$)|artisan$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.deps_manifest",
+      "family": "manifest",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:composer\\.(?:json|lock)|package(?:-lock)?\\.json|yarn\\.lock|pnpm-lock\\.yaml|gemfile(?:\\.lock)?|requirements\\.txt|pipfile(?:\\.lock)?|docker-compose(?:\\.[\\w-]+)?\\.ya?ml|dockerfile|phpunit\\.xml(?:\\.dist)?|webpack\\.config\\.js|vite\\.config\\.[jt]s)$",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.admin_tool",
+      "family": "admin_tool",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:phpinfo(?:\\.php)?|php_?info\\.php|info\\.php|pi\\.php|phpmyadmin\\d{0,8}|pma|myadmin|mysqladmin|adminer(?:\\.php)?|dbadmin|sqladmin|server-status|server-info|phpmyadmin/index\\.php)(?:[?#]|/|$)|(?:^|/)(?:[_.]|cpanel)?phpmyadmin(?:\\d{1,8}(?:\\.\\d{1,8}){0,6}|-\\d[\\w.-]{0,40}|-(?:english|all-languages)[\\w.-]{0,40})?_?/|(?:^|/)adminer[-_][\\w.-]{0,40}\\.php|(?:^|/)__pma_{1,16}/?|(?:^|/)mysqldumper(?:/|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.backup_file",
+      "family": "backup",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\.(?:bak|backup|orig|save|swp|swo|sav)(?:[?#]|$)|\\.(?:php|inc|asp|aspx|jsp|ini|conf|config|ya?ml|json|xml|env|sql)(?:~|\\.(?:bak|old|orig|save|swp|txt|dist|sample|example|zip|gz|tar))(?:[?#]|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.backup_archive",
+      "family": "archive",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:backup|dump|db|database|site|www|wwwroot|web|public_html|html|data|\\w+_backup|backup_\\w+)\\.(?:sql|zip|tar|tar\\.gz|tgz|rar|7z|gz|bz2)(?:[?#]|$)|\\.(?:sql|sqlite3?|mdb|dump)(?:\\.(?:gz|zip|bz2|bak))?(?:[?#]|$)|(?:^|/)\\.(?:zip|7z|rar|gz|bz2|tgz|tar(?:\\.gz|\\.bz2)?|sql)$|(?:^|/)(?:wp-content/(?:backups?|backup-db|upgrade)|bitrix/backup)(?:/|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.log_file",
+      "family": "log",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)[\\w.-]{0,40}?(?:access|error|debug|application|php_errors?|laravel|catalina|auth|mysql|exim|syslog|smtpd|transients_purge)[\\w.-]{0,40}\\.log(?:[?#]|$)|(?:^|/)(?:\\.transients_purge|php_errors?|error_log|access_log)(?:[?#]|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.secret_name",
+      "family": "secret_name",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)[\\w.-]{0,40}?(?:passwords?|passwd|credentials?|secrets?|private)[\\w.-]{0,40}\\.(?:txt|csv|ini|inc|bak|old|conf|ya?ml|key|pem)(?:[?#]|$)|(?:^|/)[\\w.-]{1,64}\\.(?:pem|key|p12|pfx|jks|keystore|ppk)(?:[?#]|$)|(?:^|/)(?:passwd|shadow|master\\.passwd)(?:\\.\\w{1,16})?$",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.secret_config",
+      "family": "config",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:wp-config\\.php|web\\.config|database\\.ya?ml|secrets\\.ya?ml|parameters\\.ya?ml|credentials\\.json|appsettings(?:\\.[\\w-]+)?\\.json|local_settings\\.py|settings_local\\.py|config/(?:database|app|secrets|credentials)\\.(?:php|ya?ml|json)|configuration\\.php|localsettings\\.php|config\\.inc\\.php|settings\\.php)(?:[?#]|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.java_console",
+      "family": "java",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:actuator/(?:env|heapdump|threaddump|mappings|beans|configprops|loggers|httptrace|trace|auditevents|caches|conditions|scheduledtasks|shutdown|gateway|prometheus|liquibase|flyway)|jolokia|heapdump|jmx-console|invoker/jmxinvokerservlet|web-console|jenkins/script|manager/html|solr/admin|struts/webconsole\\.html|axis2-admin|druid/index\\.html)(?:[?#]|/|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.legacy_iis_cgi",
+      "family": "legacy",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:_vti_(?:pvt|bin|cnf|inf)|cgi-bin/(?:test-cgi|printenv|php\\d?|phf|nph-test-cgi)|iisadmin|aspnet_client|iissamples|msadc|scripts/(?:root|cmd)\\.exe)(?:[?#]|/|\\.|$)",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.cms_probe",
+      "family": "cms",
+      "weight": 2,
+      "view": "n",
+      "pattern": "(?:^|/)(?:wp-(?:login|config|admin/(?:install|setup-config)|content/(?:debug\\.log|uploads/\\.)|json/wp/v2/users)|xmlrpc\\.php|administrator/(?:index\\.php|components)|user/register\\?|sites/default/(?:settings|files)|core/install\\.php)",
+      "key": "^path$"
+    }
+  ]
+}

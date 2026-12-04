@@ -6,11 +6,11 @@ import { REQUIRED_LOCKED, safeFile, sha256, verifyIntegrity } from "../src/pack/
 import { loadPack } from "../src/pack/load.js";
 import { root } from "./helpers/badpack.js";
 
-test("the real pack loads: 20 classes, every rule compiled, the redirect gate compiled", async () => {
+test("the real pack loads: 21 classes, every rule compiled, the redirect gate compiled", async () => {
   const pack = await loadPack(root);
   assert.equal(pack.version, "0.1.0");
   assert.equal(pack.threshold, 3);
-  assert.equal(pack.classes.length, 20);
+  assert.equal(pack.classes.length, 21);
   let rules = 0;
   for (const cls of pack.classes) {
     assert.ok(cls.rules.length > 0, cls.id);
