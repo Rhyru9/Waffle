@@ -61,6 +61,12 @@ final class PanelController extends Controller
         return $this->image('logo-light.png');
     }
 
+    /** Ikon tab panel. */
+    public function favicon(): BinaryFileResponse
+    {
+        return $this->image('favicon.png');
+    }
+
     private function image(string $file): BinaryFileResponse
     {
         return response()->file(dirname(__DIR__, 5).'/assets/'.$file, [

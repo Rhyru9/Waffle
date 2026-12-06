@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>@yield('title', 'Panel') · Wafer WAF</title>
+<link rel="icon" type="image/png" href="{{ route('wafer.favicon') }}">
 <style>
 /* ==========================================================================
    Wafer · sistem desain panel
