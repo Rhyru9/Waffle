@@ -15,7 +15,7 @@
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#安装)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-与-javascript-引擎)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
-[![CI](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml/badge.svg?branch=gabung-grok)](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml)
+[![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
 [安装](#安装) · [快速开始](#laravel-快速开始) · [Laravel 集成](#laravel-集成) ·
 [面板](#面板) · [文档](#文档) · [安全](SECURITY.md)
@@ -83,8 +83,8 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 
 ```sh
 # 在 Laravel 应用根目录执行
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"
 
 php artisan migrate        # waffle_events、waffle_bans、waffle_settings
 php artisan waffle:cache    # 校验哈希 + 编译规则
@@ -100,7 +100,7 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 启动应用并打开 `/waf`。初始模式是 **shadow（观察）**：全部记录，不拦截。数据足够后，在面板（设置）切换到
 **enforce（拦截）**，或设置 `WAFFLE_MODE=enforce`，然后运行 `php artisan config:cache`。
 
-> 该包尚未发布到 Packagist，因此通过 VCS 仓库安装。请把 `dev-gabung-grok` 换成你使用的分支（主分支为
+> 该包尚未发布到 Packagist，因此通过 VCS 仓库安装。请把 `dev-develop` 换成你使用的分支（主分支为
 > `dev-main`）。私有仓库需要在 `COMPOSER_AUTH` 或 `~/.composer/auth.json` 中配置 GitHub 凭据。
 
 ## 安装
@@ -112,7 +112,7 @@ Composer 会从应用的 `composer.json` 读取仓库配置。也可以手动添
 ```json
 {
     "repositories": [
-        { "type": "vcs", "url": "https://github.com/Rhyru9/wafer.git" }
+        { "type": "vcs", "url": "https://github.com/Rhyru9/Waffle.git" }
     ]
 }
 ```
@@ -120,7 +120,7 @@ Composer 会从应用的 `composer.json` 读取仓库配置。也可以手动添
 然后：
 
 ```sh
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer require "rhyru9/waffle:dev-develop"
 php artisan migrate
 php artisan waffle:cache
 ```
@@ -141,8 +141,8 @@ php artisan vendor:publish --tag=waffle-migrations  # 可选：复制迁移文�
 ### 独立 PHP
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"
 ```
 
 ```php
@@ -189,7 +189,7 @@ php artisan waffle:status       # 查看模式、阈值、状态驱动、代理
 需要花费约 160 ms 加载并编译规则。
 
 使用分支（`dev-...`）时，`composer update` 会拉取该分支的最新提交。要固定版本，请锁定提交：
-`"rhyru9/waffle": "dev-gabung-grok#<sha>"`。
+`"rhyru9/waffle": "dev-develop#<sha>"`。
 
 ## Laravel 集成
 
@@ -399,7 +399,7 @@ composer test     # PHP：10 个阶段（fixture、原始字节、PCRE、方言�
 ## 安全与引用
 
 请勿在公开 issue 中披露漏洞细节。请使用
-[GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new)，或通过维护者获取私密渠道。
+[GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new)，或通过维护者获取私密渠道。
 完整政策：[SECURITY.md](SECURITY.md)。
 
 若在学术工作中使用 Waffle，请使用 [CITATION.cff](CITATION.cff) 中的元数据引用。

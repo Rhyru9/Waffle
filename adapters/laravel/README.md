@@ -11,8 +11,8 @@ Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ dengan
 Paket belum dipublikasikan di Packagist, jadi dipasang sebagai repositori VCS:
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"   # ganti dengan branch yang dipakai
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"   # ganti dengan branch yang dipakai
 php artisan migrate
 php artisan waffle:cache        # verifikasi + kompilasi aturan; jalankan juga di setiap deploy
 ```

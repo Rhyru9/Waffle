@@ -15,7 +15,7 @@ JSON, cookie, выбранные заголовки и сегменты пути
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#установка)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#движки-php-и-javascript)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
-[![CI](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml/badge.svg?branch=gabung-grok)](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml)
+[![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
 [Установка](#установка) · [Быстрый старт](#быстрый-старт-laravel) · [Интеграция с Laravel](#интеграция-с-laravel) ·
 [Панель](#панель) · [Документация](#документация) · [Безопасность](SECURITY.md)
@@ -87,8 +87,8 @@ PHP и Node. Правилам и движкам не нужны внешние �
 
 ```sh
 # из корня приложения Laravel
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"
 
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache    # проверка хешей + компиляция правил
@@ -105,7 +105,7 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 накопится достаточно данных, переключитесь в **enforce** через панель (Настройки) или `WAFFLE_MODE=enforce`, затем
 выполните `php artisan config:cache`.
 
-> Пакет не опубликован на Packagist, поэтому устанавливается как VCS-репозиторий. Замените `dev-gabung-grok` на
+> Пакет не опубликован на Packagist, поэтому устанавливается как VCS-репозиторий. Замените `dev-develop` на
 > используемую ветку (`dev-main` для основной). Для приватного репозитория нужны учётные данные GitHub в
 > `COMPOSER_AUTH` или `~/.composer/auth.json`.
 
@@ -118,7 +118,7 @@ Composer берёт репозиторий из `composer.json` приложен
 ```json
 {
     "repositories": [
-        { "type": "vcs", "url": "https://github.com/Rhyru9/wafer.git" }
+        { "type": "vcs", "url": "https://github.com/Rhyru9/Waffle.git" }
     ]
 }
 ```
@@ -126,7 +126,7 @@ Composer берёт репозиторий из `composer.json` приложен
 Затем:
 
 ```sh
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer require "rhyru9/waffle:dev-develop"
 php artisan migrate
 php artisan waffle:cache
 ```
@@ -147,8 +147,8 @@ php artisan vendor:publish --tag=waffle-migrations  # опционально: к
 ### Автономный PHP
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"
 ```
 
 ```php
@@ -195,7 +195,7 @@ php artisan waffle:status       # режим, пороги, драйвер со�
 этого первый запрос тратит ~160 мс на загрузку и компиляцию правил.
 
 При использовании ветки (`dev-...`) `composer update` забирает последний коммит этой ветки. Для фиксированной версии
-закрепите коммит: `"rhyru9/waffle": "dev-gabung-grok#<sha>"`.
+закрепите коммит: `"rhyru9/waffle": "dev-develop#<sha>"`.
 
 ## Интеграция с Laravel
 
@@ -415,7 +415,7 @@ composer test     # PHP: 10 этапов (фикстуры, сырые байт�
 ## Безопасность и цитирование
 
 Не открывайте публичный issue с деталями эксплойта. Используйте
-[GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new) или свяжитесь с мейнтейнером
+[GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new) или свяжитесь с мейнтейнером
 для приватного канала. Полная политика: [SECURITY.md](SECURITY.md).
 
 Если вы используете Waffle в научной работе, цитируйте его по метаданным в [CITATION.cff](CITATION.cff).

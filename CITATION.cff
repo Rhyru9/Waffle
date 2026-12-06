@@ -8,8 +8,8 @@ authors:
 version: "0.1.0"
 date-released: "2026-12-06"
 license: "MIT"
-repository-code: "https://github.com/Rhyru9/wafer"
-url: "https://github.com/Rhyru9/wafer"
+repository-code: "https://github.com/Rhyru9/Waffle"
+url: "https://github.com/Rhyru9/Waffle"
 keywords:
   - "WAF"
   - "web application firewall"

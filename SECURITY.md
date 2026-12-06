@@ -15,7 +15,7 @@ Rilis lama dan branch pengembangan lain tidak dijamin menerima backport.
 
 **Jangan membuka issue publik yang memuat detail eksploit.** Gunakan GitHub Security Advisories:
 
-<https://github.com/Rhyru9/wafer/security/advisories/new>
+<https://github.com/Rhyru9/Waffle/security/advisories/new>
 
 Jika private vulnerability reporting belum aktif di repositori, hubungi maintainer melalui profil GitHub dan minta kanal privat. Jangan mengirim detail eksploit di issue publik.
 

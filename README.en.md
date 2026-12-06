@@ -15,7 +15,7 @@ rules across 21 classes, run by two engines (PHP and JS) proven to produce ident
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#installation)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-and-javascript-engines)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
-[![CI](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml/badge.svg?branch=gabung-grok)](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml)
+[![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
 [Installation](#installation) · [Quick start](#quick-start-laravel) · [Laravel integration](#laravel-integration) ·
 [Panel](#panel) · [Documentation](#documentation) · [Security](SECURITY.md)
@@ -86,8 +86,8 @@ Prerequisites: PHP 8.2+ with `mbstring`, Laravel 11/12/13, Composer.
 
 ```sh
 # from the Laravel application root
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"
 
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache    # verify hashes + compile rules
@@ -104,7 +104,7 @@ Start the application and open `/waf`. The initial mode is **shadow**: everythin
 Once you have enough data, switch to **enforce** from the panel (Settings) or `WAFFLE_MODE=enforce`, then run
 `php artisan config:cache`.
 
-> The package is not published on Packagist, so it is installed as a VCS repository. Replace `dev-gabung-grok` with
+> The package is not published on Packagist, so it is installed as a VCS repository. Replace `dev-develop` with
 > the branch you use (`dev-main` for the main branch). A private repository requires GitHub credentials in
 > `COMPOSER_AUTH` or `~/.composer/auth.json`.
 
@@ -117,7 +117,7 @@ Composer reads the repository from the application's `composer.json`. Add it man
 ```json
 {
     "repositories": [
-        { "type": "vcs", "url": "https://github.com/Rhyru9/wafer.git" }
+        { "type": "vcs", "url": "https://github.com/Rhyru9/Waffle.git" }
     ]
 }
 ```
@@ -125,7 +125,7 @@ Composer reads the repository from the application's `composer.json`. Add it man
 Then:
 
 ```sh
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer require "rhyru9/waffle:dev-develop"
 php artisan migrate
 php artisan waffle:cache
 ```
@@ -146,8 +146,8 @@ The full guide (shadow → enforce, proxies, Redis, bans, storage) is in
 ### Standalone PHP
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/waffle:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
+composer require "rhyru9/waffle:dev-develop"
 ```
 
 ```php
@@ -194,7 +194,7 @@ php artisan waffle:status       # check mode, thresholds, state driver, proxies
 this step, the first request pays ~160 ms to load and compile the rules.
 
 When using a branch (`dev-...`), `composer update` fetches the latest commit on that branch. For a fixed version, pin
-the commit: `"rhyru9/waffle": "dev-gabung-grok#<sha>"`.
+the commit: `"rhyru9/waffle": "dev-develop#<sha>"`.
 
 ## Laravel integration
 
@@ -412,7 +412,7 @@ Full performance numbers and limits: [docs/COVERAGE.md](docs/COVERAGE.md).
 ## Security and citation
 
 Do not open a public issue containing exploit details. Use
-[GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new) or contact the maintainer for a
+[GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new) or contact the maintainer for a
 private channel. Full policy: [SECURITY.md](SECURITY.md).
 
 If you use Waffle in academic work, cite it using the metadata in [CITATION.cff](CITATION.cff).
