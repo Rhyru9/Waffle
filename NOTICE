@@ -1,4 +1,17 @@
-Aturan di classes/ diekspor dari detektor riset di repositori induk.
-Kutip di pola ditulis tanpa backslash, karena JavaScript menolak \" di luar kelas karakter.
-Tidak menyalin OWASP CRS, Coraza, atau repositori pihak ketiga.
-Kalau cuplikan pihak ketiga masuk, pin versinya di sini sebelum rilis.
+Wafer — catatan provenance dan atribusi
+
+Aturan di classes/
+- Diekspor dari detektor riset di repositori induk.
+- Kutip di pola ditulis tanpa backslash karena JavaScript menolak \" di luar kelas karakter.
+- Tidak menyalin aturan dari OWASP CRS, Coraza, atau repositori pihak ketiga.
+  Jika kelak ada cuplikan aturan pihak ketiga, pin versi dan lisensinya di sini.
+
+Data yang di-generate
+- engines/php/src/Py/Data.php dan engines/js/src/py/data.js dihasilkan oleh
+  tools/gen_pydata.py dari Python 3.13 standard library (PSF-2.0) dan
+  Unicode 15.1.0 (Unicode License v3).
+- Nama entity HTML5 berasal dari Python html.entities / WHATWG HTML Standard;
+  atribusi mengikuti lisensi sumbernya.
+
+Lisensi kode: MIT (lihat LICENSE). Berkas ini bersifat informatif, bukan
+pengganti LICENSE.

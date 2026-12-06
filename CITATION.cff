@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Jika Anda menggunakan perangkat lunak ini dalam karya ilmiah, silakan sitasi menggunakan metadata ini."
+title: "Wafer: Web Application Firewall dan Mesin Deteksi Parameter"
+abstract: "Wafer adalah paket aturan dan mesin inspeksi parameter untuk aplikasi PHP/Laravel dan JavaScript. Repositori ini memuat aturan deteksi, mesin PHP dan JS yang setara, adapter Laravel (middleware, ban IP, panel), serta alat uji dan bukti regresi."
+type: software
+authors:
+  - name: "Rhyru9"
+version: "0.1.0"
+date-released: "2026-12-06"
+license: "MIT"
+repository-code: "https://github.com/Rhyru9/wafer"
+url: "https://github.com/Rhyru9/wafer"
+keywords:
+  - "WAF"
+  - "web application firewall"
+  - "Laravel"
+  - "PHP"
+  - "JavaScript"
+  - "security"
+  - "SQL injection"
+  - "XSS"
+  - "parameter detection"
