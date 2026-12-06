@@ -20,7 +20,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test \"engines/js/test/**/*.test.js\""
+    "test": "node tools/js-test.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -144,4 +144,6 @@ jobs:
         with:
           node-version: 22
       - run: composer test
+        env:
+          WAFFLE_SKIP_TIMING: "1"
       - run: npm test

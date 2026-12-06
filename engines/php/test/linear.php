@@ -8,6 +8,13 @@ require dirname(__DIR__) . "/src/Inspector.php";
 
 use Waffle\Inspector;
 
+// With pcre.jit=0 the interpreter is much slower than JIT. The CI job that checks correctness without JIT
+// skips this wall-clock bound; the normal PHP job still runs it with JIT on.
+if (getenv('WAFFLE_SKIP_TIMING') === '1') {
+    echo "php linear-time tests skipped (WAFFLE_SKIP_TIMING=1)\n";
+    exit(0);
+}
+
 $engine = Inspector::load(dirname(__DIR__, 3));
 $n = 40000;
 $shapes = [
