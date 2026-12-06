@@ -1,100 +1,407 @@
-# wafer
+# Wafer
 
-Web Application Firewall untuk aplikasi PHP dan JavaScript: 166 aturan deteksi (SQLi, XSS, command injection,
-traversal, SSRF, SSTI, XXE, NoSQLi, JNDI, deserialisasi, dan lainnya), dengan mesin PHP dan JS yang dibuktikan
-memberi keputusan identik. Dilisensikan MIT (lihat [`LICENSE`](LICENSE)).
+**WAF parameter-level untuk PHP dan JavaScript.** Wafer memeriksa setiap parameter request — query, form, JSON,
+cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 251 aturan dalam
+21 kelas, dijalankan oleh dua mesin (PHP dan JS) yang diuji memberi keputusan identik.
 
-```sh
-composer require rhyru9/wafer   # Laravel: middleware, ban IP bertingkat, panel /waf — lihat adapters/laravel/README.md
-```
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#instalasi)
+[![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#mesin-php-dan-javascript)
+[![Versi](https://img.shields.io/badge/versi-0.1.0-blue.svg)](pack.json)
+[![CI](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml/badge.svg?branch=gabung-grok)](https://github.com/Rhyru9/wafer/actions/workflows/ci.yml)
 
-Runtime hanya PHP (mbstring) atau Node. Python dipakai oleh alat uji pengembang di `tools/` saja dan tidak ikut
-arsip Composer.
+[Instalasi](#instalasi) · [Mulai cepat](#mulai-cepat-laravel) · [Integrasi Laravel](#integrasi-laravel) ·
+[Panel](#panel) · [Dokumentasi](#dokumentasi) · [Keamanan](SECURITY.md)
+
+---
+
+## Apa ini
+
+Wafer adalah lapisan deteksi dan pemblokiran **di dalam aplikasi**, bukan appliance jaringan. Ia cocok dipasang di
+Laravel (middleware, reputasi IP, ban bertingkat, panel `/waf`) atau dipanggil langsung sebagai library dari PHP dan
+Node. Aturan dan mesinnya tidak butuh layanan luar, Python, atau CDN.
+
+Yang dijamin:
+
+- **Dua mesin, satu jawaban.** Mesin PHP dan JS menerjemahkan dialek regex Python `re` saat memuat, dan diuji pada
+  ribuan kasus yang sama. Jawaban yang berubah terlihat sebagai selisih yang harus direkam ulang dengan sengaja.
+- **Aturan terkunci hash.** `pack.json` menyimpan sha256 setiap berkas kelas; `integrity.json` mengunci paket,
+  fixture, dan skema. Checkout yang mengubah akhir baris (CRLF) ditolak, bukan dibaca setengah benar.
+- **Fail-closed.** Galat mesin pada nilai jahat tidak pernah dianggap "tidak cocok"; adapter Laravel memblokirnya.
+
+> Wafer **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Ia menangkap tanda
+> tangan injeksi; parameter tampering tanpa tanda injeksi tidak terdeteksi (lihat [Batas yang diketahui](#batas-yang-diketahui)).
 
 | Bagian | Isi |
 |---|---|
-| `classes/`, `pack.json`, `integrity.json` | aturan, terkunci hash |
+| `pack.json`, `classes/`, `integrity.json` | aturan + kunci hash |
 | `engines/php`, `engines/js` | mesin inspeksi |
 | `adapters/laravel` | firewall Laravel: middleware, reputasi IP, ban, panel, perintah artisan |
+| `fixtures/`, `schema/` | kontrak aturan (vektor, regresi, skema) |
+| `tools/` | alat pengembang (integritas, rekam regresi, pemeriksa dialek) |
 
-Muat mesin langsung lewat `Wafer\Inspector::load($root)` (PHP) atau `loadPack(root)` (JS). `integrity.json` mengunci
-`pack.json`, fixture dan skema; hash di dalam `pack.json` mengunci tiap berkas kelas. Jangan glob `classes/*`.
-Jangan ambil aturan dari URL.
+<details>
+<summary><b>Cakupan aturan — 251 aturan / 21 kelas</b></summary>
 
-GraphQL dan gRPC belum masuk.
+| Kelas | Aturan | Yang dideteksi |
+|---|---:|---|
+| `sqli` | 68 | SQL injection (union, stacked, komentar, literal hex, `ORDER BY`) |
+| `cmdi` | 37 | Command injection (shell, Windows `cmd`, PHP exec, substitusi) |
+| `traversal` | 20 | Path traversal, LFI/RFI, berkas sensitif, null byte, encoding eksotis |
+| `codei` | 18 | Code injection (PHP, Node, Python, Ruby, Java, SSI) |
+| `xss` | 15 | Cross-site scripting (tag, event handler, skema `javascript:`, DOM sink) |
+| `recon` | 15 | Recon: `.git`, `.env`, dotfile, backup, manifest dependensi, panel admin |
+| `deser` | 13 | Deserialisasi tidak aman (Java, PHP, pickle, .NET, YAML, gadget) |
+| `xpathi` | 9 | XPath injection (fungsi, axis, union, node test) |
+| `ssti` | 8 | Server-side template injection (Jinja, Freemarker, Velocity, ERB) |
+| `nosqli` | 8 | NoSQL injection (operator MongoDB, `$where`, Redis) |
+| `xxe` | 6 | XML external entity (`DOCTYPE`, entity, XInclude, XSLT) |
+| `ssrf` | 5 | SSRF (loopback, IP privat, metadata cloud, skema) |
+| `ldapi` | 5 | LDAP injection (filter, wildcard, break-out) |
+| `crlf` | 5 | CRLF / header injection, injeksi header email |
+| `jndi` | 4 | JNDI injection (Log4Shell, lookup bersarang) |
+| `upload` | 3 | Indikator upload berbahaya (ekstensi ganda, null byte) |
+| `fuzz` | 3 | Format string, overflow, null byte |
+| `redirect` | 3 | Open redirect (`//host`, userinfo, skema) |
+| `graphql` | 2 | GraphQL introspection dan operasi mencurigakan |
+| `protopol` | 2 | Prototype pollution (`__proto__`, `constructor.prototype`) |
+| `csvi` | 2 | CSV injection (formula, DDE) |
 
-## Menambah atau mengubah aturan
+</details>
 
-`pack.json` + `classes/*.json` adalah sumber kebenaran (kunci ke detektor Python v3 sudah dilepas). Alurnya tanpa Python:
+## Mulai cepat (Laravel)
 
-1. Ubah `classes/<kelas>.json`; aturan baru di akhir daftar kelasnya. Pola ditulis dalam dialek Python `re` tanpa flag
-   (kedua mesin menerjemahkannya), dan harus linear: jangan biarkan dua `\s*` berdampingan membagi spasi yang sama.
-2. Tambah sampel di `fixtures/vectors/<kelas>.json`: `fires[<id>]` wajib (aturan harus menyala pada tiap sampel), `detect`
-   (serangan nyata harus mencapai ambang dengan kelas itu) dan `benign` (nilai wajar yang tidak boleh ditandai) bila relevan.
-3. `node tools/integrity.mjs`, `node tools/record-regression.mjs` (mencetak setiap jawaban lama yang berubah: tinjau),
-   `node tools/integrity.mjs` lagi.
-4. `npm test` dan `composer test`. Ukur pada data nyata dengan `node ../shadow/eval-rules.mjs --split dev` (analisis) dan
-   `--split test` (angka yang dilaporkan).
+Prasyarat: PHP 8.2+ dengan `mbstring`, Laravel 11/12/13, Composer.
 
-Yang dijamin: mesin JS dan PHP memberi jawaban identik (4.296 kasus terekam + korpus lintas-mesin), setiap perubahan jawaban
-terlihat sebagai selisih yang harus direkam ulang dengan sengaja, dan tiap aturan memenuhi kontraknya di `fixtures/vectors/<kelas>.json`.
+```sh
+# dari root aplikasi Laravel
+composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/wafer:dev-gabung-grok"
 
-## Struktur dan cara memperbaiki
+php artisan migrate        # wafer_events, wafer_bans, wafer_settings
+php artisan wafer:cache    # verifikasi hash + kompilasi aturan
+```
 
-Kode dipecah per tugas (`py/`, `v3/`, `pack/`, `request/` di tiap mesin) dan tiap modul menyebut pembuktinya di baris `Proven by:`. Peta lengkap, tabel "kalau X salah, ubah di sini" dan alur perubahan ada di [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); `python3 -I tools/check_layout.py` menjaga peta itu tetap benar.
+Tambahkan ke `.env`:
 
-`request/` (katalog OpenAPI/Swagger, observasi HAR dan paramlog) hanya ada di JS dan tidak punya referensi Python; ia dibuktikan oleh tesnya sendiri (`engines/js/test/request-*.test.js`), bukan oleh v3.
+```dotenv
+WAFER_MODE=shadow
+WAFER_TRUSTED_PROXIES=127.0.0.1,::1
+```
 
-## Dialek regex: sama dengan Python `re`, bukan hampir sama
+Jalankan aplikasi dan buka `/waf`. Mode awal **shadow**: semua dicatat, tidak ada yang diblokir. Setelah data cukup,
+pindah ke **enforce** dari panel (Pengaturan) atau `WAFER_MODE=enforce`, lalu `php artisan config:cache`.
 
-Pola di paket ditulis dalam dialek Python `re` (tanpa flag); dialek ini diwarisi dari detektor v3 tempat aturan berasal. Tiap mesin menerjemahkannya saat memuat, sehingga JS, PHP dan Python `re` menjawab sama:
+> Paket belum dipublikasikan di Packagist, jadi dipasang sebagai repositori VCS. Ganti `dev-gabung-grok` dengan
+> branch yang Anda pakai (`dev-main` untuk branch utama). Repositori privat memerlukan kredensial GitHub di
+> `COMPOSER_AUTH` atau `~/.composer/auth.json`.
 
-- `\w \d \s \W \D \S \b`: tabel Unicode dari Python (`tools/gen_pydata.py` membuat `engines/js/src/py/data.js` dan `engines/php/src/Py/Data.php`; sekarang dari Python 3.13 / Unicode 15.1). JS hanya ASCII untuk `\w \d \b`; PCRE-UCP beda dari Python pada 5.010 titik kode untuk `\w`, 20 untuk `\d`, 5 untuk `\s`; `\s` Python memuat U+001C..U+001F dan tidak memuat U+180E/U+FEFF.
-- `.` = `[^\n]` dan `$` = akhir teks atau sebelum `\n` terakhir (JS dan PCRE berbeda dari Python di keduanya).
-- Huruf kecil memakai tabel `str.lower()` Python (termasuk U+0130, U+212A, sigma akhir), bukan `toLowerCase()`/`mb_strtolower()` yang mengikuti versi Unicode runtime.
-- `norm()` mengikuti `contoh.py`: `\xNN`, hingga 3 putaran `unquote_plus` Python (di tiap deret ASCII, `%XX` jadi byte lalu didekode UTF-8 dengan U+FFFD per bagian maksimal yang rusak: `%c2%a0` menjadi U+00A0, `%a0` sendirian menjadi U+FFFD, `%e2%82` menjadi satu U+FFFD; karakter >= U+0080 memotong deret), komentar versi `/*!\d*` dengan `\d` Unicode (`/*!٥٠٠٠٠ select*/` ikut terbuang angkanya), komentar, spasi, dan huruf kecil Python. Pencarian komentar ditulis linear.
-- View `h` memakai port `html.unescape` Python: satu putaran, nama dengan atau tanpa `;` (`&lt` menjadi `<`, `&ltx;` menjadi `<x;`), tabel HTML5 2.231 nama, tabel numerik WHATWG, U+FFFD untuk surrogat dan > U+10FFFF, titik kode terlarang dihapus.
-- Nama parameter di-trim dengan himpunan `str.strip()` Python (29 titik kode, termasuk U+00A0, U+0085, U+001C..U+001F, bukan U+FEFF), dan view dibangun seperti `score_classes()`: `param + "\x1f" + value` dipecah di `\x1f` PERTAMA, jadi nama parameter yang memuat `\x1f` menggeser batas kunci/nilai (perilaku v3, ditiru).
-- `\B` dan `[]a]` ditolak saat memuat (Python <= 3.13 dan 3.14 beda pada `\B` di string kosong; v3 tidak memakainya) daripada menebak.
+## Instalasi
 
-Tabel saat ini dibangkitkan dari Python 3.13 / Unicode 15.1 (`python3 -I tools/gen_pydata.py`, alat pengembang); runtime tidak membutuhkan Python.
+### Laravel
 
-PHP butuh PCRE2 >= 10.23 (panggilan subrutin `(?&PYW)` untuk menghindari batas 64 KB pola terkompilasi); semua aturan dikompilasi saat memuat, jadi PCRE lama gagal di sana, bukan saat mencocokkan.
+Composer membaca repository dari `composer.json` aplikasi. Tambahkan manual bila lebih suka:
 
-Sebelum kunci dilepas, paket diperiksa identik dengan v3 (aturan, `pack.json`, dan `norm()` pada 4,8 juta kasus). Sejak itu `norm()` dan dialek tetap dijaga `check_pytables.py` dan `check_rules.py`; isi aturan boleh berbeda dari v3.
+```json
+{
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/Rhyru9/wafer.git" }
+    ]
+}
+```
 
-Yang belum bisa dibuktikan dari sini: Python dan Unicode di mesin Anda (tabel dibuat dari 3.13 / 15.1; lihat di atas), dan teks dengan surrogat tunggal di PHP (string Python boleh memuat `\ud800` lepas, misalnya dari `json.loads`; JS meneruskannya persis seperti Python dan diuji 0 selisih, PHP hanya menerima UTF-8 sah dan mengganti byte rusak dengan U+FFFD).
+Lalu:
+
+```sh
+composer require "rhyru9/wafer:dev-gabung-grok"
+php artisan migrate
+php artisan wafer:cache
+```
+
+Package discovery mendaftarkan `Wafer\Laravel\WaferServiceProvider` dan memasang firewall ke semua request
+(`WAFER_GLOBAL=true`, bawaan). Tidak ada aset frontend atau langkah build; CSS panel ditulis inline.
+
+Konfigurasi bisa diterbitkan bila ingin diubah di file:
+
+```sh
+php artisan vendor:publish --tag=wafer-config      # config/wafer.php
+php artisan vendor:publish --tag=wafer-migrations  # opsional: salin migrasi
+```
+
+Panduan lengkap (alur shadow → enforce, proxy, Redis, ban, penyimpanan) ada di
+**[adapters/laravel/README.md](adapters/laravel/README.md)**.
+
+### PHP mandiri
+
+```sh
+composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/wafer:dev-gabung-grok"
+```
+
+```php
+<?php
+require __DIR__ . '/vendor/autoload.php';
+
+use Wafer\Inspector;
+
+// $root = folder yang memuat pack.json dan integrity.json
+$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/wafer');
+
+$hit = $engine->inspect('q', "' OR 1=1 -- ");
+// null, atau ['class' => 'sqli', 'score' => 8, 'families' => ['boolean', 'quote']]
+```
+
+`load()` memverifikasi `integrity.json`, hash tiap kelas, lalu mengompilasi semua pola. Panggil sekali per proses
+(bukan per request) dan simpan hasilnya. Butuh PCRE2 ≥ 10.23.
+
+### Node / JavaScript
+
+Mesin JS dan paket aturan masih `private: true` dan belum dipublikasikan ke npm. Pakai langsung dari checkout:
+
+```js
+// jalankan dari root checkout repo
+import { loadPack, inspect } from './engines/js/src/index.js';
+
+const pack = await loadPack('.');
+const hit = inspect('q', "' OR 1=1 -- ", pack);
+// null, atau { class: 'sqli', score: 8, families: ['boolean', 'quote'] }
+```
+
+Node ≥ 20 (ESM). Untuk memakai sebagai dependency proyek lain, arahkan lewat `file:`/workspace ke folder
+`engines/js`, dan `@wafer/rules` ke root repo.
+
+## Pembaruan
+
+```sh
+composer update rhyru9/wafer
+php artisan wafer:cache        # wajib: kompilasi ulang setelah aturan berubah
+php artisan wafer:status       # cek mode, ambang, driver state, proxy
+```
+
+`wafer:cache` memverifikasi ulang hash dan menulis `bootstrap/cache/wafer-pack.php`. Jalankan juga di setiap deploy:
+tanpa langkah ini request pertama membayar ±160 ms untuk memuat dan mengompilasi aturan.
+
+Bila memakai branch (`dev-...`), `composer update` mengambil commit terbaru di branch itu. Untuk versi tetap, pin
+commit: `"rhyru9/wafer": "dev-gabung-grok#<sha>"`.
+
+## Integrasi Laravel
+
+### Global atau per-route
+
+Bawaan: semua request diperiksa. Untuk hanya route tertentu:
+
+```dotenv
+WAFER_GLOBAL=false
+```
+
+```php
+// routes/web.php — alias 'wafer' sudah didaftarkan service provider
+Route::middleware('wafer')->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/checkout', [CheckoutController::class, 'store']);
+});
+```
+
+### Environment minimum
+
+```dotenv
+WAFER_MODE=shadow                  # off | shadow | enforce
+WAFER_TRUSTED_PROXIES=private      # kosong, 127.0.0.1,::1, private, atau cloudflare
+WAFER_STORE=auto                   # auto | redis | cache
+```
+
+Sisanya (ambang, reputasi, batas ukuran, pengecualian, header yang diperiksa) ada di `config/wafer.php` dan bisa
+diubah dari panel. Nilai panel menimpa file config.
+
+### Redis untuk banyak server
+
+```sh
+composer require predis/predis      # atau ekstensi phpredis
+```
+
+```dotenv
+CACHE_STORE=redis
+REDIS_CLIENT=predis
+WAFER_STORE=redis
+```
+
+Dengan Redis, reputasi, ban, rate limit, dan statistik dihitung atomik oleh skrip Lua di dalam Redis, sehingga
+beberapa server aplikasi berbagi state yang sama. Driver `cache` (file/database) tetap jalan tetapi tidak atomik.
+
+### Di belakang proxy
+
+Wafer menentukan IP klien sendiri, tidak bergantung pada `TrustProxies` Laravel. Header penerusan hanya dibaca bila
+koneksi langsung berasal dari `WAFER_TRUSTED_PROXIES`:
+
+| Penempatan | Nilai |
+|---|---|
+| PHP-FPM langsung, tanpa proxy | kosong |
+| nginx/Caddy di mesin yang sama | `127.0.0.1,::1` |
+| Docker / Kubernetes / LB privat | `private` |
+| Di belakang Cloudflare | `cloudflare` (+ `,private` bila ada proxy lokal) |
+
+Salah konfigurasi di sini berarti ban mengenai IP proxy (semua pengunjung) atau penyerang bisa memalsukan IP.
+Detail urutan header dan normalisasi IPv6 ada di [adapters/laravel/README.md](adapters/laravel/README.md#ip-asli-klien-origin-ip).
+
+## Panel
+
+Panel analytics di `/waf` (ubah lewat `panel.path`): ringkasan 24 jam, grafik per jam, kelas serangan, IP teratas,
+daftar event dengan filter, detail temuan per parameter, ban/cabut ban manual, dan pengaturan mode/ambang/reputasi.
+
+| Halaman | Endpoint |
+|---|---|
+| Dashboard | `GET /waf` |
+| Event | `GET /waf/events`, `GET /waf/events/{id}` |
+| Ban | `GET/POST /waf/bans`, `POST /waf/bans/lift` |
+| Pengaturan | `GET/POST /waf/settings`, `POST /waf/settings/reset` |
+
+Bawaan panel hanya terbuka di environment `local`. Untuk produksi, aktifkan Basic auth dari `.env` (tanpa tabel user):
+
+```dotenv
+WAFER_AUTH=true
+WAFER_USER=admin
+WAFER_PASSWORD_HASH='$2y$12$...'
+```
+
+Buat hash-nya dengan `php artisan wafer:hash-password` — perintah ini yang menghasilkan hash, bukan menulis password
+polos. `WAFER_PASSWORD_HASH` **harus** berisi hash (bcrypt/argon), dan tanda kutip tunggal mencegah `$` ditafsirkan
+shell. Setelah mengubah `.env`, jalankan `php artisan config:cache`.
+
+Auth Basic punya pembatasan brute-force (`WAFER_AUTH_MAX_ATTEMPTS`, bawaan 10 percobaan per 60 detik per IP) dan
+mewajibkan HTTPS di luar `local`/`testing`. Bila aplikasi sudah punya user/role, panel juga bisa dijaga Gate
+`viewWafer`. Checklist produksi dan troubleshooting: **[adapters/laravel/AUTH.md](adapters/laravel/AUTH.md)**.
+
+## Konfigurasi
+
+Hanya sebagian pengaturan punya variabel `.env`; sisanya di `config/wafer.php` atau panel.
+
+| Variabel | Bawaan | Keterangan |
+|---|---|---|
+| `WAFER_MODE` | `shadow` | `off`, `shadow`, `enforce`. Nilai panel menimpa. |
+| `WAFER_GLOBAL` | `true` | `false` = pasang middleware `wafer` sendiri per route. |
+| `WAFER_TRUSTED_PROXIES` | `127.0.0.1,::1` | Proxy tepercaya; preset `private`, `cloudflare`. |
+| `WAFER_RATE_LIMIT` | `false` | Batas 300 request/60 detik per subjek (atur di config). |
+| `WAFER_STORE` | `auto` | `auto`, `redis`, atau `cache`. |
+| `WAFER_REDIS_CONNECTION` | `default` | Nama koneksi Redis Laravel. |
+| `WAFER_AUTH` | `false` | Aktifkan Basic auth panel. |
+| `WAFER_USER` | — | Username panel. |
+| `WAFER_PASSWORD_HASH` | — | Hash dari `wafer:hash-password` (disarankan). |
+| `WAFER_PASSWORD` | — | Alternatif password polos (kurang disarankan). |
+| `WAFER_AUTH_REALM` | `Wafer panel` | Realm pada `WWW-Authenticate`. |
+| `WAFER_AUTH_MAX_ATTEMPTS` | `10` | Percobaan gagal maksimum per IP per jendela. |
+| `WAFER_AUTH_DECAY_SECONDS` | `60` | Panjang jendela pembatasan percobaan. |
+| `WAFER_AUTH_REQUIRE_HTTPS` | non-`local` | Wajib TLS untuk panel. |
+
+Kunci penting di `config/wafer.php`: `block_threshold` (bawaan 4), `detect_threshold` (bawaan paket: 3),
+`reputation.*`, `limits.*` (nilai > 8 KB tidak diperiksa penuh), `except.paths`, `except.params`, `inspect.headers`,
+`on_error` (`block` = fail-closed).
+
+## Perintah artisan
+
+| Perintah | Fungsi |
+|---|---|
+| `wafer:cache` / `wafer:cache --clear` | Verifikasi + kompilasi aturan ke `bootstrap/cache/wafer-pack.php`. |
+| `wafer:status` | Mode, ambang, ban aktif, driver state, proxy, rate limit. |
+| `wafer:ban {ip} --minutes= --reason=` | Ban manual IP/CIDR; kosong = permanen. |
+| `wafer:unban {ip}` | Cabut ban dan nolkan reputasi (IPv6: seluruh /64). |
+| `wafer:prune --days=` | Hapus event lebih lama dari N hari; jadwalkan harian. |
+| `wafer:hash-password` | Buat hash untuk `WAFER_PASSWORD_HASH`. |
+
+## Mesin PHP dan JavaScript
+
+Kedua mesin menerima `(param, value)` dan mengembalikan kelas pemenang di atas ambang, atau `null`:
+
+```php
+$engine = \Wafer\Inspector::load($root);
+$engine->inspect('file', '../../etc/passwd');   // ?array
+$engine->classify('<script>alert(1)</script>'); // tanpa nama parameter
+$engine->scoreClasses('q', "' OR 1=1 -- ");     // skor semua kelas
+```
+
+```js
+const pack = await loadPack(root);
+inspect('file', '../../etc/passwd', pack);
+classify('<script>alert(1)</script>', pack);
+scoreClasses('q', "' OR 1=1 -- ", pack);
+```
+
+Aturan ditulis dalam dialek **Python `re`**, bukan PCRE atau JS. Tiap mesin menerjemahkannya saat memuat sehingga
+`\w`, `\d`, `\s`, `\b`, `.`, `$`, `str.lower()`, `unquote_plus`, dan `html.unescape` berperilaku seperti Python —
+termasuk tabel Unicode 15.1. Konstruksi yang tidak bisa dijamin (mis. `\B`, `[]a]`) ditolak saat memuat, bukan
+ditebak. Rincian peta modul ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Untuk data request: `engines/js` juga menyediakan `loadCatalog`, `matchCatalog`, `matchPath`, `observeHar`,
+`observeParamlog`, dan `pathParams` (katalog OpenAPI/Swagger dan observasi HAR/paramlog).
+
+## Mengubah aturan
+
+`pack.json` + `classes/*.json` adalah sumber kebenaran; tidak perlu Python.
+
+1. Ubah `classes/<kelas>.json` (pola dialek Python `re`, harus linear).
+2. Tambah bukti di `fixtures/vectors/<kelas>.json`: `fires`, `detect`, dan `benign` bila relevan.
+3. Jalankan `node tools/integrity.mjs`, `node tools/record-regression.mjs`, lalu `node tools/integrity.mjs` lagi.
+4. `npm test` dan `composer test`.
+
+Jangan menyunting `pack.json`, `integrity.json`, atau `fixtures/regression.json` dengan tangan. Alur lengkap:
+**[docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md)**.
 
 ## Pengujian
 
-- `npm test`: tes JS (regresi terekam, vektor aturan, fixture, lintas-mesin JS dan PHP, pack rusak, kunci hash, `request/`, dialek). Tidak butuh Python; tes tabel Python di-skip bila `python3` tidak ada. Tes yang butuh `php` (dengan mbstring) di-skip dengan alasan bila tidak ada.
-- `composer test`: fixture, byte mentah (bukan UTF-8, nilai besar), 113 pack rusak bersama JS (`fixtures/bad-packs.json`), konstanta vs skema, waktu linear pada masukan jahat, jawaban terekam (`fixtures/regression.json`) dan vektor aturan (`fixtures/vectors/<kelas>.json`) di mesin PHP.
-- `node tools/integrity.mjs [--check]`: hash kelas di `pack.json` dan `integrity.json` (menolak CRLF, menulis LF di semua OS).
-- `node tools/record-regression.mjs [--check]`: merekam ulang jawaban paket ke `fixtures/regression.json` dan mencetak yang berubah.
-- `node ../shadow/eval-rules.mjs --split dev|test`: recall/FPR pada CSIC 2010 (di repo riset, bukan bagian paket).
-- Alat pengembang Python (opsional, memeriksa lapisan dialek): `tools/check_rules.py` (tiap aturan sendirian, Python `rx.search` vs JS dan PHP, string dari `tools/rulegen.py`), `tools/check_dialect.py` (83 konstruksi `re`: sama atau ditolak), `tools/check_pytables.py` (tabel, `norm()` vs `tools/engine_norm.py`, semua titik kode), `tools/check_perf.py` (waktu per aturan pada masukan jahat; `--large` sampai 1 MB), `tools/check_schema.py`, `tools/check_layout.py`.
-- Apa yang dibuktikan dan apa yang tidak: [`docs/COVERAGE.md`](docs/COVERAGE.md).
+```sh
+npm test          # JS: regresi, vektor aturan, lintas-mesin JS↔PHP, pack rusak, request/
+composer test     # PHP: 10 tahap (fixture, byte mentah, PCRE, dialek, bad packs, skema, linear, regresi, vektor)
+```
 
-## Pola yang ditulis ulang
+- `node tools/integrity.mjs --check` — hash kelas di `pack.json` dan `integrity.json` masih cocok.
+- `node tools/record-regression.mjs --check` — jawaban paket masih sama dengan `fixtures/regression.json`.
+- `node ../shadow/eval-rules.mjs --split dev|test` — recall/FPR pada CSIC 2010 (di repo riset, bukan bagian paket).
+- Alat pengembang Python opsional: `tools/check_rules.py`, `check_dialect.py`, `check_pytables.py`, `check_perf.py`,
+  `check_schema.py`, `check_layout.py`.
 
-15 pola v3 dulu diganti padanan yang backtrack linear (`\n\s*...` di cmdi, `crlf.crlf_split`, spasi yang bisa dibagi dua cara di sqli dan xss, `union ... select`, `graphql.gql_op`, `fuzz.overflow`), dengan bukti kesetaraan terhadap pola v3 aslinya. Sejak kunci v3 dilepas, pola di `classes/` adalah sumbernya dan bukti itu tidak dijalankan lagi.
-
-Tiga aturan yang dulu kuadratik (`sqli.union`, `cmdi.ps_enc`, `traversal.rfi_script_url`) ditulis ulang linear; lihat "Biaya terburuk" di bawah.
-
-## Kecepatan (Node 22, PHP 8.3)
-
-Terjemahan dialek tidak gratis. Per nilai (rata-rata, korpus `fixtures/regression.json`): JS sekitar 30-35 us untuk teks ASCII dan 450-540 us untuk teks yang memuat karakter >= U+0080 (Python v3: 50-60 us; sebelum terjemahan dialek JS 20-30 us di kedua kasus, tetapi tidak sama dengan v3). JS memilih terjemahan ASCII yang setara untuk teks tanpa karakter >= U+0080 (`PyRegExp`); untuk teks lain V8 tidak bisa melompat ke literal setelah `\b` dan melambat pada kelas karakter besar. PHP (PCRE JIT) hampir tidak terpengaruh. Banjir 20.000 karakter (newline, spasi, kombinasi kata kunci, ASCII dan non-ASCII): terburuk 31 ms di JS, 6 ms di PHP; per aturan tidak ada yang melewati 150 ms.
+Apa yang dibuktikan dan apa yang tidak: **[docs/COVERAGE.md](docs/COVERAGE.md)**.
 
 ## Batas yang diketahui
 
-- Windows / `core.autocrlf=true`: hash di `pack.json` dan `integrity.json` adalah hash byte persis, jadi checkout dengan akhir baris CRLF membuat kedua mesin menolak paket (fail-closed). Pesan galatnya menyebut "CRLF" bila itulah penyebabnya; `.gitattributes` meminta `eol=lf`. Bila paket disalin lewat alat arsip yang mengubah akhir baris, hasilnya sama.
-- Hash di paket menjamin berkas-berkasnya cocok satu sama lain (konsistensi), bukan bahwa paket itu asli: siapa pun yang dapat mengubah repo juga dapat menjalankan `tools/integrity.mjs`. Bila keaslian penting, catat sha256 `integrity.json` di tempat lain (pipeline rilis, konfigurasi penyebaran) dan bandingkan sebelum memuat.
-- PHP: bila PCRE gagal (`pcre.backtrack_limit`, tumpukan JIT, rekursi), `inspect()` melempar `RuntimeException` dan tidak lagi menganggapnya "tidak cocok". Satu galat diulang sekali oleh interpreter PCRE karena penyebabnya JIT, bukan teksnya: tumpukan JIT PHP paling besar 192 KB, dan `fuzz.fmtstr` kehabisannya pada nilai ±64-100 KB berisi potongan berulang (Python dan V8 menjawabnya tanpa masalah; ditemukan `check_perf.py --large`; `cmdi.ps_enc` dulu juga, tetapi tidak lagi sejak ditulis ulang linear). Dengan cadangan itu nilai tersebut dijawab sampai ±262 KB (hasil sama dengan Python); di atas itu `pcre.recursion_limit` (100.000) menghentikan interpreter dan `RuntimeException` dilempar seperti sebelumnya (batas diketahui; `check_perf.py --large` mencatatnya dan menggagalkan temuan yang lebih kecil atau di aturan lain). Nilai sekitar satu juta karakter atau lebih (apa pun isinya, mis. `1` atau newline, bukan hanya whitespace) mencapai `pcre.backtrack_limit` pada aturan seperti `sqli.order_by` (`^\s*\d+...`, yang di Python linear: 36 ms pada 1 MB); 500.000 aman. JS: 1 juta newline sekitar 0,6 detik. Tangkap pengecualiannya dan tolak atau karantina permintaan itu; jangan perlakukan sebagai jinak.
-- Biaya terburuk. Tidak ada aturan yang diketahui kuadratik. Tiga aturan v3 yang dulu kuadratik (`sqli.union`, `cmdi.ps_enc`, `traversal.rfi_script_url`: banyak titik awal yang masing-masing memindai sisa teks yang sama) ditulis ulang dengan token yang tidak boleh melewati titik awal berikutnya, ditambah satu cabang untuk kasus ketika titik awal berikutnya itu sendiri gagal, sehingga jawabannya sama persis dengan pola lama: 0 selisih pada 1 juta string per aturan yang disusun dari payload cocok (49-69% cocok) dan 0 selisih terhadap Python `re` di `check_rules.py`; korpus regresi tidak berubah satu jawaban pun. Teks terburuk lewat pipeline penuh (Node 22, PHP 8.3): 128 KB kini 33-40 ms di PHP dan 80-110 ms di JS (sebelumnya ±11-15 detik dan ±95 detik), 1 MB `cmdi.ps_enc` 280 ms di PHP tanpa galat JIT. Batas ukuran per nilai di hulu tetap disarankan (adapter Laravel: 8 KB) karena biaya linear tetap sebanding dengan ukuran. Batas PCRE (`pcre.backtrack_limit`, `pcre.recursion_limit`) sengaja tidak dinaikkan: keduanya bukan batas CPU.
-- Celah yang diketahui (`ldapi.ldap_composite`): kurung `(` sesudah operator `|`, `&`, `!` wajib supaya teks wajar seperti `(&lang=en)` atau `fn(&buf=1)` tidak terbaca LDAP. Akibatnya payload `admin*)((|userPassword=*)` (operator tanpa kurung pembuka sendiri) hanya mendapat skor 3 dari `ldapi.ldap_break`, tidak lagi 6, dan tidak mencapai block@4. Tetap terdeteksi.
-- `redirect.redir_scheme` berjalan pada view `n` yang tidak digerbang `redirectKey`, jadi `data:` di parameter apa pun terhitung redirect. Itu perilaku yang diwarisi dari v3; ubah di `classes/redirect.json` bila bukan maksudnya.
+- **Berbasis tanda tangan.** Parameternya diperiksa polanya; parameter tampering tanpa tanda injeksi (mis. mengubah
+  `price=100` menjadi `price=1`) tidak terdeteksi. Pada CSIC 2010 recall 25% dari serangan berparameter dengan 0
+  false positive.
+- **Multipart:** hanya nama file yang diperiksa, bukan isi file.
+- **Ukuran:** nilai > 8 KB tidak diperiksa penuh (bawaan `flag` + 1 poin reputasi). Batas ini melindungi dari biaya
+  regex linear yang tetap sebanding ukuran.
+- **Hash ≠ keaslian.** Hash menjamin berkas saling cocok, bukan bahwa paket asli. Bila keaslian penting, catat
+  sha256 `integrity.json` di pipeline rilis dan bandingkan sebelum memuat.
+- **CRLF.** Checkout Windows dengan `core.autocrlf=true` mengubah byte dan membuat paket ditolak (fail-closed).
+  `.gitattributes` meminta `eol=lf`.
+- **Batas PCRE.** Nilai sekitar 1 juta karakter dapat mencapai `pcre.backtrack_limit` pada beberapa aturan; PHP
+  melempar `RuntimeException`, bukan "tidak cocok". Tangkap dan tolak/karantina.
+- **Celah aturan yang diketahui.** `ldapi.ldap_composite` tidak menyala pada operator tanpa kurung pembuka; payload
+  tetap terdeteksi kelas lain dengan skor lebih rendah. `redirect.redir_scheme` berjalan pada view `n`, jadi `data:`
+  di parameter apa pun terhitung redirect.
+
+Angka performa dan batas lengkap: [docs/COVERAGE.md](docs/COVERAGE.md).
+
+## Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [adapters/laravel/README.md](adapters/laravel/README.md) | Pemasangan Laravel, alur shadow → enforce, panel, proxy, Redis, ban |
+| [adapters/laravel/AUTH.md](adapters/laravel/AUTH.md) | Basic auth panel, checklist produksi, troubleshooting |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Peta modul, "kalau X salah, ubah di sini" |
+| [docs/COVERAGE.md](docs/COVERAGE.md) | Rantai bukti, apa yang diuji, batas dan performa |
+| [docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md) | Alur menambah/mengubah aturan |
+| [SECURITY.md](SECURITY.md) | Kebijakan pelaporan kerentanan |
+| [CITATION.cff](CITATION.cff) | Metadata sitasi |
+| [NOTICE](NOTICE) | Atribusi aturan dan tabel Unicode/HTML5 |
+| [LICENSE](LICENSE) | Lisensi MIT |
 
 ## Keamanan dan sitasi
 
-- Kebijakan kerentanan: [SECURITY.md](SECURITY.md)
-- Sitasi: [CITATION.cff](CITATION.cff)
+Jangan membuka issue publik yang memuat detail eksploit. Gunakan
+[GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new) atau hubungi maintainer untuk
+kanal privat. Kebijakan lengkap: [SECURITY.md](SECURITY.md).
+
+Bila Wafer dipakai dalam karya ilmiah, sitasi memakai metadata di [CITATION.cff](CITATION.cff).
+
+## Lisensi
+
+MIT — lihat [LICENSE](LICENSE).

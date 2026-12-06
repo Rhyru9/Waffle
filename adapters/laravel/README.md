@@ -1,15 +1,18 @@
 # Wafer untuk Laravel
 
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
-header terpilih, segmen path) dengan 159 aturan, memblokir serangan, mem-ban IP secara bertingkat, dan menyediakan
-panel analytics di `/waf`.
+header terpilih, segmen path) dengan 251 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
+menyediakan panel analytics di `/waf`.
 
 Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ dengan `mbstring`.
 
 ## Pasang
 
+Paket belum dipublikasikan di Packagist, jadi dipasang sebagai repositori VCS:
+
 ```sh
-composer require rhyru9/wafer
+composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/wafer:dev-gabung-grok"   # ganti dengan branch yang dipakai
 php artisan migrate
 php artisan wafer:cache        # verifikasi + kompilasi aturan; jalankan juga di setiap deploy
 ```
