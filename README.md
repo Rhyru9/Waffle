@@ -14,7 +14,8 @@ cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#instalasi)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#mesin-php-dan-javascript)
-[![Versi](https://img.shields.io/badge/versi-0.1.0-blue.svg)](pack.json)
+[![Versi](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
 [Instalasi](#instalasi) · [Mulai cepat](#mulai-cepat-laravel) · [Integrasi Laravel](#integrasi-laravel) ·
@@ -84,8 +85,7 @@ Prasyarat: PHP 8.2+ dengan `mbstring`, Laravel 11/12/13, Composer.
 
 ```sh
 # dari root aplikasi Laravel
-composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache    # verifikasi hash + kompilasi aturan
@@ -101,28 +101,17 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 Jalankan aplikasi dan buka `/waf`. Mode awal **shadow**: semua dicatat, tidak ada yang diblokir. Setelah data cukup,
 pindah ke **enforce** dari panel (Pengaturan) atau `WAFFLE_MODE=enforce`, lalu `php artisan config:cache`.
 
-> Paket belum dipublikasikan di Packagist, jadi dipasang sebagai repositori VCS. Ganti `dev-develop` dengan
-> branch yang Anda pakai (`dev-main` untuk branch utama). Repositori privat memerlukan kredensial GitHub di
-> `COMPOSER_AUTH` atau `~/.composer/auth.json`.
+> Paket dipasang dari Packagist (<https://packagist.org/packages/rhyru9/waffle>). Untuk mengunci versi:
+> `composer require rhyru9/waffle:^0.1`.
 
 ## Instalasi
 
 ### Laravel
 
-Composer membaca repository dari `composer.json` aplikasi. Tambahkan manual bila lebih suka:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/Rhyru9/Waffle.git" }
-    ]
-}
-```
-
-Lalu:
+Paket dipasang dari Packagist:
 
 ```sh
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 php artisan migrate
 php artisan waffle:cache
 ```
@@ -143,8 +132,7 @@ Panduan lengkap (alur shadow → enforce, proxy, Redis, ban, penyimpanan) ada di
 ### PHP mandiri
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 ```
 
 ```php
@@ -190,8 +178,7 @@ php artisan waffle:status       # cek mode, ambang, driver state, proxy
 `waffle:cache` memverifikasi ulang hash dan menulis `bootstrap/cache/waffle-pack.php`. Jalankan juga di setiap deploy:
 tanpa langkah ini request pertama membayar ±160 ms untuk memuat dan mengompilasi aturan.
 
-Bila memakai branch (`dev-...`), `composer update` mengambil commit terbaru di branch itu. Untuk versi tetap, pin
-commit: `"rhyru9/waffle": "dev-develop#<sha>"`.
+Untuk mengunci versi, gunakan constraint rilis, misalnya `"rhyru9/waffle": "^0.1"`.
 
 ## Integrasi Laravel
 

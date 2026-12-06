@@ -12,6 +12,11 @@
         "codeigniter"
     ],
     "license": "MIT",
+    "homepage": "https://github.com/Rhyru9/Waffle",
+    "support": {
+        "issues": "https://github.com/Rhyru9/Waffle/issues",
+        "source": "https://github.com/Rhyru9/Waffle"
+    },
     "version": "0.1.0",
     "require": {
         "php": ">=8.2",

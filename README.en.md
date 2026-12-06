@@ -15,6 +15,7 @@ rules across 21 classes, run by two engines (PHP and JS) proven to produce ident
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#installation)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-and-javascript-engines)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
 [Installation](#installation) · [Quick start](#quick-start-laravel) · [Laravel integration](#laravel-integration) ·
@@ -86,8 +87,7 @@ Prerequisites: PHP 8.2+ with `mbstring`, Laravel 11/12/13, Composer.
 
 ```sh
 # from the Laravel application root
-composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache    # verify hashes + compile rules
@@ -104,28 +104,17 @@ Start the application and open `/waf`. The initial mode is **shadow**: everythin
 Once you have enough data, switch to **enforce** from the panel (Settings) or `WAFFLE_MODE=enforce`, then run
 `php artisan config:cache`.
 
-> The package is not published on Packagist, so it is installed as a VCS repository. Replace `dev-develop` with
-> the branch you use (`dev-main` for the main branch). A private repository requires GitHub credentials in
-> `COMPOSER_AUTH` or `~/.composer/auth.json`.
+> Installed from Packagist (<https://packagist.org/packages/rhyru9/waffle>). To pin a version:
+> `composer require rhyru9/waffle:^0.1`.
 
 ## Installation
 
 ### Laravel
 
-Composer reads the repository from the application's `composer.json`. Add it manually if you prefer:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/Rhyru9/Waffle.git" }
-    ]
-}
-```
-
-Then:
+Installed from Packagist:
 
 ```sh
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 php artisan migrate
 php artisan waffle:cache
 ```
@@ -146,8 +135,7 @@ The full guide (shadow → enforce, proxies, Redis, bans, storage) is in
 ### Standalone PHP
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 ```
 
 ```php
@@ -193,8 +181,7 @@ php artisan waffle:status       # check mode, thresholds, state driver, proxies
 `waffle:cache` re-verifies the hashes and writes `bootstrap/cache/waffle-pack.php`. Run it on every deploy too: without
 this step, the first request pays ~160 ms to load and compile the rules.
 
-When using a branch (`dev-...`), `composer update` fetches the latest commit on that branch. For a fixed version, pin
-the commit: `"rhyru9/waffle": "dev-develop#<sha>"`.
+To pin a version, use a release constraint such as `"rhyru9/waffle": "^0.1"`.
 
 ## Laravel integration
 

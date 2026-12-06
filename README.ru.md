@@ -15,6 +15,7 @@ JSON, cookie, выбранные заголовки и сегменты пути
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#установка)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#движки-php-и-javascript)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
 [Установка](#установка) · [Быстрый старт](#быстрый-старт-laravel) · [Интеграция с Laravel](#интеграция-с-laravel) ·
@@ -87,8 +88,7 @@ PHP и Node. Правилам и движкам не нужны внешние �
 
 ```sh
 # из корня приложения Laravel
-composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache    # проверка хешей + компиляция правил
@@ -105,28 +105,17 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 накопится достаточно данных, переключитесь в **enforce** через панель (Настройки) или `WAFFLE_MODE=enforce`, затем
 выполните `php artisan config:cache`.
 
-> Пакет не опубликован на Packagist, поэтому устанавливается как VCS-репозиторий. Замените `dev-develop` на
-> используемую ветку (`dev-main` для основной). Для приватного репозитория нужны учётные данные GitHub в
-> `COMPOSER_AUTH` или `~/.composer/auth.json`.
+> Устанавливается из Packagist (<https://packagist.org/packages/rhyru9/waffle>). Чтобы закрепить версию:
+> `composer require rhyru9/waffle:^0.1`.
 
 ## Установка
 
 ### Laravel
 
-Composer берёт репозиторий из `composer.json` приложения. Можно добавить вручную:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/Rhyru9/Waffle.git" }
-    ]
-}
-```
-
-Затем:
+Устанавливается из Packagist:
 
 ```sh
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 php artisan migrate
 php artisan waffle:cache
 ```
@@ -147,8 +136,7 @@ php artisan vendor:publish --tag=waffle-migrations  # опционально: к
 ### Автономный PHP
 
 ```sh
-composer config repositories.waffle vcs https://github.com/Rhyru9/Waffle.git
-composer require "rhyru9/waffle:dev-develop"
+composer require rhyru9/waffle
 ```
 
 ```php
@@ -194,8 +182,7 @@ php artisan waffle:status       # режим, пороги, драйвер со�
 `waffle:cache` заново проверяет хеши и пишет `bootstrap/cache/waffle-pack.php`. Запускайте и при каждом деплое: без
 этого первый запрос тратит ~160 мс на загрузку и компиляцию правил.
 
-При использовании ветки (`dev-...`) `composer update` забирает последний коммит этой ветки. Для фиксированной версии
-закрепите коммит: `"rhyru9/waffle": "dev-develop#<sha>"`.
+Чтобы закрепить версию, используйте ограничение релиза, например `"rhyru9/waffle": "^0.1"`.
 
 ## Интеграция с Laravel
 
