@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Py;
+namespace Waffle\Py;
 
 /**
  * preg_* returns null/false on PCRE errors (backtrack limit, JIT stack, bad UTF-8). That is never "no match".

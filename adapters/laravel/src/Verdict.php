@@ -1,6 +1,6 @@
 <?php
 
-namespace Wafer\Laravel;
+namespace Waffle\Laravel;
 
 /** Hasil Firewall::evaluate(). action: allow | flag | block | ban. */
 final class Verdict
@@ -14,7 +14,7 @@ final class Verdict
         public readonly ?int $eventId = null,
         public readonly ?string $would = null,
         public readonly ?int $banId = null,
-        public readonly ?int $status = null, // null = config wafer.response.status (403); 429 untuk rate limit
+        public readonly ?int $status = null, // null = config waffle.response.status (403); 429 untuk rate limit
     ) {
     }
 

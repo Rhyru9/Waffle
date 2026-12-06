@@ -1,13 +1,13 @@
-# Wafer
+# Waffle
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
-    <img src="assets/logo.png" alt="Wafer" width="360">
+    <img src="assets/logo.png" alt="Waffle" width="360">
   </picture>
 </p>
 
-**WAF уровня параметров для PHP и JavaScript.** Wafer проверяет каждый параметр запроса — строку запроса, форму,
+**WAF уровня параметров для PHP и JavaScript.** Waffle проверяет каждый параметр запроса — строку запроса, форму,
 JSON, cookie, выбранные заголовки и сегменты пути — и возвращает класс атаки, оценку и сработавшие семейства правил.
 251 правило в 21 классе, два движка (PHP и JS), протестированные на идентичность решений.
 
@@ -26,7 +26,7 @@ JSON, cookie, выбранные заголовки и сегменты пути
 
 ## Что это
 
-Wafer — слой обнаружения и блокировки **внутри приложения**, а не сетевой шлюз. Он подходит для Laravel
+Waffle — слой обнаружения и блокировки **внутри приложения**, а не сетевой шлюз. Он подходит для Laravel
 (промежуточное ПО, репутация IP, многоуровневые блокировки, панель `/waf`) или вызывается напрямую как библиотека из
 PHP и Node. Правилам и движкам не нужны внешние сервисы, Python или CDN.
 
@@ -40,7 +40,7 @@ PHP и Node. Правилам и движкам не нужны внешние �
 - **Fail-closed.** Ошибка движка на вредоносном значении никогда не считается «нет совпадения»; адаптер Laravel
   блокирует такой запрос.
 
-> Wafer **не заменяет** валидацию ввода, параметризованные запросы, аутентификацию или контроль доступа. Он ловит
+> Waffle **не заменяет** валидацию ввода, параметризованные запросы, аутентификацию или контроль доступа. Он ловит
 > сигнатуры инъекций; подмена параметров без сигнатуры инъекции не обнаруживается (см.
 > [Известные ограничения](#известные-ограничения)).
 
@@ -87,22 +87,22 @@ PHP и Node. Правилам и движкам не нужны внешние �
 
 ```sh
 # из корня приложения Laravel
-composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/waffle:dev-gabung-grok"
 
-php artisan migrate        # wafer_events, wafer_bans, wafer_settings
-php artisan wafer:cache    # проверка хешей + компиляция правил
+php artisan migrate        # waffle_events, waffle_bans, waffle_settings
+php artisan waffle:cache    # проверка хешей + компиляция правил
 ```
 
 Добавьте в `.env`:
 
 ```dotenv
-WAFER_MODE=shadow
-WAFER_TRUSTED_PROXIES=127.0.0.1,::1
+WAFFLE_MODE=shadow
+WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 ```
 
 Запустите приложение и откройте `/waf`. Начальный режим — **shadow**: всё записывается, ничего не блокируется. Когда
-накопится достаточно данных, переключитесь в **enforce** через панель (Настройки) или `WAFER_MODE=enforce`, затем
+накопится достаточно данных, переключитесь в **enforce** через панель (Настройки) или `WAFFLE_MODE=enforce`, затем
 выполните `php artisan config:cache`.
 
 > Пакет не опубликован на Packagist, поэтому устанавливается как VCS-репозиторий. Замените `dev-gabung-grok` на
@@ -126,19 +126,19 @@ Composer берёт репозиторий из `composer.json` приложен
 Затем:
 
 ```sh
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer require "rhyru9/waffle:dev-gabung-grok"
 php artisan migrate
-php artisan wafer:cache
+php artisan waffle:cache
 ```
 
-Package discovery регистрирует `Wafer\Laravel\WaferServiceProvider` и подключает firewall ко всем запросам
-(`WAFER_GLOBAL=true`, значение по умолчанию). Фронтенд-ресурсов и шагов сборки нет; CSS панели встроен.
+Package discovery регистрирует `Waffle\Laravel\WaffleServiceProvider` и подключает firewall ко всем запросам
+(`WAFFLE_GLOBAL=true`, значение по умолчанию). Фронтенд-ресурсов и шагов сборки нет; CSS панели встроен.
 
 Если хотите менять конфигурацию в файле, опубликуйте её:
 
 ```sh
-php artisan vendor:publish --tag=wafer-config      # config/wafer.php
-php artisan vendor:publish --tag=wafer-migrations  # опционально: копировать миграции
+php artisan vendor:publish --tag=waffle-config      # config/waffle.php
+php artisan vendor:publish --tag=waffle-migrations  # опционально: копировать миграции
 ```
 
 Полное руководство (shadow → enforce, прокси, Redis, блокировки, хранилище) —
@@ -147,18 +147,18 @@ php artisan vendor:publish --tag=wafer-migrations  # опционально: к�
 ### Автономный PHP
 
 ```sh
-composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/waffle:dev-gabung-grok"
 ```
 
 ```php
 <?php
 require __DIR__ . '/vendor/autoload.php';
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 // $root = каталог с pack.json и integrity.json
-$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/wafer');
+$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');
 
 $hit = $engine->inspect('q', "' OR 1=1 -- ");
 // null, или ['class' => 'sqli', 'score' => 8, 'families' => ['boolean', 'quote']]
@@ -181,21 +181,21 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 ```
 
 Node ≥ 20 (ESM). Чтобы использовать как зависимость другого проекта, укажите `file:`/workspace на каталог
-`engines/js`, а `@wafer/rules` — на корень репозитория.
+`engines/js`, а `@waffle/rules` — на корень репозитория.
 
 ## Обновление
 
 ```sh
-composer update rhyru9/wafer
-php artisan wafer:cache        # обязательно: перекомпиляция после изменения правил
-php artisan wafer:status       # режим, пороги, драйвер состояния, прокси
+composer update rhyru9/waffle
+php artisan waffle:cache        # обязательно: перекомпиляция после изменения правил
+php artisan waffle:status       # режим, пороги, драйвер состояния, прокси
 ```
 
-`wafer:cache` заново проверяет хеши и пишет `bootstrap/cache/wafer-pack.php`. Запускайте и при каждом деплое: без
+`waffle:cache` заново проверяет хеши и пишет `bootstrap/cache/waffle-pack.php`. Запускайте и при каждом деплое: без
 этого первый запрос тратит ~160 мс на загрузку и компиляцию правил.
 
 При использовании ветки (`dev-...`) `composer update` забирает последний коммит этой ветки. Для фиксированной версии
-закрепите коммит: `"rhyru9/wafer": "dev-gabung-grok#<sha>"`.
+закрепите коммит: `"rhyru9/waffle": "dev-gabung-grok#<sha>"`.
 
 ## Интеграция с Laravel
 
@@ -204,12 +204,12 @@ php artisan wafer:status       # режим, пороги, драйвер сос
 По умолчанию проверяются все запросы. Только для выбранных маршрутов:
 
 ```dotenv
-WAFER_GLOBAL=false
+WAFFLE_GLOBAL=false
 ```
 
 ```php
-// routes/web.php — псевдоним 'wafer' уже зарегистрирован сервис-провайдером
-Route::middleware('wafer')->group(function () {
+// routes/web.php — псевдоним 'waffle' уже зарегистрирован сервис-провайдером
+Route::middleware('waffle')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
 });
@@ -218,13 +218,13 @@ Route::middleware('wafer')->group(function () {
 ### Минимальные переменные окружения
 
 ```dotenv
-WAFER_MODE=shadow                  # off | shadow | enforce
-WAFER_TRUSTED_PROXIES=private      # пусто, 127.0.0.1,::1, private или cloudflare
-WAFER_STORE=auto                   # auto | redis | cache
+WAFFLE_MODE=shadow                  # off | shadow | enforce
+WAFFLE_TRUSTED_PROXIES=private      # пусто, 127.0.0.1,::1, private или cloudflare
+WAFFLE_STORE=auto                   # auto | redis | cache
 ```
 
 Остальное (пороги, репутация, ограничения размера, исключения, проверяемые заголовки) находится в
-`config/wafer.php` и может меняться из панели. Значения панели переопределяют файл конфигурации.
+`config/waffle.php` и может меняться из панели. Значения панели переопределяют файл конфигурации.
 
 ### Redis для нескольких серверов
 
@@ -235,7 +235,7 @@ composer require predis/predis      # или расширение phpredis
 ```dotenv
 CACHE_STORE=redis
 REDIS_CLIENT=predis
-WAFER_STORE=redis
+WAFFLE_STORE=redis
 ```
 
 С Redis репутация, блокировки, ограничение частоты и статистика вычисляются атомарно Lua-скриптом внутри Redis,
@@ -243,8 +243,8 @@ WAFER_STORE=redis
 
 ### За прокси
 
-Wafer сам определяет IP клиента и не полагается на `TrustProxies` Laravel. Заголовки пересылки читаются только когда
-прямое соединение приходит из `WAFER_TRUSTED_PROXIES`:
+Waffle сам определяет IP клиента и не полагается на `TrustProxies` Laravel. Заголовки пересылки читаются только когда
+прямое соединение приходит из `WAFFLE_TRUSTED_PROXIES`:
 
 | Размещение | Значение |
 |---|---|
@@ -274,42 +274,42 @@ Wafer сам определяет IP клиента и не полагается
 таблицы пользователей):
 
 ```dotenv
-WAFER_AUTH=true
-WAFER_USER=admin
-WAFER_PASSWORD_HASH='$2y$12$...'
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'
 ```
 
-Создайте хеш командой `php artisan wafer:hash-password` — именно она создаёт хеш; никогда не записывайте сюда пароль
-в открытом виде. `WAFER_PASSWORD_HASH` **должен** содержать хеш (bcrypt/argon), а одинарные кавычки не дают shell
+Создайте хеш командой `php artisan waffle:hash-password` — именно она создаёт хеш; никогда не записывайте сюда пароль
+в открытом виде. `WAFFLE_PASSWORD_HASH` **должен** содержать хеш (bcrypt/argon), а одинарные кавычки не дают shell
 интерпретировать `$`. После изменения `.env` выполните `php artisan config:cache`.
 
-У Basic-аутентификации есть защита от перебора (`WAFER_AUTH_MAX_ATTEMPTS`, по умолчанию 10 попыток за 60 секунд на
+У Basic-аутентификации есть защита от перебора (`WAFFLE_AUTH_MAX_ATTEMPTS`, по умолчанию 10 попыток за 60 секунд на
 IP) и требование HTTPS вне `local`/`testing`. Если в приложении уже есть пользователи/роли, панель можно
-дополнительно закрыть Gate `viewWafer`. Чек-лист продакшена и диагностика:
+дополнительно закрыть Gate `viewWaffle`. Чек-лист продакшена и диагностика:
 **[adapters/laravel/AUTH.md](adapters/laravel/AUTH.md)**.
 
 ## Конфигурация
 
-Только у части настроек есть переменные `.env`; остальные живут в `config/wafer.php` или в панели.
+Только у части настроек есть переменные `.env`; остальные живут в `config/waffle.php` или в панели.
 
 | Переменная | По умолчанию | Описание |
 |---|---|---|
-| `WAFER_MODE` | `shadow` | `off`, `shadow`, `enforce`. Значения панели переопределяют. |
-| `WAFER_GLOBAL` | `true` | `false` = подключать middleware `wafer` самостоятельно на маршрутах. |
-| `WAFER_TRUSTED_PROXIES` | `127.0.0.1,::1` | Доверенные прокси; пресеты `private`, `cloudflare`. |
-| `WAFER_RATE_LIMIT` | `false` | 300 запросов/60 секунд на субъект (настраивается в конфиге). |
-| `WAFER_STORE` | `auto` | `auto`, `redis` или `cache`. |
-| `WAFER_REDIS_CONNECTION` | `default` | Имя подключения Redis в Laravel. |
-| `WAFER_AUTH` | `false` | Включить Basic-аутентификацию панели. |
-| `WAFER_USER` | — | Имя пользователя панели. |
-| `WAFER_PASSWORD_HASH` | — | Хеш из `wafer:hash-password` (рекомендуется). |
-| `WAFER_PASSWORD` | — | Альтернатива с паролем в открытом виде (не рекомендуется). |
-| `WAFER_AUTH_REALM` | `Wafer panel` | Realm в `WWW-Authenticate`. |
-| `WAFER_AUTH_MAX_ATTEMPTS` | `10` | Максимум неудачных попыток на IP за окно. |
-| `WAFER_AUTH_DECAY_SECONDS` | `60` | Длина окна ограничения попыток. |
-| `WAFER_AUTH_REQUIRE_HTTPS` | не `local` | Требовать TLS для панели. |
+| `WAFFLE_MODE` | `shadow` | `off`, `shadow`, `enforce`. Значения панели переопределяют. |
+| `WAFFLE_GLOBAL` | `true` | `false` = подключать middleware `waffle` самостоятельно на маршрутах. |
+| `WAFFLE_TRUSTED_PROXIES` | `127.0.0.1,::1` | Доверенные прокси; пресеты `private`, `cloudflare`. |
+| `WAFFLE_RATE_LIMIT` | `false` | 300 запросов/60 секунд на субъект (настраивается в конфиге). |
+| `WAFFLE_STORE` | `auto` | `auto`, `redis` или `cache`. |
+| `WAFFLE_REDIS_CONNECTION` | `default` | Имя подключения Redis в Laravel. |
+| `WAFFLE_AUTH` | `false` | Включить Basic-аутентификацию панели. |
+| `WAFFLE_USER` | — | Имя пользователя панели. |
+| `WAFFLE_PASSWORD_HASH` | — | Хеш из `waffle:hash-password` (рекомендуется). |
+| `WAFFLE_PASSWORD` | — | Альтернатива с паролем в открытом виде (не рекомендуется). |
+| `WAFFLE_AUTH_REALM` | `Waffle panel` | Realm в `WWW-Authenticate`. |
+| `WAFFLE_AUTH_MAX_ATTEMPTS` | `10` | Максимум неудачных попыток на IP за окно. |
+| `WAFFLE_AUTH_DECAY_SECONDS` | `60` | Длина окна ограничения попыток. |
+| `WAFFLE_AUTH_REQUIRE_HTTPS` | не `local` | Требовать TLS для панели. |
 
-Важные ключи в `config/wafer.php`: `block_threshold` (по умолчанию 4), `detect_threshold` (по умолчанию пакета: 3),
+Важные ключи в `config/waffle.php`: `block_threshold` (по умолчанию 4), `detect_threshold` (по умолчанию пакета: 3),
 `reputation.*`, `limits.*` (значения > 8 КБ проверяются не полностью), `except.paths`, `except.params`,
 `inspect.headers`, `on_error` (`block` = fail-closed).
 
@@ -317,19 +317,19 @@ IP) и требование HTTPS вне `local`/`testing`. Если в прил
 
 | Команда | Назначение |
 |---|---|
-| `wafer:cache` / `wafer:cache --clear` | Проверить + скомпилировать правила в `bootstrap/cache/wafer-pack.php`. |
-| `wafer:status` | Режим, пороги, активные блокировки, драйвер состояния, прокси, лимит частоты. |
-| `wafer:ban {ip} --minutes= --reason=` | Ручная блокировка IP/CIDR; пустые minutes = навсегда. |
-| `wafer:unban {ip}` | Снять блокировку и обнулить репутацию (IPv6: весь /64). |
-| `wafer:prune --days=` | Удалить события старше N дней; запускать ежедневно. |
-| `wafer:hash-password` | Создать хеш для `WAFER_PASSWORD_HASH`. |
+| `waffle:cache` / `waffle:cache --clear` | Проверить + скомпилировать правила в `bootstrap/cache/waffle-pack.php`. |
+| `waffle:status` | Режим, пороги, активные блокировки, драйвер состояния, прокси, лимит частоты. |
+| `waffle:ban {ip} --minutes= --reason=` | Ручная блокировка IP/CIDR; пустые minutes = навсегда. |
+| `waffle:unban {ip}` | Снять блокировку и обнулить репутацию (IPv6: весь /64). |
+| `waffle:prune --days=` | Удалить события старше N дней; запускать ежедневно. |
+| `waffle:hash-password` | Создать хеш для `WAFFLE_PASSWORD_HASH`. |
 
 ## Движки PHP и JavaScript
 
 Оба движка принимают `(param, value)` и возвращают победивший класс выше порога или `null`:
 
 ```php
-$engine = \Wafer\Inspector::load($root);
+$engine = \Waffle\Inspector::load($root);
 $engine->inspect('file', '../../etc/passwd');   // ?array
 $engine->classify('<script>alert(1)</script>'); // без имени параметра
 $engine->scoreClasses('q', "' OR 1=1 -- ");     // оценки всех классов
@@ -418,7 +418,7 @@ composer test     # PHP: 10 этапов (фикстуры, сырые байт�
 [GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new) или свяжитесь с мейнтейнером
 для приватного канала. Полная политика: [SECURITY.md](SECURITY.md).
 
-Если вы используете Wafer в научной работе, цитируйте его по метаданным в [CITATION.cff](CITATION.cff).
+Если вы используете Waffle в научной работе, цитируйте его по метаданным в [CITATION.cff](CITATION.cff).
 
 ## Лицензия
 

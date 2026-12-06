@@ -24,7 +24,7 @@ const inRange = (value, low, high) => Number.isInteger(value) && value >= low &&
 export function assertPack(pack) {
   if (!isObject(pack) || !sameKeys(pack, PACK_KEYS)) throw new Error("kunci pack.json ditolak");
   if (typeof pack.version !== "string" || !VERSION.test(pack.version)) throw new Error("versi ditolak");
-  if (pack.name !== "wafer-rules") throw new Error("nama paket ditolak");
+  if (pack.name !== "waffle-rules") throw new Error("nama paket ditolak");
   if (pack.engineApi !== 1) throw new Error("engineApi tidak didukung");
   if (!["example", "research", "stable"].includes(pack.status)) throw new Error("status ditolak");
   if (!inRange(pack.threshold, 1, 4)) throw new Error("ambang ditolak");

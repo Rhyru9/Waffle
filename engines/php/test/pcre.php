@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-// A PCRE error (bad UTF-8, backtrack limit) is never "no match". Wafer\Py\Preg turns it into a RuntimeException,
+// A PCRE error (bad UTF-8, backtrack limit) is never "no match". Waffle\Py\Preg turns it into a RuntimeException,
 // and Score uses Preg::matches for every rule. A version of Preg::matches that returns false on error
 // would look exactly like "this rule did not fire": an attacker could blind a rule with input that makes PCRE give up.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
-use Wafer\Py\Preg;
+use Waffle\Inspector;
+use Waffle\Py\Preg;
 
 $failed = 0;
 $expectThrow = static function (string $name, callable $run) use (&$failed): void {
@@ -46,7 +46,7 @@ $expectSame("req: passes a string through", Preg::req("", "unit"), "");
 // the interpreter, so the answer is the one Python gives, and it puts pcre.jit back. Expected values: Python re.search on the same text.
 // (This runs before pcre.jit is turned off below: PHP caches a compiled pattern together with the JIT choice it was compiled under.)
 $byId = [];
-foreach (\Wafer\Pack\Loader::load(dirname(__DIR__, 3))["classes"] as $class) {
+foreach (\Waffle\Pack\Loader::load(dirname(__DIR__, 3))["classes"] as $class) {
     foreach ($class["rules"] as $rule) {
         $byId[$rule["id"]] = $rule;
     }
@@ -94,13 +94,13 @@ $pack = [
     "redirectRx" => "/^(?:next)\\z/u",
     "classes" => [["id" => "trap", "rules" => [["id" => "trap.nested", "rx" => $trap, "view" => "n", "weight" => 3, "family" => "f"]]]],
 ];
-$expectSame("sanity: the trap rule matches a value that does not backtrack", \Wafer\V3\Score::inspect($pack, "q", "aaaa")["class"] ?? null, "trap");
-$expectThrow("Score::scoreClasses: rule hits the backtrack limit", static fn () => \Wafer\V3\Score::scoreClasses($pack, "q", $bait));
-$expectThrow("Score::inspect: rule hits the backtrack limit", static fn () => \Wafer\V3\Score::inspect($pack, "q", $bait));
-$expectThrow("Score::classify: rule hits the backtrack limit", static fn () => \Wafer\V3\Score::classify($pack, $bait));
+$expectSame("sanity: the trap rule matches a value that does not backtrack", \Waffle\V3\Score::inspect($pack, "q", "aaaa")["class"] ?? null, "trap");
+$expectThrow("Score::scoreClasses: rule hits the backtrack limit", static fn () => \Waffle\V3\Score::scoreClasses($pack, "q", $bait));
+$expectThrow("Score::inspect: rule hits the backtrack limit", static fn () => \Waffle\V3\Score::inspect($pack, "q", $bait));
+$expectThrow("Score::classify: rule hits the backtrack limit", static fn () => \Waffle\V3\Score::classify($pack, $bait));
 
 // 5. The gate on the redirect key goes through Preg::matches too.
-$expectThrow("Views::build: redirectKey regex hits the backtrack limit", static fn () => \Wafer\V3\Views::build($bait, "x", $trap));
+$expectThrow("Views::build: redirectKey regex hits the backtrack limit", static fn () => \Waffle\V3\Views::build($bait, "x", $trap));
 
 // 6. With the limit back to normal the real engine answers again (the error left no state behind).
 ini_set("pcre.backtrack_limit", "1000000");

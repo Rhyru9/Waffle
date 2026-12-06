@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Wafer\Laravel\Http\Controllers\PanelController;
+use Waffle\Laravel\Http\Controllers\PanelController;
 
 Route::get('/', [PanelController::class, 'dashboard'])->name('dashboard');
 Route::get('/logo.png', [PanelController::class, 'logo'])->name('logo');

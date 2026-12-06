@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Py;
+namespace Waffle\Py;
 
 /**
  * Translates a Python `re` pattern (str, no flags) into a PCRE pattern body for /u that matches the

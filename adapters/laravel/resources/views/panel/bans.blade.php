@@ -1,4 +1,4 @@
-@extends('wafer::panel.layout')
+@extends('waffle::panel.layout')
 @section('title', 'Ban IP')
 @section('content')
 @php
@@ -14,7 +14,7 @@
 <div class="bans-grid">
   <section class="card a-form" aria-labelledby="manual-h">
     <div class="card-header"><h2 id="manual-h">Ban manual</h2><span class="aside">berlaku segera</span></div>
-    <form method="post" action="{{ route('wafer.ban') }}" onsubmit="return confirm('Ban alamat ini? Semua request dari IP/jaringan tersebut akan diblokir.')">
+    <form method="post" action="{{ route('waffle.ban') }}" onsubmit="return confirm('Ban alamat ini? Semua request dari IP/jaringan tersebut akan diblokir.')">
       @csrf
       <div class="ban-form">
         <div class="field">
@@ -37,10 +37,10 @@
           <label for="ban-reason">Alasan <span class="muted">(opsional)</span></label>
           <input id="ban-reason" name="reason" value="{{ old('reason') }}" placeholder="mis. percobaan login berulang" maxlength="200" autocomplete="off">
         </div>
-        <div class="actions"><button class="btn danger">@include('wafer::panel.partials.icon', ['n' => 'ban'])Ban</button></div>
+        <div class="actions"><button class="btn danger">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban</button></div>
       </div>
       <p class="hint" id="ban-ip-help" style="margin-top:10px">Satu alamat IPv4/IPv6, jaringan IPv6 /64, atau rentang CIDR. Alasan tercatat di riwayat supaya Anda ingat kenapa.</p>
-      @foreach ($errors->all() as $err)<p class="err" role="alert" style="margin-top:8px">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err }}</p>@endforeach
+      @foreach ($errors->all() as $err)<p class="err" role="alert" style="margin-top:8px">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err }}</p>@endforeach
     </form>
   </section>
 
@@ -51,12 +51,12 @@
     </div>
     @if ($active->isEmpty())
       <div class="empty">
-        <span class="empty-ic">@include('wafer::panel.partials.icon', ['n' => 'shield-check'])</span>
+        <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])</span>
         <strong>Tidak ada ban aktif.</strong>
         <p>Tidak ada IP yang sedang diblokir saat ini.</p>
       </div>
     @else
-      @include('wafer::panel.partials.ban-table', ['rows' => $active, 'actions' => true])
+      @include('waffle::panel.partials.ban-table', ['rows' => $active, 'actions' => true])
     @endif
   </section>
 
@@ -68,13 +68,13 @@
     @if ($history->isEmpty())
       <div class="empty"><strong>Belum ada riwayat.</strong><p>Ban yang dicabut atau kedaluwarsa akan muncul di sini.</p></div>
     @else
-      @include('wafer::panel.partials.ban-table', ['rows' => $history, 'actions' => false])
+      @include('waffle::panel.partials.ban-table', ['rows' => $history, 'actions' => false])
     @endif
   </section>
 </div>
 
 <details class="disclosure" style="margin-top:20px">
-  <summary>@include('wafer::panel.partials.icon', ['n' => 'info'])Cara kerja ban otomatis @include('wafer::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
+  <summary>@include('waffle::panel.partials.icon', ['n' => 'info'])Cara kerja ban otomatis @include('waffle::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
   <div class="disc-body">
     <div class="grid cols-2">
       <div>

@@ -16,7 +16,7 @@ export async function loadCases() {
 
 // A fresh copy of the pack in a new temporary directory; `outside` is a sibling directory (for symlink targets).
 export async function freshPack() {
-  const base = await mkdtemp(join(tmpdir(), "wafer-bad-"));
+  const base = await mkdtemp(join(tmpdir(), "waffle-bad-"));
   const dir = join(base, "pack");
   const outside = join(base, "outside");
   await mkdir(dir);

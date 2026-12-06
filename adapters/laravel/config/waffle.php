@@ -6,12 +6,12 @@ return [
     | off     : firewall tidak berjalan sama sekali.
     | shadow  : semua request diperiksa dan dicatat, tidak ada yang diblokir. Mulai dari sini.
     | enforce : request berbahaya diblokir, IP dengan reputasi buruk di-ban.
-    | Nilai di panel (tabel wafer_settings) menimpa nilai ini.
+    | Nilai di panel (tabel waffle_settings) menimpa nilai ini.
     */
-    'mode' => env('WAFER_MODE', 'shadow'),
+    'mode' => env('WAFFLE_MODE', 'shadow'),
 
-    // true = firewall dipasang ke semua request otomatis. false = pasang sendiri lewat alias middleware 'wafer'.
-    'global_middleware' => env('WAFER_GLOBAL', true),
+    // true = firewall dipasang ke semua request otomatis. false = pasang sendiri lewat alias middleware 'waffle'.
+    'global_middleware' => env('WAFFLE_GLOBAL', true),
 
     /*
     | Skor minimum agar sebuah parameter dicatat sebagai temuan (skor = jumlah bobot aturan yang cocok, 1-4 per aturan).
@@ -39,7 +39,7 @@ return [
     | Salah konfigurasi di sini = ban mengenai IP proxy (semua pengunjung) atau penyerang memalsukan IP.
     */
     'client_ip' => [
-        'trusted_proxies' => array_filter(explode(',', (string) env('WAFER_TRUSTED_PROXIES', '127.0.0.1,::1'))),
+        'trusted_proxies' => array_filter(explode(',', (string) env('WAFFLE_TRUSTED_PROXIES', '127.0.0.1,::1'))),
         // Urutan dicoba; yang pertama ada dan sah dipakai. Header satu nilai (CF-Connecting-IP) hanya dipasang CDN-nya.
         'headers' => ['cf-connecting-ip', 'true-client-ip', 'x-forwarded-for', 'forwarded', 'x-real-ip'],
         // IPv6: reputasi dan ban per jaringan /64 (satu pelanggan = satu /64; berganti alamat di dalamnya gratis).
@@ -48,7 +48,7 @@ return [
 
     // Batas laju per subjek (jendela tetap). Melewati batas: 429 pada enforce dan `points` ke reputasi per request.
     'rate_limit' => [
-        'enabled' => env('WAFER_RATE_LIMIT', false),
+        'enabled' => env('WAFFLE_RATE_LIMIT', false),
         'max' => 300,
         'per' => 60,
         'points' => 1,
@@ -100,40 +100,40 @@ return [
         |   cache : cache Laravel (file/database/array), portabel, reputasi tidak atomik
         |   auto  : redis bila CACHE_STORE=redis, selain itu cache
         */
-        'driver' => env('WAFER_STORE', 'auto'),
-        'redis_connection' => env('WAFER_REDIS_CONNECTION', 'default'),
+        'driver' => env('WAFFLE_STORE', 'auto'),
+        'redis_connection' => env('WAFFLE_REDIS_CONNECTION', 'default'),
         'cache_store' => null,       // untuk driver cache dan pengaturan panel; null = default
-        'retention_days' => 30,      // `php artisan wafer:prune` menghapus event yang lebih tua
+        'retention_days' => 30,      // `php artisan waffle:prune` menghapus event yang lebih tua
         'store_value_bytes' => 512,  // potongan nilai yang disimpan di event (untuk analisis, bukan nilai penuh)
     ],
 
-    // Folder paket aturan. null = vendor/wafer/rules.
+    // Folder paket aturan. null = vendor/waffle/rules.
     'rules_path' => null,
 
     // File cache pack terkompilasi (memuat ulang aturan butuh ±160 ms; dari cache beberapa ms).
-    'compiled_path' => null, // null = bootstrap/cache/wafer-pack.php
+    'compiled_path' => null, // null = bootstrap/cache/waffle-pack.php
 
     'panel' => [
         'enabled' => true,
         'path' => 'waf',
         'middleware' => ['web'],
-        // Akses diatur oleh Gate 'viewWafer' (bawaan: hanya environment local).
+        // Akses diatur oleh Gate 'viewWaffle' (bawaan: hanya environment local).
         // Untuk produksi tanpa tabel user, aktifkan auth Basic berbasis .env di bawah.
         'auth' => [
-            // true = panel meminta HTTP Basic auth. false = kembali ke Gate 'viewWafer' saja.
-            'enabled' => env('WAFER_AUTH', false),
-            'username' => env('WAFER_USER'),
+            // true = panel meminta HTTP Basic auth. false = kembali ke Gate 'viewWaffle' saja.
+            'enabled' => env('WAFFLE_AUTH', false),
+            'username' => env('WAFFLE_USER'),
             // Pilih SALAH SATU. password_hash lebih baik; password polos hanya untuk kemudahan.
-            'password' => env('WAFER_PASSWORD'),
-            'password_hash' => env('WAFER_PASSWORD_HASH'),
-            'realm' => env('WAFER_AUTH_REALM', 'Wafer panel'),
+            'password' => env('WAFFLE_PASSWORD'),
+            'password_hash' => env('WAFFLE_PASSWORD_HASH'),
+            'realm' => env('WAFFLE_AUTH_REALM', 'Waffle panel'),
             // Brute-force: maksimal percobaan gagal per subjek IP (IPv6 per prefix) dalam jendela decay_seconds.
-            'max_attempts' => env('WAFER_AUTH_MAX_ATTEMPTS', 10),
-            'decay_seconds' => env('WAFER_AUTH_DECAY_SECONDS', 60),
+            'max_attempts' => env('WAFFLE_AUTH_MAX_ATTEMPTS', 10),
+            'decay_seconds' => env('WAFFLE_AUTH_DECAY_SECONDS', 60),
             // Wajib HTTPS. Bawaan: true kecuali local/testing. Di staging/produksi pakai TLS.
             // Di belakang proxy TLS, pastikan TrustProxies Laravel benar atau set false secara sadar.
             'require_https' => env(
-                'WAFER_AUTH_REQUIRE_HTTPS',
+                'WAFFLE_AUTH_REQUIRE_HTTPS',
                 ! in_array(strtolower((string) env('APP_ENV', 'production')), ['local', 'testing'], true),
             ),
         ],

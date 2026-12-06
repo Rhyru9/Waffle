@@ -34,12 +34,12 @@ import sys
 import unicodedata
 from pathlib import Path
 
-WAFER = Path(__file__).resolve().parents[1]
-sys.path.append(str(WAFER / "tools"))
+WAFFLE = Path(__file__).resolve().parents[1]
+sys.path.append(str(WAFFLE / "tools"))
 from engine_norm import norm as py_norm  # noqa: E402
 ENGINES = {
-    "js": ["node", str(WAFER / "engines/js/probe/pyprobe.mjs")],
-    "php": ["php", str(WAFER / "engines/php/probe/pyprobe.php")],
+    "js": ["node", str(WAFFLE / "engines/js/probe/pyprobe.mjs")],
+    "php": ["php", str(WAFFLE / "engines/php/probe/pyprobe.php")],
 }
 PATTERNS = [r"\w", r"\d", r"\s", r"\W", r"\D", r"\S", r".", r"x$", r"\bx", r"x\b", r"\Bx", r"x\B", r"a\bx", r"\b", r"\B", r"[\w]", r"[^\w]", r"[\s\d]", r"\w+", r"\w\w"]
 BASES = ["", "a", "x", " ", "\n"]
@@ -264,7 +264,7 @@ def compare(label: str, name: str, cases: list[str], want: list, got: list) -> i
 
 def main() -> int:
     quick = "--quick" in sys.argv
-    meta = re.search(r'python: "([^"]+)", unicode: "([^"]+)"', (WAFER / "engines/js/src/py/data.js").read_text(encoding="utf-8"))
+    meta = re.search(r'python: "([^"]+)", unicode: "([^"]+)"', (WAFFLE / "engines/js/src/py/data.js").read_text(encoding="utf-8"))
     if not meta:
         print("META tidak ditemukan di pydata.js")
         return 2

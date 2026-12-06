@@ -136,7 +136,7 @@ def main() -> None:
     with JS_OUT.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(js) + "\n")
 
-    php = ["<?php", "declare(strict_types=1);", "", f"// {head}", "namespace Wafer\\Py;", "", "final class Data", "{"]
+    php = ["<?php", "declare(strict_types=1);", "", f"// {head}", "namespace Waffle\\Py;", "", "final class Data", "{"]
     php.append(f"    public const META = ['python' => {lit(meta['python'])}, 'unicode' => {lit(meta['unicode'])}];".replace("'", '"'))
     php.append("")
     php.append("    /** Python re: code point ranges matched by \\w, \\d, \\s on str patterns. */")

@@ -1,5 +1,5 @@
 {{--
-  Tabel event. $events: iterable baris wafer_events. Di bawah 760px tiap baris menjadi kartu (role ARIA menjaga semantik tabel).
+  Tabel event. $events: iterable baris waffle_events. Di bawah 760px tiap baris menjadi kartu (role ARIA menjaga semantik tabel).
   Kolom: Waktu · IP · Request · Kelas · Skor · Tindakan.
   Bahasa tindakan: pill PENUH = yang benar-benar terjadi; pill PUTUS-PUTUS = prediksi bila mode enforce diaktifkan.
 --}}
@@ -15,7 +15,7 @@
 @endphp
 <div class="table-wrap">
   <table class="tbl stack ev" role="table">
-    <caption class="sr-only">Daftar event yang ditandai Wafer</caption>
+    <caption class="sr-only">Daftar event yang ditandai Waffle</caption>
     <thead role="rowgroup">
       <tr role="row">
         <th scope="col" role="columnheader">Waktu</th>
@@ -34,17 +34,17 @@
       @endphp
       <tr role="row">
         <td role="cell" class="c-time" data-label="Waktu" style="white-space:nowrap">
-          <a href="{{ route('wafer.event', $e->id) }}"><time datetime="{{ $created->toIso8601String() }}">{{ $created->format('d M H:i:s') }}</time></a>
+          <a href="{{ route('waffle.event', $e->id) }}"><time datetime="{{ $created->toIso8601String() }}">{{ $created->format('d M H:i:s') }}</time></a>
           <span class="sub">{{ $created->diffForHumans() }}</span>
         </td>
         <td role="cell" class="c-ip" data-label="IP">
-          <a class="mono" href="{{ route('wafer.events', ['ip' => $e->ip]) }}">{{ $e->ip }}</a>
+          <a class="mono" href="{{ route('waffle.events', ['ip' => $e->ip]) }}">{{ $e->ip }}</a>
           @if ($spoofed)<span class="pill flag plain" title="Header penerusan dari klien tidak dipercaya dan diabaikan">header palsu</span>@endif
         </td>
         <td role="cell" class="c-req" data-label="Request" title="{{ $e->method }} {{ $e->path }}">
           <span class="method">{{ $e->method }}</span><span class="mono path">{{ \Illuminate\Support\Str::limit($e->path, 60) }}</span>
         </td>
-        <td role="cell" class="c-class" data-label="Kelas">@if ($e->class)<a class="mono" href="{{ route('wafer.events', ['class' => $e->class]) }}">{{ $e->class }}</a>@else<span class="muted">—</span>@endif</td>
+        <td role="cell" class="c-class" data-label="Kelas">@if ($e->class)<a class="mono" href="{{ route('waffle.events', ['class' => $e->class]) }}">{{ $e->class }}</a>@else<span class="muted">—</span>@endif</td>
         <td role="cell" class="c-score num" data-label="Skor"><span class="score">{{ $e->score }}</span></td>
         <td role="cell" class="c-act" data-label="Tindakan">
           <div class="stack-actions">

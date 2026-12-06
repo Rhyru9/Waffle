@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\V3;
+namespace Waffle\V3;
 
-use Wafer\Py\Preg;
-use Wafer\Py\Strip;
+use Waffle\Py\Preg;
+use Waffle\Py\Strip;
 
 /**
  * score_classes() / classify() / classify_kv() of deteksi_luas_v3.py on top of a loaded pack.

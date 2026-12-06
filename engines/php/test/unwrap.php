@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-// Wafer\V3\Unwrap against deteksi_luas_v3._unwrap: the recorded vectors, and the round count.
+// Waffle\V3\Unwrap against deteksi_luas_v3._unwrap: the recorded vectors, and the round count.
 // One round opens one layer of "${a:b-@}" nesting and v3 stops after four rounds, so a loop of three rounds leaves a
 // depth-4 value half open and a loop of five opens a depth-5 value that v3 leaves closed. (The vector
 // "${${${${${lower:a}}}}}" stops changing after round 1 and says nothing about the count.)
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\V3\Unwrap;
+use Waffle\V3\Unwrap;
 
 function nest(string $layer, int $depth, string $core): string
 {

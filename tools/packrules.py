@@ -11,10 +11,10 @@ import json
 import re
 from pathlib import Path
 
-WAFER = Path(__file__).resolve().parents[1]
+WAFFLE = Path(__file__).resolve().parents[1]
 
 
-def compiled(root: Path = WAFER) -> list[tuple[str, "re.Pattern[str]"]]:
+def compiled(root: Path = WAFFLE) -> list[tuple[str, "re.Pattern[str]"]]:
     pack = json.loads((root / "pack.json").read_text(encoding="utf-8"))
     out = []
     for entry in pack["classes"]:

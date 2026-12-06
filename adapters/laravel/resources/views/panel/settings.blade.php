@@ -1,4 +1,4 @@
-@extends('wafer::panel.layout')
+@extends('waffle::panel.layout')
 @section('title', 'Pengaturan')
 @section('content')
 @php
@@ -36,13 +36,13 @@
 
 <div class="page-head">
   <h1>Pengaturan</h1>
-  <span class="chip">@include('wafer::panel.partials.icon', ['n' => 'lock'])hanya pengelola</span>
-  <p class="sub">Perubahan berlaku setelah tombol Simpan ditekan. Mengubah mode ke enforce langsung membuat Wafer memblokir request yang melewati ambang.</p>
+  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'lock'])hanya pengelola</span>
+  <p class="sub">Perubahan berlaku setelah tombol Simpan ditekan. Mengubah mode ke enforce langsung membuat Waffle memblokir request yang melewati ambang.</p>
 </div>
 
 @if ($errors->any())
   <div class="banner danger" role="alert" tabindex="-1" id="settings-errors">
-    @include('wafer::panel.partials.icon', ['n' => 'alert'])
+    @include('waffle::panel.partials.icon', ['n' => 'alert'])
     <div class="grow">
       <strong>Ada pengaturan yang perlu diperbaiki.</strong>
       <ul class="small errlist">
@@ -62,14 +62,14 @@
   <a href="#sec-ip">IP asli dan rate limit</a>
 </nav>
 
-<form method="post" action="{{ route('wafer.settings.save') }}"
+<form method="post" action="{{ route('waffle.settings.save') }}"
       data-current-mode="{{ $currentMode }}"
-      onsubmit="return waferSettingsSubmit(this)">@csrf
+      onsubmit="return waffleSettingsSubmit(this)">@csrf
 
 <section class="card set-card high" id="sec-mode" aria-labelledby="h-sec-mode">
   <div class="set-head">
     <h2 id="h-sec-mode">Mode dan ambang</h2>
-    <span class="risk high">@include('wafer::panel.partials.icon', ['n' => 'alert'])Berisiko tinggi</span>
+    <span class="risk high">@include('waffle::panel.partials.icon', ['n' => 'alert'])Berisiko tinggi</span>
     <span class="aside">kontrol utama</span>
   </div>
   <div class="set-body">
@@ -80,7 +80,7 @@
           <label class="mode-card {{ $k }}" for="f-mode-{{ $k }}">
             <input type="radio" id="f-mode-{{ $k }}" name="mode" value="{{ $k }}" @checked($val('mode') === $k)>
             <span class="mc-body">
-              <span class="mc-head">@include('wafer::panel.partials.icon', ['n' => $icon]){{ $name }}<span class="mc-radio" aria-hidden="true"></span></span>
+              <span class="mc-head">@include('waffle::panel.partials.icon', ['n' => $icon]){{ $name }}<span class="mc-radio" aria-hidden="true"></span></span>
               <span class="mc-desc">{{ $desc }}</span>
               @if ($currentMode === $k)<span class="mc-note">Mode saat ini</span>@elseif ($note)<span class="mc-note muted">{{ $note }}</span>@endif
             </span>
@@ -88,12 +88,12 @@
         @endforeach
       </div>
       <p class="hint" id="h-mode" style="margin-top:10px">Mulai dari shadow 1–2 minggu, tinjau event, lalu pindah ke enforce. Perubahan ke enforce akan meminta konfirmasi.</p>
-      @if ($err('mode'))<p class="err" id="e-mode">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('mode') }}</p>@endif
+      @if ($err('mode'))<p class="err" id="e-mode">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('mode') }}</p>@endif
     </fieldset>
 
     @isset($wouldBlock)
       <div class="banner info inset" style="margin:0">
-        @include('wafer::panel.partials.icon', ['n' => 'radar'])
+        @include('waffle::panel.partials.icon', ['n' => 'radar'])
         <div class="grow">Berdasarkan 24 jam terakhir, sekitar <b>{{ number_format($wouldBlock) }}</b> request akan diblokir bila enforce aktif sekarang.</div>
       </div>
     @endisset
@@ -103,13 +103,13 @@
         <div class="field-head"><label for="f-detect_threshold">Ambang deteksi</label>{!! $tag('detect_threshold') !!}</div>
         <input id="f-detect_threshold" type="number" name="detect_threshold" min="1" max="40" inputmode="numeric" value="{{ $val('detect_threshold') }}" placeholder="{{ $packThreshold }} (paket)" aria-describedby="{{ $describedBy('detect_threshold') }}"@if ($err('detect_threshold')) aria-invalid="true"@endif>
         <p class="hint" id="h-detect_threshold">Skor minimum agar parameter dicatat. Kosongkan untuk memakai ambang paket aturan ({{ $packThreshold }}).</p>
-        @if ($err('detect_threshold'))<p class="err" id="e-detect_threshold">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('detect_threshold') }}</p>@endif
+        @if ($err('detect_threshold'))<p class="err" id="e-detect_threshold">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('detect_threshold') }}</p>@endif
       </div>
       <div class="field">
         <div class="field-head"><label for="f-block_threshold">Ambang blokir</label>{!! $tag('block_threshold') !!}</div>
         <input id="f-block_threshold" type="number" name="block_threshold" min="1" max="40" inputmode="numeric" value="{{ $val('block_threshold') }}" aria-describedby="{{ $describedBy('block_threshold') }}"@if ($err('block_threshold')) aria-invalid="true"@endif>
         <p class="hint" id="h-block_threshold">Skor minimum agar request diblokir pada enforce. Naikkan bila shadow test menunjukkan salah blokir; turunkan bila banyak serangan lolos.</p>
-        @if ($err('block_threshold'))<p class="err" id="e-block_threshold">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('block_threshold') }}</p>@endif
+        @if ($err('block_threshold'))<p class="err" id="e-block_threshold">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('block_threshold') }}</p>@endif
       </div>
     </div>
 
@@ -133,12 +133,12 @@
 <section class="card set-card" id="sec-except" aria-labelledby="h-sec-except">
   <div class="set-head">
     <h2 id="h-sec-except">Pengecualian</h2>
-    <span class="risk mid">@include('wafer::panel.partials.icon', ['n' => 'alert'])Berisiko</span>
+    <span class="risk mid">@include('waffle::panel.partials.icon', ['n' => 'alert'])Berisiko</span>
     <span class="aside">gunakan seperlunya</span>
   </div>
   <div class="set-body">
     <div class="banner warn inset" style="margin:0">
-      @include('wafer::panel.partials.icon', ['n' => 'alert'])
+      @include('waffle::panel.partials.icon', ['n' => 'alert'])
       <div class="grow">Yang dikecualikan <b>tidak diperiksa sama sekali</b>, jadi serangan lewat IP atau path ini tidak akan terdeteksi. Pakai untuk webhook tepercaya atau pengujian, bukan untuk meredam false positive umum.</div>
     </div>
     <div class="fields two">
@@ -146,13 +146,13 @@
         <div class="field-head"><label for="f-except__ips">IP dikecualikan</label>{!! $tag('except.ips') !!}</div>
         <textarea id="f-except__ips" name="except__ips" rows="3" spellcheck="false" autocomplete="off" placeholder="10.0.0.0/8" aria-describedby="{{ $describedBy('except.ips') }}"@if ($err('except.ips')) aria-invalid="true"@endif>{{ $list('except.ips') }}</textarea>
         <p class="hint" id="h-except__ips">Satu per baris atau dipisah koma. CIDR didukung, mis. <code>10.0.0.0/8</code>.</p>
-        @if ($err('except.ips'))<p class="err" id="e-except__ips">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('except.ips') }}</p>@endif
+        @if ($err('except.ips'))<p class="err" id="e-except__ips">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('except.ips') }}</p>@endif
       </div>
       <div class="field">
         <div class="field-head"><label for="f-except__paths">Path dikecualikan</label>{!! $tag('except.paths') !!}</div>
         <textarea id="f-except__paths" name="except__paths" rows="3" spellcheck="false" autocomplete="off" placeholder="webhooks/*" aria-describedby="{{ $describedBy('except.paths') }}"@if ($err('except.paths')) aria-invalid="true"@endif>{{ $list('except.paths') }}</textarea>
         <p class="hint" id="h-except__paths">Pola wildcard, mis. <code>webhooks/*</code>, <code>api/upload</code>.</p>
-        @if ($err('except.paths'))<p class="err" id="e-except__paths">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('except.paths') }}</p>@endif
+        @if ($err('except.paths'))<p class="err" id="e-except__paths">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('except.paths') }}</p>@endif
       </div>
     </div>
   </div>
@@ -161,8 +161,8 @@
 <section class="card set-card" id="sec-fail" aria-labelledby="h-sec-fail">
   <div class="set-head">
     <h2 id="h-sec-fail">Kebijakan saat gagal</h2>
-    <span class="risk mid">@include('wafer::panel.partials.icon', ['n' => 'alert'])Berisiko</span>
-    <span class="aside">apa yang terjadi bila Wafer tidak bisa memeriksa</span>
+    <span class="risk mid">@include('waffle::panel.partials.icon', ['n' => 'alert'])Berisiko</span>
+    <span class="aside">apa yang terjadi bila Waffle tidak bisa memeriksa</span>
   </div>
   <div class="set-body">
     <div class="fields two">
@@ -174,7 +174,7 @@
           @endforeach
         </select>
         <p class="hint" id="h-limits__oversize_action">Batas {{ number_format($s['limits']['max_value_bytes']) }} byte per nilai. Nilai lebih besar tidak diperiksa.</p>
-        @if ($err('limits.oversize_action'))<p class="err" id="e-limits__oversize_action">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('limits.oversize_action') }}</p>@endif
+        @if ($err('limits.oversize_action'))<p class="err" id="e-limits__oversize_action">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('limits.oversize_action') }}</p>@endif
       </div>
       <div class="field">
         <div class="field-head"><label for="f-on_error">Mesin gagal</label>{!! $tag('on_error') !!}</div>
@@ -183,7 +183,7 @@
           <option value="allow" @selected($val('on_error') === 'allow')>Loloskan (fail-open)</option>
         </select>
         <p class="hint" id="h-on_error">Fail-closed mencegah penyerang lolos dengan sengaja memicu galat. Fail-open lebih aman untuk ketersediaan.</p>
-        @if ($err('on_error'))<p class="err" id="e-on_error">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('on_error') }}</p>@endif
+        @if ($err('on_error'))<p class="err" id="e-on_error">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('on_error') }}</p>@endif
       </div>
     </div>
   </div>
@@ -208,13 +208,13 @@
         <div class="field-head"><label for="f-reputation__ban_threshold">Ambang ban (poin)</label>{!! $tag('reputation.ban_threshold') !!}</div>
         <input id="f-reputation__ban_threshold" type="number" name="reputation__ban_threshold" min="1" max="1000" inputmode="numeric" value="{{ $val('reputation.ban_threshold') }}" aria-describedby="{{ $describedBy('reputation.ban_threshold') }}"@if ($err('reputation.ban_threshold')) aria-invalid="true"@endif>
         <p class="hint" id="h-reputation__ban_threshold">Temuan yang memblokir menambah poin sebesar skornya; temuan yang hanya dicatat menambah 1 poin.</p>
-        @if ($err('reputation.ban_threshold'))<p class="err" id="e-reputation__ban_threshold">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('reputation.ban_threshold') }}</p>@endif
+        @if ($err('reputation.ban_threshold'))<p class="err" id="e-reputation__ban_threshold">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('reputation.ban_threshold') }}</p>@endif
       </div>
       <div class="field">
         <div class="field-head"><label for="f-reputation__half_life">Half-life (detik)</label>{!! $tag('reputation.half_life') !!}</div>
         <input id="f-reputation__half_life" type="number" name="reputation__half_life" min="10" max="604800" inputmode="numeric" value="{{ $val('reputation.half_life') }}" aria-describedby="{{ $describedBy('reputation.half_life') }}"@if ($err('reputation.half_life')) aria-invalid="true"@endif>
         <p class="hint" id="h-reputation__half_life">Poin meluruh setengah setiap selang ini. Durasi ban bertingkat: {{ implode(' → ', array_map($duration, $s['reputation']['ban_durations'] ?? [])) }}.</p>
-        @if ($err('reputation.half_life'))<p class="err" id="e-reputation__half_life">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('reputation.half_life') }}</p>@endif
+        @if ($err('reputation.half_life'))<p class="err" id="e-reputation__half_life">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('reputation.half_life') }}</p>@endif
       </div>
     </div>
   </div>
@@ -231,7 +231,7 @@
       <div class="field-head"><label for="f-client_ip__trusted_proxies">Proxy tepercaya</label>{!! $tag('client_ip.trusted_proxies') !!}</div>
       <textarea id="f-client_ip__trusted_proxies" name="client_ip__trusted_proxies" rows="2" spellcheck="false" autocomplete="off" placeholder="cloudflare, 10.0.0.0/8" aria-describedby="{{ $describedBy('client_ip.trusted_proxies') }}"@if ($err('client_ip.trusted_proxies')) aria-invalid="true"@endif>{{ $list('client_ip.trusted_proxies') }}</textarea>
       <p class="hint" id="h-client_ip__trusted_proxies">Header X-Forwarded-For / CF-Connecting-IP hanya dibaca bila koneksi datang dari alamat ini. Preset: <code>cloudflare</code>, <code>private</code>. Kosong = selalu pakai alamat koneksi langsung.</p>
-      @if ($err('client_ip.trusted_proxies'))<p class="err" id="e-client_ip__trusted_proxies">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('client_ip.trusted_proxies') }}</p>@endif
+      @if ($err('client_ip.trusted_proxies'))<p class="err" id="e-client_ip__trusted_proxies">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('client_ip.trusted_proxies') }}</p>@endif
     </div>
     <div class="field">
       <label class="switch-row" for="f-rate_limit__enabled">
@@ -246,38 +246,38 @@
         <span class="small">detik per IP</span>
       </div>
       <p class="hint" id="h-rate_limit__max">Rate limit kasar per IP. Melewati batas memberi 429 dan menambah reputasi.</p>
-      @if ($err('rate_limit.max'))<p class="err" id="e-rate_limit__max">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('rate_limit.max') }}</p>@endif
-      @if ($err('rate_limit.per'))<p class="err" id="e-rate_limit__per">@include('wafer::panel.partials.icon', ['n' => 'alert']){{ $err('rate_limit.per') }}</p>@endif
+      @if ($err('rate_limit.max'))<p class="err" id="e-rate_limit__max">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('rate_limit.max') }}</p>@endif
+      @if ($err('rate_limit.per'))<p class="err" id="e-rate_limit__per">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err('rate_limit.per') }}</p>@endif
     </div>
   </div>
 </section>
 
 <div class="savebar">
   <div class="savebar-in">
-    <p class="hint" id="save-hint" aria-live="polite">@include('wafer::panel.partials.icon', ['n' => 'info'])<span>Perubahan langsung berlaku setelah disimpan.</span></p>
-    <button class="btn primary" type="submit">@include('wafer::panel.partials.icon', ['n' => 'check'])Simpan pengaturan</button>
+    <p class="hint" id="save-hint" aria-live="polite">@include('waffle::panel.partials.icon', ['n' => 'info'])<span>Perubahan langsung berlaku setelah disimpan.</span></p>
+    <button class="btn primary" type="submit">@include('waffle::panel.partials.icon', ['n' => 'check'])Simpan pengaturan</button>
   </div>
 </div>
 </form>
 
 <div class="reset-zone">
-  <p><b>Kembalikan ke config.</b> Menghapus semua perubahan dari panel; nilai kembali mengikuti <code>config/wafer.php</code>.</p>
-  <form method="post" action="{{ route('wafer.settings.reset') }}"
-        onsubmit="return confirm('Kembalikan semua pengaturan ke nilai di config/wafer.php? Perubahan dari panel akan dihapus.')">@csrf
-    <button class="btn">@include('wafer::panel.partials.icon', ['n' => 'undo'])Kembalikan ke config</button>
+  <p><b>Kembalikan ke config.</b> Menghapus semua perubahan dari panel; nilai kembali mengikuti <code>config/waffle.php</code>.</p>
+  <form method="post" action="{{ route('waffle.settings.reset') }}"
+        onsubmit="return confirm('Kembalikan semua pengaturan ke nilai di config/waffle.php? Perubahan dari panel akan dihapus.')">@csrf
+    <button class="btn">@include('waffle::panel.partials.icon', ['n' => 'undo'])Kembalikan ke config</button>
   </form>
 </div>
 
 <script>
-function waferSettingsSubmit(form) {
+function waffleSettingsSubmit(form) {
   var checked = form.querySelector('[name="mode"]:checked');
   var mode = checked ? checked.value : form.dataset.currentMode;
   var current = form.dataset.currentMode;
   if (mode === 'enforce' && current !== 'enforce') {
-    return confirm('Aktifkan mode enforce? Wafer akan mulai memblokir request dan dapat mem-ban IP.');
+    return confirm('Aktifkan mode enforce? Waffle akan mulai memblokir request dan dapat mem-ban IP.');
   }
   if (mode === 'off' && current !== 'off') {
-    return confirm('Nonaktifkan Wafer? Tidak ada request yang akan diperiksa.');
+    return confirm('Nonaktifkan Waffle? Tidak ada request yang akan diperiksa.');
   }
   return true;
 }

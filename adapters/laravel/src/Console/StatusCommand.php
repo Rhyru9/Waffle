@@ -1,16 +1,16 @@
 <?php
 
-namespace Wafer\Laravel\Console;
+namespace Waffle\Laravel\Console;
 
 use Illuminate\Console\Command;
-use Wafer\Laravel\Engine;
-use Wafer\Laravel\State\StateStore;
-use Wafer\Laravel\Support\BanList;
-use Wafer\Laravel\Support\Settings;
+use Waffle\Laravel\Engine;
+use Waffle\Laravel\State\StateStore;
+use Waffle\Laravel\Support\BanList;
+use Waffle\Laravel\Support\Settings;
 
 final class StatusCommand extends Command
 {
-    protected $signature = 'wafer:status';
+    protected $signature = 'waffle:status';
 
     protected $description = 'Tampilkan mode, ambang, dan jumlah ban aktif';
 

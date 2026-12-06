@@ -1,17 +1,17 @@
 <?php
 
-namespace Wafer\Laravel;
+namespace Waffle\Laravel;
 
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Wafer\Laravel\State\StateStore;
-use Wafer\Laravel\Support\BanList;
-use Wafer\Laravel\Support\ClientIp;
-use Wafer\Laravel\Support\Extractor;
-use Wafer\Laravel\Support\IpRanges;
-use Wafer\Laravel\Support\Settings;
-use Wafer\Laravel\Support\Stats;
+use Waffle\Laravel\State\StateStore;
+use Waffle\Laravel\Support\BanList;
+use Waffle\Laravel\Support\ClientIp;
+use Waffle\Laravel\Support\Extractor;
+use Waffle\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\Settings;
+use Waffle\Laravel\Support\Stats;
 
 /**
  * Satu keputusan per request:
@@ -43,7 +43,7 @@ final class Firewall
             return Verdict::allow();
         }
         $client = ClientIp::resolve($request, $s['client_ip'] ?? []);
-        $request->attributes->set('wafer.client_ip', $client);
+        $request->attributes->set('waffle.client_ip', $client);
         if ($this->excluded($request, $client->ip, $s)) {
             return Verdict::allow();
         }
@@ -53,7 +53,7 @@ final class Firewall
 
         $ban = $this->bans->active($client->ip, $subject);
         if ($ban !== null && $enforce) {
-            // Tidak ditulis ke wafer_events: subjek yang sedang membanjiri tidak boleh ikut membanjiri database.
+            // Tidak ditulis ke waffle_events: subjek yang sedang membanjiri tidak boleh ikut membanjiri database.
             $this->stats->hit('blocked');
 
             return Verdict::banned($ban);
@@ -227,7 +227,7 @@ final class Firewall
     private function record(Request $request, ClientIp $client, string $action, string $mode, ?string $would, ?array $top, int $score, array $findings, float $rep): ?int
     {
         try {
-            return (int) $this->db->table('wafer_events')->insertGetId([
+            return (int) $this->db->table('waffle_events')->insertGetId([
                 'created_at' => now(),
                 'ip' => $client->ip,
                 'remote_ip' => $client->remote,

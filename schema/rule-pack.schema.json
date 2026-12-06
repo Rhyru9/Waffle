@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wafer.invalid/rule-pack.schema.json",
-  "title": "Wafer rule pack",
+  "$id": "https://waffle.invalid/rule-pack.schema.json",
+  "title": "Waffle rule pack",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
   ],
   "properties": {
     "name": {
-      "const": "wafer-rules"
+      "const": "waffle-rules"
     },
     "version": {
       "type": "string",

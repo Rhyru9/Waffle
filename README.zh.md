@@ -1,13 +1,13 @@
-# Wafer
+# Waffle
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
-    <img src="assets/logo.png" alt="Wafer" width="360">
+    <img src="assets/logo.png" alt="Waffle" width="360">
   </picture>
 </p>
 
-**面向 PHP 与 JavaScript 的参数级 WAF。** Wafer 检查每一个请求参数——查询字符串、表单、JSON、Cookie、指定请求头和
+**面向 PHP 与 JavaScript 的参数级 WAF。** Waffle 检查每一个请求参数——查询字符串、表单、JSON、Cookie、指定请求头和
 路径段——并给出攻击类别、分数以及命中的规则族。21 个类别共 251 条规则，由两套引擎（PHP 与 JS）执行，并经过测试
 保证两者的判定完全一致。
 
@@ -26,7 +26,7 @@
 
 ## 这是什么
 
-Wafer 是**运行在应用内部**的检测与拦截层，而不是网络设备。它适合装在 Laravel 中（中间件、IP 信誉、分级封禁、
+Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备。它适合装在 Laravel 中（中间件、IP 信誉、分级封禁、
 `/waf` 面板），也可以作为库被 PHP 和 Node 直接调用。规则与引擎不依赖外部服务、Python 或 CDN。
 
 保证如下：
@@ -37,7 +37,7 @@ Wafer 是**运行在应用内部**的检测与拦截层，而不是网络设备�
   改变行尾（CRLF）的检出会被拒绝，而不是被半对半错地读取。
 - **失败关闭（fail-closed）。** 引擎在恶意值上出错时绝不会被当作“不匹配”；Laravel 适配器会直接拦截。
 
-> Wafer **不能替代**输入校验、参数化查询、身份认证或访问控制。它捕获的是注入特征；没有注入特征的参数篡改不会被
+> Waffle **不能替代**输入校验、参数化查询、身份认证或访问控制。它捕获的是注入特征；没有注入特征的参数篡改不会被
 > 检测到（见[已知限制](#已知限制)）。
 
 | 部分 | 内容 |
@@ -83,22 +83,22 @@ Wafer 是**运行在应用内部**的检测与拦截层，而不是网络设备�
 
 ```sh
 # 在 Laravel 应用根目录执行
-composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/waffle:dev-gabung-grok"
 
-php artisan migrate        # wafer_events、wafer_bans、wafer_settings
-php artisan wafer:cache    # 校验哈希 + 编译规则
+php artisan migrate        # waffle_events、waffle_bans、waffle_settings
+php artisan waffle:cache    # 校验哈希 + 编译规则
 ```
 
 在 `.env` 中加入：
 
 ```dotenv
-WAFER_MODE=shadow
-WAFER_TRUSTED_PROXIES=127.0.0.1,::1
+WAFFLE_MODE=shadow
+WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 ```
 
 启动应用并打开 `/waf`。初始模式是 **shadow（观察）**：全部记录，不拦截。数据足够后，在面板（设置）切换到
-**enforce（拦截）**，或设置 `WAFER_MODE=enforce`，然后运行 `php artisan config:cache`。
+**enforce（拦截）**，或设置 `WAFFLE_MODE=enforce`，然后运行 `php artisan config:cache`。
 
 > 该包尚未发布到 Packagist，因此通过 VCS 仓库安装。请把 `dev-gabung-grok` 换成你使用的分支（主分支为
 > `dev-main`）。私有仓库需要在 `COMPOSER_AUTH` 或 `~/.composer/auth.json` 中配置 GitHub 凭据。
@@ -120,19 +120,19 @@ Composer 会从应用的 `composer.json` 读取仓库配置。也可以手动添
 然后：
 
 ```sh
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer require "rhyru9/waffle:dev-gabung-grok"
 php artisan migrate
-php artisan wafer:cache
+php artisan waffle:cache
 ```
 
-Package discovery 会注册 `Wafer\Laravel\WaferServiceProvider`，并把防火墙挂到所有请求上
-（`WAFER_GLOBAL=true`，默认值）。没有前端资源或构建步骤；面板 CSS 全部内联。
+Package discovery 会注册 `Waffle\Laravel\WaffleServiceProvider`，并把防火墙挂到所有请求上
+（`WAFFLE_GLOBAL=true`，默认值）。没有前端资源或构建步骤；面板 CSS 全部内联。
 
 如果想在文件中修改配置，可以发布配置文件：
 
 ```sh
-php artisan vendor:publish --tag=wafer-config      # config/wafer.php
-php artisan vendor:publish --tag=wafer-migrations  # 可选：复制迁移文件
+php artisan vendor:publish --tag=waffle-config      # config/waffle.php
+php artisan vendor:publish --tag=waffle-migrations  # 可选：复制迁移文件
 ```
 
 完整指南（shadow → enforce、代理、Redis、封禁、存储）见
@@ -141,18 +141,18 @@ php artisan vendor:publish --tag=wafer-migrations  # 可选：复制迁移文件
 ### 独立 PHP
 
 ```sh
-composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/waffle:dev-gabung-grok"
 ```
 
 ```php
 <?php
 require __DIR__ . '/vendor/autoload.php';
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 // $root = 包含 pack.json 与 integrity.json 的目录
-$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/wafer');
+$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');
 
 $hit = $engine->inspect('q', "' OR 1=1 -- ");
 // null，或 ['class' => 'sqli', 'score' => 8, 'families' => ['boolean', 'quote']]
@@ -175,21 +175,21 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 ```
 
 Node ≥ 20（ESM）。若要在其他项目中作为依赖使用，可通过 `file:`/workspace 指向 `engines/js` 目录，并把
-`@wafer/rules` 指向仓库根目录。
+`@waffle/rules` 指向仓库根目录。
 
 ## 更新
 
 ```sh
-composer update rhyru9/wafer
-php artisan wafer:cache        # 必需：规则变化后重新编译
-php artisan wafer:status       # 查看模式、阈值、状态驱动、代理
+composer update rhyru9/waffle
+php artisan waffle:cache        # 必需：规则变化后重新编译
+php artisan waffle:status       # 查看模式、阈值、状态驱动、代理
 ```
 
-`wafer:cache` 会重新校验哈希并写入 `bootstrap/cache/wafer-pack.php`。每次部署也要运行：没有这一步，第一个请求
+`waffle:cache` 会重新校验哈希并写入 `bootstrap/cache/waffle-pack.php`。每次部署也要运行：没有这一步，第一个请求
 需要花费约 160 ms 加载并编译规则。
 
 使用分支（`dev-...`）时，`composer update` 会拉取该分支的最新提交。要固定版本，请锁定提交：
-`"rhyru9/wafer": "dev-gabung-grok#<sha>"`。
+`"rhyru9/waffle": "dev-gabung-grok#<sha>"`。
 
 ## Laravel 集成
 
@@ -198,12 +198,12 @@ php artisan wafer:status       # 查看模式、阈值、状态驱动、代理
 默认：检查所有请求。若只想检查指定路由：
 
 ```dotenv
-WAFER_GLOBAL=false
+WAFFLE_GLOBAL=false
 ```
 
 ```php
-// routes/web.php —— 服务提供者已注册 'wafer' 别名
-Route::middleware('wafer')->group(function () {
+// routes/web.php —— 服务提供者已注册 'waffle' 别名
+Route::middleware('waffle')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
 });
@@ -212,12 +212,12 @@ Route::middleware('wafer')->group(function () {
 ### 最小环境变量
 
 ```dotenv
-WAFER_MODE=shadow                  # off | shadow | enforce
-WAFER_TRUSTED_PROXIES=private      # 空、127.0.0.1,::1、private 或 cloudflare
-WAFER_STORE=auto                   # auto | redis | cache
+WAFFLE_MODE=shadow                  # off | shadow | enforce
+WAFFLE_TRUSTED_PROXIES=private      # 空、127.0.0.1,::1、private 或 cloudflare
+WAFFLE_STORE=auto                   # auto | redis | cache
 ```
 
-其余配置（阈值、信誉、大小限制、排除项、检查的请求头）位于 `config/wafer.php`，也可从面板修改。面板中的值会覆盖
+其余配置（阈值、信誉、大小限制、排除项、检查的请求头）位于 `config/waffle.php`，也可从面板修改。面板中的值会覆盖
 配置文件。
 
 ### 多服务器 Redis
@@ -229,7 +229,7 @@ composer require predis/predis      # 或 phpredis 扩展
 ```dotenv
 CACHE_STORE=redis
 REDIS_CLIENT=predis
-WAFER_STORE=redis
+WAFFLE_STORE=redis
 ```
 
 使用 Redis 时，信誉、封禁、速率限制和统计由 Redis 内的 Lua 脚本原子计算，因此多台应用服务器共享同一份状态。
@@ -237,7 +237,7 @@ WAFER_STORE=redis
 
 ### 位于代理之后
 
-Wafer 自行判断客户端 IP，不依赖 Laravel 的 `TrustProxies`。只有当直接连接来自 `WAFER_TRUSTED_PROXIES` 时才会
+Waffle 自行判断客户端 IP，不依赖 Laravel 的 `TrustProxies`。只有当直接连接来自 `WAFFLE_TRUSTED_PROXIES` 时才会
 读取转发请求头：
 
 | 部署方式 | 取值 |
@@ -265,40 +265,40 @@ Wafer 自行判断客户端 IP，不依赖 Laravel 的 `TrustProxies`。只有�
 默认情况下，面板只在 `local` 环境开放。生产环境请从 `.env` 启用 Basic 认证（无需用户表）：
 
 ```dotenv
-WAFER_AUTH=true
-WAFER_USER=admin
-WAFER_PASSWORD_HASH='$2y$12$...'
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'
 ```
 
-用 `php artisan wafer:hash-password` 生成哈希——该命令负责生成哈希，不要在这里写明文密码。`WAFER_PASSWORD_HASH`
+用 `php artisan waffle:hash-password` 生成哈希——该命令负责生成哈希，不要在这里写明文密码。`WAFFLE_PASSWORD_HASH`
 **必须**是哈希（bcrypt/argon），单引号可防止 `$` 被 shell 解释。修改 `.env` 后运行 `php artisan config:cache`。
 
-Basic 认证带有暴力破解限制（`WAFER_AUTH_MAX_ATTEMPTS`，默认每个 IP 每 60 秒 10 次），并在 `local`/`testing`
-之外强制 HTTPS。若应用已有用户/角色，面板也可以由 `viewWafer` Gate 保护。生产检查清单与故障排查：
+Basic 认证带有暴力破解限制（`WAFFLE_AUTH_MAX_ATTEMPTS`，默认每个 IP 每 60 秒 10 次），并在 `local`/`testing`
+之外强制 HTTPS。若应用已有用户/角色，面板也可以由 `viewWaffle` Gate 保护。生产检查清单与故障排查：
 **[adapters/laravel/AUTH.md](adapters/laravel/AUTH.md)**。
 
 ## 配置
 
-只有部分设置有 `.env` 变量；其余位于 `config/wafer.php` 或面板中。
+只有部分设置有 `.env` 变量；其余位于 `config/waffle.php` 或面板中。
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `WAFER_MODE` | `shadow` | `off`、`shadow`、`enforce`。面板值会覆盖。 |
-| `WAFER_GLOBAL` | `true` | `false` = 自行按路由挂载 `wafer` 中间件。 |
-| `WAFER_TRUSTED_PROXIES` | `127.0.0.1,::1` | 可信代理；预设 `private`、`cloudflare`。 |
-| `WAFER_RATE_LIMIT` | `false` | 每个主体 300 请求/60 秒（在配置中调整）。 |
-| `WAFER_STORE` | `auto` | `auto`、`redis` 或 `cache`。 |
-| `WAFER_REDIS_CONNECTION` | `default` | Laravel Redis 连接名。 |
-| `WAFER_AUTH` | `false` | 启用面板 Basic 认证。 |
-| `WAFER_USER` | — | 面板用户名。 |
-| `WAFER_PASSWORD_HASH` | — | 由 `wafer:hash-password` 生成的哈希（推荐）。 |
-| `WAFER_PASSWORD` | — | 明文密码替代方案（不推荐）。 |
-| `WAFER_AUTH_REALM` | `Wafer panel` | `WWW-Authenticate` 的 realm。 |
-| `WAFER_AUTH_MAX_ATTEMPTS` | `10` | 每个 IP 在每个窗口内的最大失败次数。 |
-| `WAFER_AUTH_DECAY_SECONDS` | `60` | 限流窗口长度。 |
-| `WAFER_AUTH_REQUIRE_HTTPS` | 非 `local` | 面板强制 TLS。 |
+| `WAFFLE_MODE` | `shadow` | `off`、`shadow`、`enforce`。面板值会覆盖。 |
+| `WAFFLE_GLOBAL` | `true` | `false` = 自行按路由挂载 `waffle` 中间件。 |
+| `WAFFLE_TRUSTED_PROXIES` | `127.0.0.1,::1` | 可信代理；预设 `private`、`cloudflare`。 |
+| `WAFFLE_RATE_LIMIT` | `false` | 每个主体 300 请求/60 秒（在配置中调整）。 |
+| `WAFFLE_STORE` | `auto` | `auto`、`redis` 或 `cache`。 |
+| `WAFFLE_REDIS_CONNECTION` | `default` | Laravel Redis 连接名。 |
+| `WAFFLE_AUTH` | `false` | 启用面板 Basic 认证。 |
+| `WAFFLE_USER` | — | 面板用户名。 |
+| `WAFFLE_PASSWORD_HASH` | — | 由 `waffle:hash-password` 生成的哈希（推荐）。 |
+| `WAFFLE_PASSWORD` | — | 明文密码替代方案（不推荐）。 |
+| `WAFFLE_AUTH_REALM` | `Waffle panel` | `WWW-Authenticate` 的 realm。 |
+| `WAFFLE_AUTH_MAX_ATTEMPTS` | `10` | 每个 IP 在每个窗口内的最大失败次数。 |
+| `WAFFLE_AUTH_DECAY_SECONDS` | `60` | 限流窗口长度。 |
+| `WAFFLE_AUTH_REQUIRE_HTTPS` | 非 `local` | 面板强制 TLS。 |
 
-`config/wafer.php` 中的重要键：`block_threshold`（默认 4）、`detect_threshold`（规则包默认 3）、
+`config/waffle.php` 中的重要键：`block_threshold`（默认 4）、`detect_threshold`（规则包默认 3）、
 `reputation.*`、`limits.*`（大于 8 KB 的值不会被完整检查）、`except.paths`、`except.params`、`inspect.headers`、
 `on_error`（`block` = 失败关闭）。
 
@@ -306,19 +306,19 @@ Basic 认证带有暴力破解限制（`WAFER_AUTH_MAX_ATTEMPTS`，默认每个 
 
 | 命令 | 作用 |
 |---|---|
-| `wafer:cache` / `wafer:cache --clear` | 校验 + 把规则编译到 `bootstrap/cache/wafer-pack.php`。 |
-| `wafer:status` | 模式、阈值、生效封禁、状态驱动、代理、速率限制。 |
-| `wafer:ban {ip} --minutes= --reason=` | 手动封禁 IP/CIDR；minutes 为空表示永久。 |
-| `wafer:unban {ip}` | 解除封禁并清零信誉（IPv6：整个 /64）。 |
-| `wafer:prune --days=` | 删除超过 N 天的事件；建议每日调度。 |
-| `wafer:hash-password` | 为 `WAFER_PASSWORD_HASH` 生成哈希。 |
+| `waffle:cache` / `waffle:cache --clear` | 校验 + 把规则编译到 `bootstrap/cache/waffle-pack.php`。 |
+| `waffle:status` | 模式、阈值、生效封禁、状态驱动、代理、速率限制。 |
+| `waffle:ban {ip} --minutes= --reason=` | 手动封禁 IP/CIDR；minutes 为空表示永久。 |
+| `waffle:unban {ip}` | 解除封禁并清零信誉（IPv6：整个 /64）。 |
+| `waffle:prune --days=` | 删除超过 N 天的事件；建议每日调度。 |
+| `waffle:hash-password` | 为 `WAFFLE_PASSWORD_HASH` 生成哈希。 |
 
 ## PHP 与 JavaScript 引擎
 
 两套引擎都接收 `(param, value)`，返回达到阈值的获胜类别，或 `null`：
 
 ```php
-$engine = \Wafer\Inspector::load($root);
+$engine = \Waffle\Inspector::load($root);
 $engine->inspect('file', '../../etc/passwd');   // ?array
 $engine->classify('<script>alert(1)</script>'); // 不带参数名
 $engine->scoreClasses('q', "' OR 1=1 -- ");     // 所有类别的分数
@@ -402,7 +402,7 @@ composer test     # PHP：10 个阶段（fixture、原始字节、PCRE、方言�
 [GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new)，或通过维护者获取私密渠道。
 完整政策：[SECURITY.md](SECURITY.md)。
 
-若在学术工作中使用 Wafer，请使用 [CITATION.cff](CITATION.cff) 中的元数据引用。
+若在学术工作中使用 Waffle，请使用 [CITATION.cff](CITATION.cff) 中的元数据引用。
 
 ## 许可证
 

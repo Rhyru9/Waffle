@@ -1,4 +1,4 @@
-@extends('wafer::panel.layout')
+@extends('waffle::panel.layout')
 @section('title', 'Event')
 @section('content')
 @php
@@ -19,19 +19,19 @@
 
 <div class="page-head">
   <h1>Event</h1>
-  <span class="chip">@include('wafer::panel.partials.icon', ['n' => 'list'])50 per halaman</span>
-  <span class="chip">@include('wafer::panel.partials.icon', ['n' => 'clock'])terbaru lebih dulu</span>
+  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'list'])50 per halaman</span>
+  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])terbaru lebih dulu</span>
   <p class="sub">Setiap baris adalah request yang memicu minimal satu aturan. Gunakan filter untuk mempersempit, lalu buka detail untuk melihat parameter dan nilainya.</p>
 </div>
 
 <nav class="seg" aria-label="Pintasan filter">
   @foreach ($presets as [$label, $query, $icon])
-    <a href="{{ route('wafer.events', $query) }}" @if ($isPreset($query)) aria-current="true" @endif>{{ $label }}</a>
+    <a href="{{ route('waffle.events', $query) }}" @if ($isPreset($query)) aria-current="true" @endif>{{ $label }}</a>
   @endforeach
 </nav>
 
 <div class="card mb">
-  <form method="get" action="{{ route('wafer.events') }}">
+  <form method="get" action="{{ route('waffle.events') }}">
     <div class="filter-grid">
       <div class="field span-all">
         <label for="filter-ip">IP</label>
@@ -68,8 +68,8 @@
         </select>
       </div>
       <div class="actions span-all">
-        <button class="btn primary" type="submit">@include('wafer::panel.partials.icon', ['n' => 'search'])Terapkan</button>
-        @if ($hasFilters)<a class="btn" href="{{ route('wafer.events') }}">Hapus filter</a>@endif
+        <button class="btn primary" type="submit">@include('waffle::panel.partials.icon', ['n' => 'search'])Terapkan</button>
+        @if ($hasFilters)<a class="btn" href="{{ route('waffle.events') }}">Hapus filter</a>@endif
       </div>
     </div>
     <p class="hint" id="would-hint" style="margin-top:12px">“Jika enforce” hanya terisi pada mode shadow: ini prediksi apa yang akan diblokir bila mode diubah.</p>
@@ -79,7 +79,7 @@
       <span>Filter aktif:</span>
       @foreach ($active as $name => $value)
         <span class="fchip">{{ $filterNames[$name] ?? $name }}: {{ $name === 'action' ? ($actionLabels[$value] ?? $value) : ($name === 'would' ? ($wouldLabels[$value] ?? $value) : $value) }}
-          <a href="{{ request()->fullUrlWithoutQuery([$name, 'page']) }}" aria-label="Hapus filter {{ $filterNames[$name] ?? $name }}">@include('wafer::panel.partials.icon', ['n' => 'x'])</a>
+          <a href="{{ request()->fullUrlWithoutQuery([$name, 'page']) }}" aria-label="Hapus filter {{ $filterNames[$name] ?? $name }}">@include('waffle::panel.partials.icon', ['n' => 'x'])</a>
         </span>
       @endforeach
     </div>
@@ -88,14 +88,14 @@
 
 @if ($events->isEmpty())
   <div class="card empty">
-    <span class="empty-ic">@include('wafer::panel.partials.icon', ['n' => $hasFilters ? 'search' : 'inbox'])</span>
+    <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => $hasFilters ? 'search' : 'inbox'])</span>
     <strong>Tidak ada event yang cocok.</strong>
     @if ($hasFilters)
       <p>Coba longgarkan filter atau tampilkan semua event.</p>
-      <div class="actions"><a class="btn" href="{{ route('wafer.events') }}">Tampilkan semua event</a></div>
+      <div class="actions"><a class="btn" href="{{ route('waffle.events') }}">Tampilkan semua event</a></div>
     @else
       <p>Belum ada request yang memicu aturan. Pastikan mode bukan “off” dan sudah ada trafik.</p>
-      <div class="actions"><a class="btn" href="{{ route('wafer.settings') }}">Buka pengaturan</a></div>
+      <div class="actions"><a class="btn" href="{{ route('waffle.settings') }}">Buka pengaturan</a></div>
     @endif
   </div>
 @else
@@ -107,18 +107,18 @@
         dari {{ number_format($events->total()) }} event
       </span>
     </div>
-    @include('wafer::panel.partials.event-table', ['events' => $events])
+    @include('waffle::panel.partials.event-table', ['events' => $events])
     <nav class="pager" aria-label="Halaman event">
       @if ($events->previousPageUrl())
-        <a class="btn" href="{{ $events->previousPageUrl() }}" rel="prev">@include('wafer::panel.partials.icon', ['n' => 'arrow-left'])Sebelumnya</a>
+        <a class="btn" href="{{ $events->previousPageUrl() }}" rel="prev">@include('waffle::panel.partials.icon', ['n' => 'arrow-left'])Sebelumnya</a>
       @else
-        <span class="btn" aria-disabled="true">@include('wafer::panel.partials.icon', ['n' => 'arrow-left'])Sebelumnya</span>
+        <span class="btn" aria-disabled="true">@include('waffle::panel.partials.icon', ['n' => 'arrow-left'])Sebelumnya</span>
       @endif
       <span class="muted small">Halaman {{ $events->currentPage() }} dari {{ $events->lastPage() }}</span>
       @if ($events->nextPageUrl())
-        <a class="btn" href="{{ $events->nextPageUrl() }}" rel="next">Berikutnya @include('wafer::panel.partials.icon', ['n' => 'arrow-right'])</a>
+        <a class="btn" href="{{ $events->nextPageUrl() }}" rel="next">Berikutnya @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
       @else
-        <span class="btn" aria-disabled="true">Berikutnya @include('wafer::panel.partials.icon', ['n' => 'arrow-right'])</span>
+        <span class="btn" aria-disabled="true">Berikutnya @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</span>
       @endif
     </nav>
   </div>

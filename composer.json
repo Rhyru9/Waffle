@@ -1,5 +1,5 @@
 {
-    "name": "rhyru9/wafer",
+    "name": "rhyru9/waffle",
     "description": "Web Application Firewall untuk PHP: deteksi serangan per parameter (SQLi, XSS, RCE, SSRF, dll.), reputasi IP, ban otomatis, dan panel. Adapter Laravel bawaan.",
     "type": "library",
     "keywords": [
@@ -22,14 +22,14 @@
     },
     "autoload": {
         "psr-4": {
-            "Wafer\\": "engines/php/src/",
-            "Wafer\\Laravel\\": "adapters/laravel/src/"
+            "Waffle\\": "engines/php/src/",
+            "Waffle\\Laravel\\": "adapters/laravel/src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Wafer\\Laravel\\WaferServiceProvider"
+                "Waffle\\Laravel\\WaffleServiceProvider"
             ]
         }
     },

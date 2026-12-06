@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Pack;
+namespace Waffle\Pack;
 
 /**
  * Shape rules for pack.json and for a class file: the contract schema/rule-pack.schema.json and
@@ -67,7 +67,7 @@ final class Validator
         if (!is_string($pack["version"]) || preg_match('/^\d+\.\d+\.\d+\z/', $pack["version"]) !== 1) {
             throw new \RuntimeException("versi ditolak");
         }
-        if ($pack["name"] !== "wafer-rules") {
+        if ($pack["name"] !== "waffle-rules") {
             throw new \RuntimeException("nama paket ditolak");
         }
         if (self::integer($pack["engineApi"]) !== 1) {

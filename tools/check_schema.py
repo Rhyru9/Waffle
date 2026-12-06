@@ -25,7 +25,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError, validators
 
-WAFER = Path(__file__).resolve().parents[1]
+WAFFLE = Path(__file__).resolve().parents[1]
 
 
 def _ecma_pattern(validator, pattern, instance, schema):
@@ -41,7 +41,7 @@ Validator = validators.extend(Draft202012Validator, {"pattern": _ecma_pattern})
 
 
 def load(rel: str):
-    return json.loads((WAFER / rel).read_text(encoding="utf-8"))
+    return json.loads((WAFFLE / rel).read_text(encoding="utf-8"))
 
 
 def errors(schema, instance) -> list[str]:
@@ -116,7 +116,7 @@ def main() -> int:
             problems.append(f"{name}: a pattern is longer than maxPatternLength")
 
     # 2 and 3. the shared list
-    cases = json.loads((WAFER / "fixtures/bad-packs.json").read_text(encoding="utf-8"))["cases"]
+    cases = json.loads((WAFFLE / "fixtures/bad-packs.json").read_text(encoding="utf-8"))["cases"]
     checked = 0
     for case in cases:
         files = materialise(case, {"pack.json": copy.deepcopy(pack), **{n: copy.deepcopy(b) for n, b in class_files.items()}})

@@ -61,7 +61,7 @@ import time
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
-WAFER = TOOLS.parent
+WAFFLE = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import rulegen  # noqa: E402
 import packrules  # noqa: E402
@@ -166,7 +166,7 @@ def python_superlinear(rx, shape, repeats: int = REPEATS) -> bool:
 
 def probe(engine: str, items):
     """Satu panggilan probe (satu proses) untuk satu batch kecil; None bila probe gagal."""
-    command = {"js": ["node", str(WAFER / "engines/js/probe/rules.mjs")], "php": ["php", str(WAFER / "engines/php/probe/rules.php")]}[engine]
+    command = {"js": ["node", str(WAFFLE / "engines/js/probe/rules.mjs")], "php": ["php", str(WAFFLE / "engines/php/probe/rules.php")]}[engine]
     payload = {"mode": "time", "items": items}
     done = subprocess.run(command, input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", check=False)
     if done.returncode != 0:

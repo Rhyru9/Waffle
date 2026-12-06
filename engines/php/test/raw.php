@@ -6,7 +6,7 @@ declare(strict_types=1);
 // "no match", so an attacker could blind the PHP engine by appending one stray byte.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 $engine = Inspector::load(dirname(__DIR__, 3));
 $cases = [

@@ -6,7 +6,7 @@ declare(strict_types=1);
 // rejected (with the message the list gives, when it gives one).
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Pack\Loader;
+use Waffle\Pack\Loader;
 
 $root = dirname(__DIR__, 3);
 $list = json_decode((string) file_get_contents($root . "/fixtures/bad-packs.json"), false, 64, JSON_THROW_ON_ERROR);
@@ -47,7 +47,7 @@ function copyTree(string $from, string $to): void
 /** @return array{base:string,dir:string,outside:string} */
 function freshPack(string $root): array
 {
-    $base = sys_get_temp_dir() . "/wafer-bad-" . bin2hex(random_bytes(6));
+    $base = sys_get_temp_dir() . "/waffle-bad-" . bin2hex(random_bytes(6));
     mkdir($base . "/pack", 0777, true);
     mkdir($base . "/outside", 0777, true);
     foreach (["pack.json", "integrity.json", "classes", "fixtures", "schema"] as $item) {

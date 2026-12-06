@@ -26,7 +26,7 @@ import sys
 import warnings
 from pathlib import Path
 
-WAFER = Path(__file__).resolve().parents[1]
+WAFFLE = Path(__file__).resolve().parents[1]
 
 PATTERNS = [
     r"a{,3}b", r"a{2,}b", r"a{b", r"a{1", r"a{1,2", r"{}", r"x{1,2}{", r"a{,}b", r"\{\{", r"\${", r"${", r"{{x",
@@ -60,7 +60,7 @@ def strings() -> list[str]:
 
 
 def probe(kind: str, pattern: str, texts: list[str]):
-    command = {"js": ["node", str(WAFER / "engines/js/probe/pyprobe.mjs")], "php": ["php", str(WAFER / "engines/php/probe/pyprobe.php")]}[kind]
+    command = {"js": ["node", str(WAFFLE / "engines/js/probe/pyprobe.mjs")], "php": ["php", str(WAFFLE / "engines/php/probe/pyprobe.php")]}[kind]
     job = {"match": {"patterns": [pattern], "strings": texts}}
     try:
         done = subprocess.run(command, input=json.dumps(job), capture_output=True, text=True, encoding="utf-8", check=False)

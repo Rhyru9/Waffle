@@ -1,12 +1,12 @@
 <?php
 
-namespace Wafer\Laravel\Support;
+namespace Waffle\Laravel\Support;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Database\ConnectionInterface;
 
 /**
- * Pengaturan efektif = config/wafer.php ditimpa baris di tabel wafer_settings (diubah dari panel).
+ * Pengaturan efektif = config/waffle.php ditimpa baris di tabel waffle_settings (diubah dari panel).
  * Hasil gabungan di-cache supaya request biasa tidak menyentuh database.
  */
 final class Settings
@@ -29,7 +29,7 @@ final class Settings
         'except.paths' => ['type' => 'list'],
     ];
 
-    private const CACHE_KEY = 'wafer:settings';
+    private const CACHE_KEY = 'waffle:settings';
 
     private ?array $resolved = null;
 
@@ -67,7 +67,7 @@ final class Settings
     public function set(string $key, mixed $value): void
     {
         $value = self::cast($key, $value);
-        $this->db->table('wafer_settings')->updateOrInsert(
+        $this->db->table('waffle_settings')->updateOrInsert(
             ['key' => $key],
             ['value' => json_encode($value), 'updated_at' => now()],
         );
@@ -76,7 +76,7 @@ final class Settings
 
     public function reset(string $key): void
     {
-        $this->db->table('wafer_settings')->where('key', $key)->delete();
+        $this->db->table('waffle_settings')->where('key', $key)->delete();
         $this->flush();
     }
 
@@ -117,7 +117,7 @@ final class Settings
     private function loadOverrides(): array
     {
         try {
-            $rows = $this->db->table('wafer_settings')->pluck('value', 'key');
+            $rows = $this->db->table('waffle_settings')->pluck('value', 'key');
         } catch (\Throwable) {
             return []; // tabel belum dimigrasi: pakai config saja
         }

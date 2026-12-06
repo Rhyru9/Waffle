@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Pack;
+namespace Waffle\Pack;
 
 /**
  * integrity.json: the lock on the pack. It holds the SHA-256 of pack.json and of every file listed under

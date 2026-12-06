@@ -1,10 +1,10 @@
 <?php
 
-namespace Wafer\Laravel\State;
+namespace Waffle\Laravel\State;
 
 /**
  * State cepat per subjek (IP atau jaringan /64) yang dibaca setiap request: reputasi, status ban, penghitung.
- * Sumber kebenaran ban tetap tabel wafer_bans; store ini hanya cache-nya.
+ * Sumber kebenaran ban tetap tabel waffle_bans; store ini hanya cache-nya.
  */
 interface StateStore
 {

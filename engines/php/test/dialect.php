@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Wafer\Py\Dialect must refuse what PCRE accepts but reads differently from Python's `re`, and must keep accepting
+// Waffle\Py\Dialect must refuse what PCRE accepts but reads differently from Python's `re`, and must keep accepting
 // the rest. Same REFUSED list as engines/js/test/pydialect.test.js. tools/check_dialect.py is the broader net: 83 constructs
 // compared with Python on ~12,000 strings each; a construct either gives the same answers or is refused.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Py\Dialect;
+use Waffle\Py\Dialect;
 
 $refused = [
     "inline flag i" => "(?i)ab", "inline flag s" => "(?s)a.b", "inline flag m" => "(?m)^b\$", "inline flag x" => "(?x) a b",

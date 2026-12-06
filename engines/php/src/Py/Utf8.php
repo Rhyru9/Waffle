@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Py;
+namespace Waffle\Py;
 
 /**
  * UTF-8 helpers. Strings in the engine are UTF-8 byte strings; a JS string or a Python str is a sequence of code points.

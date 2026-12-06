@@ -6,7 +6,7 @@ declare(strict_types=1);
 // Used by engines/js/test/crossengine.test.js.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 $engine = Inspector::load(dirname(__DIR__, 3));
 $cases = json_decode((string) stream_get_contents(STDIN), true, 8, JSON_THROW_ON_ERROR);

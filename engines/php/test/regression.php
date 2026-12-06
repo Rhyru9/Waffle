@@ -5,7 +5,7 @@ declare(strict_types=1);
 // tools/record-regression.mjs): this is the cross-engine guarantee on 4,000+ inputs, every rule firing >= minFires times.
 require_once dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 $root = dirname(__DIR__, 3);
 $engine = Inspector::load($root);

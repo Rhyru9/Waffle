@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Py;
+namespace Waffle\Py;
 
 require_once __DIR__ . "/Data.php";
 require_once __DIR__ . "/Preg.php";

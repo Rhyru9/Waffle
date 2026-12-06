@@ -1,5 +1,5 @@
 {{--
-  Tabel ban. $rows: iterable baris wafer_bans. $actions: tampilkan tombol Cabut (hanya ban aktif).
+  Tabel ban. $rows: iterable baris waffle_bans. $actions: tampilkan tombol Cabut (hanya ban aktif).
   Di bawah 760px tiap baris menjadi kartu (role ARIA menjaga semantik tabel).
 --}}
 @php
@@ -27,7 +27,7 @@
         $end = $b->expires_at ? \Illuminate\Support\Carbon::parse($b->expires_at)->timezone($tz) : null;
       @endphp
       <tr role="row">
-        <td role="cell" data-label="IP / jaringan"><a class="mono" href="{{ route('wafer.events', ['ip' => $b->ip]) }}">{{ $b->ip }}</a></td>
+        <td role="cell" data-label="IP / jaringan"><a class="mono" href="{{ route('waffle.events', ['ip' => $b->ip]) }}">{{ $b->ip }}</a></td>
         <td role="cell" data-label="Alasan">{{ $b->reason }}</td>
         <td role="cell" data-label="Sumber"><span class="pill plain">{{ $sourceLabels[$b->source] ?? $b->source }}</span></td>
         <td role="cell" class="num" data-label="Pelanggaran ke">{{ $b->offense }}</td>
@@ -44,10 +44,10 @@
         </td>
         @if ($actions)
           <td role="cell" class="no-label">
-            <form method="post" action="{{ route('wafer.unban') }}" onsubmit="return confirm('Cabut ban untuk {{ $b->ip }}?')">
+            <form method="post" action="{{ route('waffle.unban') }}" onsubmit="return confirm('Cabut ban untuk {{ $b->ip }}?')">
               @csrf
               <input type="hidden" name="ip" value="{{ $b->ip }}">
-              <button class="btn small">@include('wafer::panel.partials.icon', ['n' => 'undo'])Cabut<span class="sr-only"> ban {{ $b->ip }}</span></button>
+              <button class="btn small">@include('waffle::panel.partials.icon', ['n' => 'undo'])Cabut<span class="sr-only"> ban {{ $b->ip }}</span></button>
             </form>
           </td>
         @endif

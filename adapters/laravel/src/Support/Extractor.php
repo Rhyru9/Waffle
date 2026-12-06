@@ -1,6 +1,6 @@
 <?php
 
-namespace Wafer\Laravel\Support;
+namespace Waffle\Laravel\Support;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

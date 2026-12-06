@@ -1,21 +1,21 @@
 <?php
 
-namespace Wafer\Laravel\Console;
+namespace Waffle\Laravel\Console;
 
 use Illuminate\Console\Command;
 
 /**
- * Membuat hash untuk WAFER_PASSWORD_HASH.
+ * Membuat hash untuk WAFFLE_PASSWORD_HASH.
  *
- * Interaktif (disarankan): php artisan wafer:hash-password
- * Non-interaktif: php artisan wafer:hash-password --password="..."  (terlihat di histori shell)
+ * Interaktif (disarankan): php artisan waffle:hash-password
+ * Non-interaktif: php artisan waffle:hash-password --password="..."  (terlihat di histori shell)
  */
 final class HashPasswordCommand extends Command
 {
-    protected $signature = 'wafer:hash-password
+    protected $signature = 'waffle:hash-password
                             {--password= : Password langsung; hindari di shell bersama karena tersimpan di histori}';
 
-    protected $description = 'Buat hash password untuk WAFER_PASSWORD_HASH (panel Wafer)';
+    protected $description = 'Buat hash password untuk WAFFLE_PASSWORD_HASH (panel Waffle)';
 
     public function handle(): int
     {
@@ -54,7 +54,7 @@ final class HashPasswordCommand extends Command
         $this->line($hash);
         $this->newLine();
         $this->comment('Simpan di .env dengan tanda kutip tunggal, mis.:');
-        $this->line("WAFER_PASSWORD_HASH='{$hash}'");
+        $this->line("WAFFLE_PASSWORD_HASH='{$hash}'");
         $this->comment('Lalu jalankan: php artisan config:cache (atau config:clear di local).');
 
         return self::SUCCESS;

@@ -1,25 +1,25 @@
 <?php
 
-namespace Wafer\Laravel\Http\Middleware;
+namespace Waffle\Laravel\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
-use Wafer\Laravel\Support\ClientIp;
-use Wafer\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\ClientIp;
+use Waffle\Laravel\Support\IpRanges;
 
 /**
- * HTTP Basic auth untuk panel Wafer, dikendalikan dari .env.
+ * HTTP Basic auth untuk panel Waffle, dikendalikan dari .env.
  *
- * Aktif hanya bila wafer.panel.auth.enabled = true (WAFER_AUTH=true).
+ * Aktif hanya bila waffle.panel.auth.enabled = true (WAFFLE_AUTH=true).
  * - Perbandingan username constant-time; password memakai password_verify bila hash tersedia.
  * - Percobaan gagal dibatasi per subjek IP (IPv6 per prefix, bawaan /64); melewati batas -> 429 + Retry-After.
  * - Konfigurasi tidak lengkap -> 503 (fail-closed), bukan panel terbuka.
  * - require_https -> 403 bila bukan HTTPS.
- * - Sukses menandai request agar Gate 'viewWafer' bawaan ikut mengizinkan.
+ * - Sukses menandai request agar Gate 'viewWaffle' bawaan ikut mengizinkan.
  */
-final class WaferPanelAuth
+final class WafflePanelAuth
 {
     /** Laporkan salah konfigurasi sekali per proses, jangan banjiri log tiap request. */
     private static bool $reported = false;
@@ -31,24 +31,24 @@ final class WaferPanelAuth
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! config('wafer.panel.auth.enabled')) {
+        if (! config('waffle.panel.auth.enabled')) {
             return $next($request);
         }
 
-        if (config('wafer.panel.auth.require_https') && ! $request->isSecure()) {
-            abort(403, 'Panel Wafer hanya dapat diakses melalui HTTPS.', ['Cache-Control' => 'no-store, private']);
+        if (config('waffle.panel.auth.require_https') && ! $request->isSecure()) {
+            abort(403, 'Panel Waffle hanya dapat diakses melalui HTTPS.', ['Cache-Control' => 'no-store, private']);
         }
 
-        $user = (string) config('wafer.panel.auth.username', '');
-        $plain = (string) config('wafer.panel.auth.password', '');
-        $hash = (string) config('wafer.panel.auth.password_hash', '');
+        $user = (string) config('waffle.panel.auth.username', '');
+        $plain = (string) config('waffle.panel.auth.password', '');
+        $hash = (string) config('waffle.panel.auth.password_hash', '');
         $hashInvalid = $hash !== '' && password_get_info($hash)['algoName'] === 'unknown';
 
         if ($user === '' || str_contains($user, ':') || ($plain === '' && $hash === '') || $hashInvalid) {
             if (! self::$reported) {
                 self::$reported = true;
                 report(new \RuntimeException(
-                    'wafer: WAFER_AUTH=true tetapi konfigurasi tidak valid (user kosong, user memuat ":", '
+                    'waffle: WAFFLE_AUTH=true tetapi konfigurasi tidak valid (user kosong, user memuat ":", '
                     .'password/hash kosong, atau hash tidak dikenali). Panel diblokir (fail-closed).'
                 ));
             }
@@ -56,9 +56,9 @@ final class WaferPanelAuth
             abort(503, 'Panel authentication is not configured.', ['Cache-Control' => 'no-store, private']);
         }
 
-        $key = 'wafer-panel-auth:'.$this->subject($request);
-        $max = max(1, (int) config('wafer.panel.auth.max_attempts', 10));
-        $decay = max(1, (int) config('wafer.panel.auth.decay_seconds', 60));
+        $key = 'waffle-panel-auth:'.$this->subject($request);
+        $max = max(1, (int) config('waffle.panel.auth.max_attempts', 10));
+        $decay = max(1, (int) config('waffle.panel.auth.decay_seconds', 60));
 
         if (RateLimiter::tooManyAttempts($key, $max)) {
             $headers = [
@@ -91,7 +91,7 @@ final class WaferPanelAuth
         }
 
         RateLimiter::clear($key);
-        $request->attributes->set('wafer.panel.authenticated', true);
+        $request->attributes->set('waffle.panel.authenticated', true);
 
         $response = $next($request);
         $response->headers->set('Cache-Control', 'no-store, private');
@@ -102,7 +102,7 @@ final class WaferPanelAuth
 
     private function challenge(Request $request): Response
     {
-        $realm = preg_replace('/[^A-Za-z0-9 ._\-]/', '', (string) config('wafer.panel.auth.realm', 'Wafer panel')) ?: 'Wafer panel';
+        $realm = preg_replace('/[^A-Za-z0-9 ._\-]/', '', (string) config('waffle.panel.auth.realm', 'Waffle panel')) ?: 'Waffle panel';
         $headers = [
             'WWW-Authenticate' => sprintf('Basic realm="%s", charset="UTF-8"', $realm),
             'Cache-Control' => 'no-store, private',
@@ -115,14 +115,14 @@ final class WaferPanelAuth
         return response('Authentication required.', 401, $headers);
     }
 
-    /** Subjek rate limit: IP asli menurut client_ip Wafer; IPv6 dikelompokkan per prefix (bawaan /64). */
+    /** Subjek rate limit: IP asli menurut client_ip Waffle; IPv6 dikelompokkan per prefix (bawaan /64). */
     private function subject(Request $request): string
     {
-        $client = $request->attributes->get('wafer.client_ip');
+        $client = $request->attributes->get('waffle.client_ip');
         if (! $client instanceof ClientIp) {
-            $client = ClientIp::resolve($request, (array) config('wafer.client_ip', []));
+            $client = ClientIp::resolve($request, (array) config('waffle.client_ip', []));
         }
 
-        return IpRanges::subject($client->ip, (int) config('wafer.client_ip.ipv6_prefix', 64));
+        return IpRanges::subject($client->ip, (int) config('waffle.client_ip.ipv6_prefix', 64));
     }
 }

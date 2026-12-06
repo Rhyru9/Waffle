@@ -1,10 +1,10 @@
 # Security Policy
 
-Wafer adalah lapisan deteksi dan pemblokiran parameter untuk aplikasi web. Ia **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Temuan keamanan pada kode, aturan, integritas paket, atau adapter Laravel tetap kami tangani.
+Waffle adalah lapisan deteksi dan pemblokiran parameter untuk aplikasi web. Ia **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Temuan keamanan pada kode, aturan, integritas paket, atau adapter Laravel tetap kami tangani.
 
 ## Versi yang didukung
 
-Wafer masih pra-1.0. Perbaikan keamanan disediakan untuk:
+Waffle masih pra-1.0. Perbaikan keamanan disediakan untuk:
 
 - tag rilis **0.1.x terbaru**, dan
 - branch **`main`**.
@@ -22,7 +22,7 @@ Jika private vulnerability reporting belum aktif di repositori, hubungi maintain
 Sertakan, sejauh relevan:
 
 - versi/tag atau commit yang terpengaruh;
-- versi PHP/Node/Laravel dan cara Wafer dipasang (Composer, npm, submodule);
+- versi PHP/Node/Laravel dan cara Waffle dipasang (Composer, npm, submodule);
 - langkah reproduksi minimal (request/HTTP, potongan konfigurasi, atau perintah);
 - perilaku yang diharapkan vs yang terjadi, dan dampaknya;
 - apakah eksploit sudah diketahui publik;
@@ -44,15 +44,15 @@ Termasuk:
 
 - mesin PHP (`engines/php`) dan JS (`engines/js`);
 - paket aturan, `pack.json`, `integrity.json`, dan jalur pemuatan paket;
-- adapter Laravel: middleware, ban/reputasi, rate limit, panel `/waf`, Basic auth panel, dan penanganan cache/session yang dilakukan Wafer;
-- autentikasi/otorisasi panel, XSS/CSRF pada panel, kebocoran informasi, path traversal, deserialization/object injection yang berasal dari kode Wafer;
+- adapter Laravel: middleware, ban/reputasi, rate limit, panel `/waf`, Basic auth panel, dan penanganan cache/session yang dilakukan Waffle;
+- autentikasi/otorisasi panel, XSS/CSRF pada panel, kebocoran informasi, path traversal, deserialization/object injection yang berasal dari kode Waffle;
 - bypass integritas paket, supply chain, dan kompleksitas algoritmik (ReDoS/DoS) yang dapat dipicu oleh input normal;
 - bypass sistematis yang dapat direproduksi terhadap jaminan yang didokumentasikan.
 
 Bukan ruang lingkup:
 
 - kerentanan di aplikasi host, framework, PHP/Node, atau dependensi pihak ketiga (laporkan ke upstream);
-- salah konfigurasi deployment: `APP_KEY` bocor, cache/session store terbuka, `WAFER_TRUSTED_PROXIES` salah, panel diakses lewat HTTP, atau `bootstrap/cache` dapat ditulis. Ini tetap penting, tetapi batasnya ada di host; laporkan jika Wafer memperparah dampaknya;
+- salah konfigurasi deployment: `APP_KEY` bocor, cache/session store terbuka, `WAFFLE_TRUSTED_PROXIES` salah, panel diakses lewat HTTP, atau `bootstrap/cache` dapat ditulis. Ini tetap penting, tetapi batasnya ada di host; laporkan jika Waffle memperparah dampaknya;
 - false negative untuk satu pola yang memang tidak diklaim dideteksi (kecuali menunjukkan bypass sistematis atas kontrak deteksi);
 - social engineering, physical access, dan DDoS volumetrik;
 - versi PHP/Node yang sudah end-of-life.
@@ -75,8 +75,8 @@ Kami menganut coordinated disclosure. Mohon beri waktu perbaikan sebelum publika
 
 ## Konfigurasi keamanan yang disarankan
 
-- Panel: `WAFER_AUTH=true`, password kuat/hash, HTTPS wajib. Lihat [`AUTH.md`](AUTH.md).
-- `WAFER_TRUSTED_PROXIES` harus sesuai topologi; proxy harus menyanitasi `X-Forwarded-For`/header penerusan klien.
+- Panel: `WAFFLE_AUTH=true`, password kuat/hash, HTTPS wajib. Lihat [`AUTH.md`](AUTH.md).
+- `WAFFLE_TRUSTED_PROXIES` harus sesuai topologi; proxy harus menyanitasi `X-Forwarded-For`/header penerusan klien.
 - Lindungi `APP_KEY`, `.env`, dan `bootstrap/cache` (file PHP yang di-`require`).
 - Pertahankan hardening Laravel: `cache.serializable_classes=false`, session JSON, cookie `Secure`/`HttpOnly`.
-- Gunakan `WAFER_STORE=redis` untuk state bersama; jangan memakai cache yang dapat ditulis pihak tak tepercaya.
+- Gunakan `WAFFLE_STORE=redis` untuk state bersama; jangan memakai cache yang dapat ditulis pihak tak tepercaya.

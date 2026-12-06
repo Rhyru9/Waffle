@@ -1,6 +1,6 @@
 <?php
 
-namespace Wafer\Laravel\State;
+namespace Waffle\Laravel\State;
 
 use Illuminate\Redis\Connections\Connection;
 
@@ -9,7 +9,7 @@ use Illuminate\Redis\Connections\Connection;
  * langkah atomik), jadi request paralel dari satu IP tidak saling menimpa. Waktu diambil dari jam Redis (TIME),
  * bukan jam tiap server aplikasi, supaya peluruhan konsisten di belakang load balancer.
  *
- * Bekerja dengan phpredis dan predis. Kunci memakai awalan sendiri (wafer:) di samping prefix koneksi Laravel.
+ * Bekerja dengan phpredis dan predis. Kunci memakai awalan sendiri (waffle:) di samping prefix koneksi Laravel.
  */
 final class RedisState implements StateStore
 {
@@ -50,22 +50,22 @@ LUA;
 
     public function reputationAdd(string $subject, float $points, int $halfLife): float
     {
-        return (float) $this->redis->eval(self::REP_ADD, 1, 'wafer:rep:'.$subject, max(1, $halfLife), $points);
+        return (float) $this->redis->eval(self::REP_ADD, 1, 'waffle:rep:'.$subject, max(1, $halfLife), $points);
     }
 
     public function reputation(string $subject, int $halfLife): float
     {
-        return (float) $this->redis->eval(self::REP_GET, 1, 'wafer:rep:'.$subject, max(1, $halfLife));
+        return (float) $this->redis->eval(self::REP_GET, 1, 'waffle:rep:'.$subject, max(1, $halfLife));
     }
 
     public function reputationReset(string $subject): void
     {
-        $this->redis->del('wafer:rep:'.$subject);
+        $this->redis->del('waffle:rep:'.$subject);
     }
 
     public function banGet(string $subject): array|false|null
     {
-        $raw = $this->redis->get('wafer:ban:'.$subject);
+        $raw = $this->redis->get('waffle:ban:'.$subject);
         if ($raw === null || $raw === false) {
             return null;
         }
@@ -76,17 +76,17 @@ LUA;
 
     public function banPut(string $subject, array|false $entry, int $ttl): void
     {
-        $this->redis->setex('wafer:ban:'.$subject, max(1, $ttl), $entry === false ? '0' : json_encode($entry));
+        $this->redis->setex('waffle:ban:'.$subject, max(1, $ttl), $entry === false ? '0' : json_encode($entry));
     }
 
     public function banForget(string $subject): void
     {
-        $this->redis->del('wafer:ban:'.$subject);
+        $this->redis->del('waffle:ban:'.$subject);
     }
 
     public function rangesGet(): ?array
     {
-        $raw = $this->redis->get('wafer:ban-ranges');
+        $raw = $this->redis->get('waffle:ban-ranges');
         $v = is_string($raw) ? json_decode($raw, true) : null;
 
         return is_array($v) ? $v : null;
@@ -94,22 +94,22 @@ LUA;
 
     public function rangesPut(array $ranges, int $ttl): void
     {
-        $this->redis->setex('wafer:ban-ranges', max(1, $ttl), json_encode($ranges));
+        $this->redis->setex('waffle:ban-ranges', max(1, $ttl), json_encode($ranges));
     }
 
     public function rangesForget(): void
     {
-        $this->redis->del('wafer:ban-ranges');
+        $this->redis->del('waffle:ban-ranges');
     }
 
     public function hit(string $subject, int $window): int
     {
-        return (int) $this->redis->eval(self::HIT, 1, 'wafer:rate:'.$subject.':'.intdiv(time(), $window), $window + 1);
+        return (int) $this->redis->eval(self::HIT, 1, 'waffle:rate:'.$subject.':'.intdiv(time(), $window), $window + 1);
     }
 
     public function count(string $key, int $ttl): void
     {
-        $this->redis->eval(self::HIT, 1, 'wafer:'.$key, $ttl);
+        $this->redis->eval(self::HIT, 1, 'waffle:'.$key, $ttl);
     }
 
     public function counts(array $keys): array
@@ -117,7 +117,7 @@ LUA;
         if ($keys === []) {
             return [];
         }
-        $values = $this->redis->mget(array_map(fn ($k) => 'wafer:'.$k, $keys));
+        $values = $this->redis->mget(array_map(fn ($k) => 'waffle:'.$k, $keys));
         $out = [];
         foreach (array_values($keys) as $i => $k) {
             $out[$k] = (int) ($values[$i] ?? 0);

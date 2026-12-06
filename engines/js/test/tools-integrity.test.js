@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 async function copyOfTheTools() {
-  const dir = await mkdtemp(join(tmpdir(), "wafer-integrity-"));
-  const copy = join(dir, "wafer");
+  const dir = await mkdtemp(join(tmpdir(), "waffle-integrity-"));
+  const copy = join(dir, "waffle");
   for (const item of ["pack.json", "integrity.json", "classes", "fixtures", "schema", "tools"]) {
     await cp(join(root, item), join(copy, item), { recursive: true });
   }

@@ -6,10 +6,10 @@ declare(strict_types=1);
 // Used by tools/check_pytables.py to compare the PHP tables and dialect translation with Python.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
-use Wafer\Py\Lower;
-use Wafer\Py\Strip;
-use Wafer\Py\UrlQuote;
+use Waffle\Inspector;
+use Waffle\Py\Lower;
+use Waffle\Py\Strip;
+use Waffle\Py\UrlQuote;
 
 $job = json_decode((string) stream_get_contents(STDIN), true, 8, JSON_THROW_ON_ERROR);
 $out = [];

@@ -1,6 +1,6 @@
 <?php
 
-namespace Wafer\Laravel\State;
+namespace Waffle\Laravel\State;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 
@@ -18,14 +18,14 @@ final class CacheState implements StateStore
     public function reputationAdd(string $subject, float $points, int $halfLife): float
     {
         $value = $this->reputation($subject, $halfLife) + $points;
-        $this->cache->put('wafer:rep:'.$subject, ['p' => $value, 't' => microtime(true)], $halfLife * 10);
+        $this->cache->put('waffle:rep:'.$subject, ['p' => $value, 't' => microtime(true)], $halfLife * 10);
 
         return $value;
     }
 
     public function reputation(string $subject, int $halfLife): float
     {
-        $e = $this->cache->get('wafer:rep:'.$subject);
+        $e = $this->cache->get('waffle:rep:'.$subject);
         if (! is_array($e)) {
             return 0.0;
         }
@@ -35,46 +35,46 @@ final class CacheState implements StateStore
 
     public function reputationReset(string $subject): void
     {
-        $this->cache->forget('wafer:rep:'.$subject);
+        $this->cache->forget('waffle:rep:'.$subject);
     }
 
     public function banGet(string $subject): array|false|null
     {
-        $v = $this->cache->get('wafer:ban:'.$subject);
+        $v = $this->cache->get('waffle:ban:'.$subject);
 
         return is_array($v) || $v === false ? $v : null;
     }
 
     public function banPut(string $subject, array|false $entry, int $ttl): void
     {
-        $this->cache->put('wafer:ban:'.$subject, $entry, max(1, $ttl));
+        $this->cache->put('waffle:ban:'.$subject, $entry, max(1, $ttl));
     }
 
     public function banForget(string $subject): void
     {
-        $this->cache->forget('wafer:ban:'.$subject);
+        $this->cache->forget('waffle:ban:'.$subject);
     }
 
     public function rangesGet(): ?array
     {
-        $v = $this->cache->get('wafer:ban-ranges');
+        $v = $this->cache->get('waffle:ban-ranges');
 
         return is_array($v) ? $v : null;
     }
 
     public function rangesPut(array $ranges, int $ttl): void
     {
-        $this->cache->put('wafer:ban-ranges', $ranges, $ttl);
+        $this->cache->put('waffle:ban-ranges', $ranges, $ttl);
     }
 
     public function rangesForget(): void
     {
-        $this->cache->forget('wafer:ban-ranges');
+        $this->cache->forget('waffle:ban-ranges');
     }
 
     public function hit(string $subject, int $window): int
     {
-        $key = 'wafer:rate:'.$subject.':'.intdiv(time(), $window);
+        $key = 'waffle:rate:'.$subject.':'.intdiv(time(), $window);
         $this->cache->add($key, 0, $window + 1);
 
         return (int) $this->cache->increment($key);
@@ -82,15 +82,15 @@ final class CacheState implements StateStore
 
     public function count(string $key, int $ttl): void
     {
-        $this->cache->add('wafer:'.$key, 0, $ttl);
-        $this->cache->increment('wafer:'.$key);
+        $this->cache->add('waffle:'.$key, 0, $ttl);
+        $this->cache->increment('waffle:'.$key);
     }
 
     public function counts(array $keys): array
     {
         $out = [];
         foreach ($keys as $k) {
-            $out[$k] = (int) $this->cache->get('wafer:'.$k, 0);
+            $out[$k] = (int) $this->cache->get('waffle:'.$k, 0);
         }
 
         return $out;

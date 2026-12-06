@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\V3;
+namespace Waffle\V3;
 
-use Wafer\Py\Preg;
+use Waffle\Py\Preg;
 
 /**
  * deteksi_luas_v3._unwrap(): opens Log4Shell-style lookups. Up to 4 rounds of ${lower:x} / ${upper:x} -> x,

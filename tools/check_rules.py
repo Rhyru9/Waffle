@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
-WAFER = TOOLS.parent
+WAFFLE = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import rulegen  # noqa: E402
 import packrules  # noqa: E402
@@ -93,7 +93,7 @@ def batches(items) -> list[list[tuple[int, list[str]]]]:
 
 def run(engine: str, items) -> list[str] | None:
     """Jawaban probe per aturan (satu string "0"/"1" per teks), disambung dari beberapa panggilan kecil."""
-    command = {"js": ["node", str(WAFER / "engines/js/probe/rules.mjs")], "php": ["php", str(WAFER / "engines/php/probe/rules.php")]}[engine]
+    command = {"js": ["node", str(WAFFLE / "engines/js/probe/rules.mjs")], "php": ["php", str(WAFFLE / "engines/php/probe/rules.php")]}[engine]
     bits = [""] * len(items)
     for call in batches(items):
         payload = {"mode": "match", "items": [{"id": items[index]["id"], "texts": texts} for index, texts in call]}

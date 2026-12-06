@@ -1,13 +1,13 @@
-# Wafer
+# Waffle
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
-    <img src="assets/logo.png" alt="Wafer" width="360">
+    <img src="assets/logo.png" alt="Waffle" width="360">
   </picture>
 </p>
 
-**WAF parameter-level untuk PHP dan JavaScript.** Wafer memeriksa setiap parameter request — query, form, JSON,
+**WAF parameter-level untuk PHP dan JavaScript.** Waffle memeriksa setiap parameter request — query, form, JSON,
 cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 251 aturan dalam
 21 kelas, dijalankan oleh dua mesin (PHP dan JS) yang diuji memberi keputusan identik.
 
@@ -26,7 +26,7 @@ cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, 
 
 ## Apa ini
 
-Wafer adalah lapisan deteksi dan pemblokiran **di dalam aplikasi**, bukan appliance jaringan. Ia cocok dipasang di
+Waffle adalah lapisan deteksi dan pemblokiran **di dalam aplikasi**, bukan appliance jaringan. Ia cocok dipasang di
 Laravel (middleware, reputasi IP, ban bertingkat, panel `/waf`) atau dipanggil langsung sebagai library dari PHP dan
 Node. Aturan dan mesinnya tidak butuh layanan luar, Python, atau CDN.
 
@@ -38,7 +38,7 @@ Yang dijamin:
   fixture, dan skema. Checkout yang mengubah akhir baris (CRLF) ditolak, bukan dibaca setengah benar.
 - **Fail-closed.** Galat mesin pada nilai jahat tidak pernah dianggap "tidak cocok"; adapter Laravel memblokirnya.
 
-> Wafer **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Ia menangkap tanda
+> Waffle **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Ia menangkap tanda
 > tangan injeksi; parameter tampering tanpa tanda injeksi tidak terdeteksi (lihat [Batas yang diketahui](#batas-yang-diketahui)).
 
 | Bagian | Isi |
@@ -84,22 +84,22 @@ Prasyarat: PHP 8.2+ dengan `mbstring`, Laravel 11/12/13, Composer.
 
 ```sh
 # dari root aplikasi Laravel
-composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/waffle:dev-gabung-grok"
 
-php artisan migrate        # wafer_events, wafer_bans, wafer_settings
-php artisan wafer:cache    # verifikasi hash + kompilasi aturan
+php artisan migrate        # waffle_events, waffle_bans, waffle_settings
+php artisan waffle:cache    # verifikasi hash + kompilasi aturan
 ```
 
 Tambahkan ke `.env`:
 
 ```dotenv
-WAFER_MODE=shadow
-WAFER_TRUSTED_PROXIES=127.0.0.1,::1
+WAFFLE_MODE=shadow
+WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 ```
 
 Jalankan aplikasi dan buka `/waf`. Mode awal **shadow**: semua dicatat, tidak ada yang diblokir. Setelah data cukup,
-pindah ke **enforce** dari panel (Pengaturan) atau `WAFER_MODE=enforce`, lalu `php artisan config:cache`.
+pindah ke **enforce** dari panel (Pengaturan) atau `WAFFLE_MODE=enforce`, lalu `php artisan config:cache`.
 
 > Paket belum dipublikasikan di Packagist, jadi dipasang sebagai repositori VCS. Ganti `dev-gabung-grok` dengan
 > branch yang Anda pakai (`dev-main` untuk branch utama). Repositori privat memerlukan kredensial GitHub di
@@ -122,19 +122,19 @@ Composer membaca repository dari `composer.json` aplikasi. Tambahkan manual bila
 Lalu:
 
 ```sh
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer require "rhyru9/waffle:dev-gabung-grok"
 php artisan migrate
-php artisan wafer:cache
+php artisan waffle:cache
 ```
 
-Package discovery mendaftarkan `Wafer\Laravel\WaferServiceProvider` dan memasang firewall ke semua request
-(`WAFER_GLOBAL=true`, bawaan). Tidak ada aset frontend atau langkah build; CSS panel ditulis inline.
+Package discovery mendaftarkan `Waffle\Laravel\WaffleServiceProvider` dan memasang firewall ke semua request
+(`WAFFLE_GLOBAL=true`, bawaan). Tidak ada aset frontend atau langkah build; CSS panel ditulis inline.
 
 Konfigurasi bisa diterbitkan bila ingin diubah di file:
 
 ```sh
-php artisan vendor:publish --tag=wafer-config      # config/wafer.php
-php artisan vendor:publish --tag=wafer-migrations  # opsional: salin migrasi
+php artisan vendor:publish --tag=waffle-config      # config/waffle.php
+php artisan vendor:publish --tag=waffle-migrations  # opsional: salin migrasi
 ```
 
 Panduan lengkap (alur shadow → enforce, proxy, Redis, ban, penyimpanan) ada di
@@ -143,18 +143,18 @@ Panduan lengkap (alur shadow → enforce, proxy, Redis, ban, penyimpanan) ada di
 ### PHP mandiri
 
 ```sh
-composer config repositories.wafer vcs https://github.com/Rhyru9/wafer.git
-composer require "rhyru9/wafer:dev-gabung-grok"
+composer config repositories.waffle vcs https://github.com/Rhyru9/wafer.git
+composer require "rhyru9/waffle:dev-gabung-grok"
 ```
 
 ```php
 <?php
 require __DIR__ . '/vendor/autoload.php';
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 // $root = folder yang memuat pack.json dan integrity.json
-$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/wafer');
+$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');
 
 $hit = $engine->inspect('q', "' OR 1=1 -- ");
 // null, atau ['class' => 'sqli', 'score' => 8, 'families' => ['boolean', 'quote']]
@@ -177,21 +177,21 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 ```
 
 Node ≥ 20 (ESM). Untuk memakai sebagai dependency proyek lain, arahkan lewat `file:`/workspace ke folder
-`engines/js`, dan `@wafer/rules` ke root repo.
+`engines/js`, dan `@waffle/rules` ke root repo.
 
 ## Pembaruan
 
 ```sh
-composer update rhyru9/wafer
-php artisan wafer:cache        # wajib: kompilasi ulang setelah aturan berubah
-php artisan wafer:status       # cek mode, ambang, driver state, proxy
+composer update rhyru9/waffle
+php artisan waffle:cache        # wajib: kompilasi ulang setelah aturan berubah
+php artisan waffle:status       # cek mode, ambang, driver state, proxy
 ```
 
-`wafer:cache` memverifikasi ulang hash dan menulis `bootstrap/cache/wafer-pack.php`. Jalankan juga di setiap deploy:
+`waffle:cache` memverifikasi ulang hash dan menulis `bootstrap/cache/waffle-pack.php`. Jalankan juga di setiap deploy:
 tanpa langkah ini request pertama membayar ±160 ms untuk memuat dan mengompilasi aturan.
 
 Bila memakai branch (`dev-...`), `composer update` mengambil commit terbaru di branch itu. Untuk versi tetap, pin
-commit: `"rhyru9/wafer": "dev-gabung-grok#<sha>"`.
+commit: `"rhyru9/waffle": "dev-gabung-grok#<sha>"`.
 
 ## Integrasi Laravel
 
@@ -200,12 +200,12 @@ commit: `"rhyru9/wafer": "dev-gabung-grok#<sha>"`.
 Bawaan: semua request diperiksa. Untuk hanya route tertentu:
 
 ```dotenv
-WAFER_GLOBAL=false
+WAFFLE_GLOBAL=false
 ```
 
 ```php
-// routes/web.php — alias 'wafer' sudah didaftarkan service provider
-Route::middleware('wafer')->group(function () {
+// routes/web.php — alias 'waffle' sudah didaftarkan service provider
+Route::middleware('waffle')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
 });
@@ -214,12 +214,12 @@ Route::middleware('wafer')->group(function () {
 ### Environment minimum
 
 ```dotenv
-WAFER_MODE=shadow                  # off | shadow | enforce
-WAFER_TRUSTED_PROXIES=private      # kosong, 127.0.0.1,::1, private, atau cloudflare
-WAFER_STORE=auto                   # auto | redis | cache
+WAFFLE_MODE=shadow                  # off | shadow | enforce
+WAFFLE_TRUSTED_PROXIES=private      # kosong, 127.0.0.1,::1, private, atau cloudflare
+WAFFLE_STORE=auto                   # auto | redis | cache
 ```
 
-Sisanya (ambang, reputasi, batas ukuran, pengecualian, header yang diperiksa) ada di `config/wafer.php` dan bisa
+Sisanya (ambang, reputasi, batas ukuran, pengecualian, header yang diperiksa) ada di `config/waffle.php` dan bisa
 diubah dari panel. Nilai panel menimpa file config.
 
 ### Redis untuk banyak server
@@ -231,7 +231,7 @@ composer require predis/predis      # atau ekstensi phpredis
 ```dotenv
 CACHE_STORE=redis
 REDIS_CLIENT=predis
-WAFER_STORE=redis
+WAFFLE_STORE=redis
 ```
 
 Dengan Redis, reputasi, ban, rate limit, dan statistik dihitung atomik oleh skrip Lua di dalam Redis, sehingga
@@ -239,8 +239,8 @@ beberapa server aplikasi berbagi state yang sama. Driver `cache` (file/database)
 
 ### Di belakang proxy
 
-Wafer menentukan IP klien sendiri, tidak bergantung pada `TrustProxies` Laravel. Header penerusan hanya dibaca bila
-koneksi langsung berasal dari `WAFER_TRUSTED_PROXIES`:
+Waffle menentukan IP klien sendiri, tidak bergantung pada `TrustProxies` Laravel. Header penerusan hanya dibaca bila
+koneksi langsung berasal dari `WAFFLE_TRUSTED_PROXIES`:
 
 | Penempatan | Nilai |
 |---|---|
@@ -267,41 +267,41 @@ daftar event dengan filter, detail temuan per parameter, ban/cabut ban manual, d
 Bawaan panel hanya terbuka di environment `local`. Untuk produksi, aktifkan Basic auth dari `.env` (tanpa tabel user):
 
 ```dotenv
-WAFER_AUTH=true
-WAFER_USER=admin
-WAFER_PASSWORD_HASH='$2y$12$...'
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'
 ```
 
-Buat hash-nya dengan `php artisan wafer:hash-password` — perintah ini yang menghasilkan hash, bukan menulis password
-polos. `WAFER_PASSWORD_HASH` **harus** berisi hash (bcrypt/argon), dan tanda kutip tunggal mencegah `$` ditafsirkan
+Buat hash-nya dengan `php artisan waffle:hash-password` — perintah ini yang menghasilkan hash, bukan menulis password
+polos. `WAFFLE_PASSWORD_HASH` **harus** berisi hash (bcrypt/argon), dan tanda kutip tunggal mencegah `$` ditafsirkan
 shell. Setelah mengubah `.env`, jalankan `php artisan config:cache`.
 
-Auth Basic punya pembatasan brute-force (`WAFER_AUTH_MAX_ATTEMPTS`, bawaan 10 percobaan per 60 detik per IP) dan
+Auth Basic punya pembatasan brute-force (`WAFFLE_AUTH_MAX_ATTEMPTS`, bawaan 10 percobaan per 60 detik per IP) dan
 mewajibkan HTTPS di luar `local`/`testing`. Bila aplikasi sudah punya user/role, panel juga bisa dijaga Gate
-`viewWafer`. Checklist produksi dan troubleshooting: **[adapters/laravel/AUTH.md](adapters/laravel/AUTH.md)**.
+`viewWaffle`. Checklist produksi dan troubleshooting: **[adapters/laravel/AUTH.md](adapters/laravel/AUTH.md)**.
 
 ## Konfigurasi
 
-Hanya sebagian pengaturan punya variabel `.env`; sisanya di `config/wafer.php` atau panel.
+Hanya sebagian pengaturan punya variabel `.env`; sisanya di `config/waffle.php` atau panel.
 
 | Variabel | Bawaan | Keterangan |
 |---|---|---|
-| `WAFER_MODE` | `shadow` | `off`, `shadow`, `enforce`. Nilai panel menimpa. |
-| `WAFER_GLOBAL` | `true` | `false` = pasang middleware `wafer` sendiri per route. |
-| `WAFER_TRUSTED_PROXIES` | `127.0.0.1,::1` | Proxy tepercaya; preset `private`, `cloudflare`. |
-| `WAFER_RATE_LIMIT` | `false` | Batas 300 request/60 detik per subjek (atur di config). |
-| `WAFER_STORE` | `auto` | `auto`, `redis`, atau `cache`. |
-| `WAFER_REDIS_CONNECTION` | `default` | Nama koneksi Redis Laravel. |
-| `WAFER_AUTH` | `false` | Aktifkan Basic auth panel. |
-| `WAFER_USER` | — | Username panel. |
-| `WAFER_PASSWORD_HASH` | — | Hash dari `wafer:hash-password` (disarankan). |
-| `WAFER_PASSWORD` | — | Alternatif password polos (kurang disarankan). |
-| `WAFER_AUTH_REALM` | `Wafer panel` | Realm pada `WWW-Authenticate`. |
-| `WAFER_AUTH_MAX_ATTEMPTS` | `10` | Percobaan gagal maksimum per IP per jendela. |
-| `WAFER_AUTH_DECAY_SECONDS` | `60` | Panjang jendela pembatasan percobaan. |
-| `WAFER_AUTH_REQUIRE_HTTPS` | non-`local` | Wajib TLS untuk panel. |
+| `WAFFLE_MODE` | `shadow` | `off`, `shadow`, `enforce`. Nilai panel menimpa. |
+| `WAFFLE_GLOBAL` | `true` | `false` = pasang middleware `waffle` sendiri per route. |
+| `WAFFLE_TRUSTED_PROXIES` | `127.0.0.1,::1` | Proxy tepercaya; preset `private`, `cloudflare`. |
+| `WAFFLE_RATE_LIMIT` | `false` | Batas 300 request/60 detik per subjek (atur di config). |
+| `WAFFLE_STORE` | `auto` | `auto`, `redis`, atau `cache`. |
+| `WAFFLE_REDIS_CONNECTION` | `default` | Nama koneksi Redis Laravel. |
+| `WAFFLE_AUTH` | `false` | Aktifkan Basic auth panel. |
+| `WAFFLE_USER` | — | Username panel. |
+| `WAFFLE_PASSWORD_HASH` | — | Hash dari `waffle:hash-password` (disarankan). |
+| `WAFFLE_PASSWORD` | — | Alternatif password polos (kurang disarankan). |
+| `WAFFLE_AUTH_REALM` | `Waffle panel` | Realm pada `WWW-Authenticate`. |
+| `WAFFLE_AUTH_MAX_ATTEMPTS` | `10` | Percobaan gagal maksimum per IP per jendela. |
+| `WAFFLE_AUTH_DECAY_SECONDS` | `60` | Panjang jendela pembatasan percobaan. |
+| `WAFFLE_AUTH_REQUIRE_HTTPS` | non-`local` | Wajib TLS untuk panel. |
 
-Kunci penting di `config/wafer.php`: `block_threshold` (bawaan 4), `detect_threshold` (bawaan paket: 3),
+Kunci penting di `config/waffle.php`: `block_threshold` (bawaan 4), `detect_threshold` (bawaan paket: 3),
 `reputation.*`, `limits.*` (nilai > 8 KB tidak diperiksa penuh), `except.paths`, `except.params`, `inspect.headers`,
 `on_error` (`block` = fail-closed).
 
@@ -309,19 +309,19 @@ Kunci penting di `config/wafer.php`: `block_threshold` (bawaan 4), `detect_thres
 
 | Perintah | Fungsi |
 |---|---|
-| `wafer:cache` / `wafer:cache --clear` | Verifikasi + kompilasi aturan ke `bootstrap/cache/wafer-pack.php`. |
-| `wafer:status` | Mode, ambang, ban aktif, driver state, proxy, rate limit. |
-| `wafer:ban {ip} --minutes= --reason=` | Ban manual IP/CIDR; kosong = permanen. |
-| `wafer:unban {ip}` | Cabut ban dan nolkan reputasi (IPv6: seluruh /64). |
-| `wafer:prune --days=` | Hapus event lebih lama dari N hari; jadwalkan harian. |
-| `wafer:hash-password` | Buat hash untuk `WAFER_PASSWORD_HASH`. |
+| `waffle:cache` / `waffle:cache --clear` | Verifikasi + kompilasi aturan ke `bootstrap/cache/waffle-pack.php`. |
+| `waffle:status` | Mode, ambang, ban aktif, driver state, proxy, rate limit. |
+| `waffle:ban {ip} --minutes= --reason=` | Ban manual IP/CIDR; kosong = permanen. |
+| `waffle:unban {ip}` | Cabut ban dan nolkan reputasi (IPv6: seluruh /64). |
+| `waffle:prune --days=` | Hapus event lebih lama dari N hari; jadwalkan harian. |
+| `waffle:hash-password` | Buat hash untuk `WAFFLE_PASSWORD_HASH`. |
 
 ## Mesin PHP dan JavaScript
 
 Kedua mesin menerima `(param, value)` dan mengembalikan kelas pemenang di atas ambang, atau `null`:
 
 ```php
-$engine = \Wafer\Inspector::load($root);
+$engine = \Waffle\Inspector::load($root);
 $engine->inspect('file', '../../etc/passwd');   // ?array
 $engine->classify('<script>alert(1)</script>'); // tanpa nama parameter
 $engine->scoreClasses('q', "' OR 1=1 -- ");     // skor semua kelas
@@ -409,7 +409,7 @@ Jangan membuka issue publik yang memuat detail eksploit. Gunakan
 [GitHub Security Advisories](https://github.com/Rhyru9/wafer/security/advisories/new) atau hubungi maintainer untuk
 kanal privat. Kebijakan lengkap: [SECURITY.md](SECURITY.md).
 
-Bila Wafer dipakai dalam karya ilmiah, sitasi memakai metadata di [CITATION.cff](CITATION.cff).
+Bila Waffle dipakai dalam karya ilmiah, sitasi memakai metadata di [CITATION.cff](CITATION.cff).
 
 ## Lisensi
 

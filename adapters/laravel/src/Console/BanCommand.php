@@ -1,15 +1,15 @@
 <?php
 
-namespace Wafer\Laravel\Console;
+namespace Waffle\Laravel\Console;
 
 use Illuminate\Console\Command;
 use Symfony\Component\HttpFoundation\IpUtils;
-use Wafer\Laravel\Support\BanList;
-use Wafer\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\BanList;
+use Waffle\Laravel\Support\IpRanges;
 
 final class BanCommand extends Command
 {
-    protected $signature = 'wafer:ban {ip : IP atau CIDR, mis. 198.51.100.0/24} {--minutes= : durasi; kosong = permanen} {--reason=manual}';
+    protected $signature = 'waffle:ban {ip : IP atau CIDR, mis. 198.51.100.0/24} {--minutes= : durasi; kosong = permanen} {--reason=manual}';
 
     protected $description = 'Ban sebuah IP secara manual';
 
@@ -21,7 +21,7 @@ final class BanCommand extends Command
 
             return self::FAILURE;
         }
-        if (! str_contains($ip, '/') && IpUtils::checkIp($ip, IpRanges::expand((array) config('wafer.except.ips', [])))) {
+        if (! str_contains($ip, '/') && IpUtils::checkIp($ip, IpRanges::expand((array) config('waffle.except.ips', [])))) {
             $this->warn("{$ip} ada di except.ips: ban dicatat, tetapi firewall tidak memeriksa IP ini.");
         }
         $minutes = $this->option('minutes');

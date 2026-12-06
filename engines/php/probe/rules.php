@@ -8,9 +8,9 @@ declare(strict_types=1);
 // Counterpart of engines/js/probe/rules.mjs, used by tools/check_rules.py and tools/check_perf.py.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Pack\Loader;
-use Wafer\Py\Preg;
-use Wafer\Py\Utf8;
+use Waffle\Pack\Loader;
+use Waffle\Py\Preg;
+use Waffle\Py\Utf8;
 
 $pack = Loader::load(dirname(__DIR__, 3));
 $rules = [];

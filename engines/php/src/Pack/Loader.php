@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Pack;
+namespace Waffle\Pack;
 
-use Wafer\Py\Dialect;
+use Waffle\Py\Dialect;
 
 /**
  * Loader::load($root): integrity.json -> pack.json -> every class file (hash from pack.json) -> compiled rules.

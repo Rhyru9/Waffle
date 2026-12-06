@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<title>{{ $message }} · Wafer</title>
+<title>{{ $message }} · Waffle</title>
 <style>
 :root { color-scheme: light dark;
   --bg: #f4f3ef; --card: #ffffff; --line: #e7e4dd; --text: #14181c; --muted: #565e68;
@@ -47,7 +47,7 @@ p { margin: 0 0 14px; }
       <path d="M12 8.5v4.2M12 15.6h.01"/>
     </svg>
   </div>
-  <div class="brand">Wafer</div>
+  <div class="brand">Waffle</div>
   <h1>{{ $message }}</h1>
   <p class="muted">Permintaan Anda dihentikan oleh lapisan keamanan situs ini sebelum diproses.</p>
   @if ($incident)
@@ -65,7 +65,7 @@ p { margin: 0 0 14px; }
   </ul>
   <p class="foot">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.8 5.6v5.6c0 4.5 3 8.5 7.2 9.9 4.2-1.4 7.2-5.4 7.2-9.9V5.6L12 2.8Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></svg>
-    <span>Dilindungi oleh Wafer</span>
+    <span>Dilindungi oleh Waffle</span>
   </p>
 </div>
 </main>

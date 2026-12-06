@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 $root = dirname(__DIR__, 3);
 $engine = Inspector::load($root);

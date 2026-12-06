@@ -1,12 +1,12 @@
 <?php
 
-namespace Wafer\Laravel;
+namespace Waffle\Laravel;
 
-use Wafer\Inspector;
-use Wafer\Pack\Loader;
+use Waffle\Inspector;
+use Waffle\Pack\Loader;
 
 /**
- * Memegang mesin wafer/rules untuk satu proses. Pack terkompilasi disimpan sebagai file PHP (dibaca lewat opcache),
+ * Memegang mesin waffle/rules untuk satu proses. Pack terkompilasi disimpan sebagai file PHP (dibaca lewat opcache),
  * karena Loader::load() memverifikasi hash dan mengompilasi 159 pola (±160 ms) — terlalu mahal untuk setiap request.
  *
  * Kunci cache = sha256 integrity.json + sidik jari kode penerjemah regex. Bila paket aturan atau mesinnya berubah,

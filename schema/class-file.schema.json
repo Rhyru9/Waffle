@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://wafer.invalid/class-file.schema.json",
-  "title": "Wafer class file (classes/<id>.json)",
+  "$id": "https://waffle.invalid/class-file.schema.json",
+  "title": "Waffle class file (classes/<id>.json)",
   "description": "Shape of one class file. Rules the engines enforce on top of this and a schema cannot state: class equals the id listed in pack.json; every rule id starts with '<class>.'; rule ids are unique inside the file; every pattern is at most pack.maxPatternLength UTF-16 units long and compiles (Python re dialect).",
   "type": "object",
   "additionalProperties": false,

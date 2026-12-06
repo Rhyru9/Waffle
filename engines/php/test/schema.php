@@ -4,8 +4,8 @@ declare(strict_types=1);
 // The constants of Pack\Validator are the ones the schemas state (the JS twin is engines/js/test/pack-validate.test.js).
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Pack\Integrity;
-use Wafer\Pack\Validator;
+use Waffle\Pack\Integrity;
+use Waffle\Pack\Validator;
 
 $root = dirname(__DIR__, 3);
 $pack = json_decode((string) file_get_contents($root . "/schema/rule-pack.schema.json"), true, 64, JSON_THROW_ON_ERROR);

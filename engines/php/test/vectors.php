@@ -5,7 +5,7 @@ declare(strict_types=1);
 // engines/js/test/rule-vectors.test.js.
 require_once dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 $root = dirname(__DIR__, 3);
 $engine = Inspector::load($root);

@@ -1,11 +1,11 @@
 <?php
 
-namespace Wafer\Laravel\Support;
+namespace Waffle\Laravel\Support;
 
-use Wafer\Laravel\State\StateStore;
+use Waffle\Laravel\State\StateStore;
 
 /**
- * Penghitung per jam: requests, flagged, blocked. Event detail ada di tabel wafer_events; penghitung ini untuk volume
+ * Penghitung per jam: requests, flagged, blocked. Event detail ada di tabel waffle_events; penghitung ini untuk volume
  * (request bersih tidak ditulis ke database). Disimpan 8 hari.
  */
 final class Stats

@@ -6,7 +6,7 @@ declare(strict_types=1);
 // the views or the lookup resolver, which would take many seconds at this size.
 require dirname(__DIR__) . "/src/Inspector.php";
 
-use Wafer\Inspector;
+use Waffle\Inspector;
 
 $engine = Inspector::load(dirname(__DIR__, 3));
 $n = 40000;

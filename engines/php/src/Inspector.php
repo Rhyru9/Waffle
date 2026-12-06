@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer;
+namespace Waffle;
 
-use Wafer\Pack\Loader;
-use Wafer\Py\Dialect;
-use Wafer\Py\Html;
-use Wafer\V3\Norm;
-use Wafer\V3\Score;
+use Waffle\Pack\Loader;
+use Waffle\Py\Dialect;
+use Waffle\Py\Html;
+use Waffle\V3\Norm;
+use Waffle\V3\Score;
 
 // Loaded explicitly so the engine also works without Composer's autoloader (the tests require this file alone).
 foreach (["Py/Data", "Py/Preg", "Py/Utf8", "Py/Lower", "Py/Strip", "Py/Html", "Py/UrlQuote", "Py/Dialect", "V3/Norm", "V3/Unwrap", "V3/Views", "V3/Score", "Pack/Integrity", "Pack/Validator", "Pack/Loader"] as $module) {

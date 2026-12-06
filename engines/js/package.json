@@ -1,9 +1,9 @@
 {
-  "name": "@wafer/core",
+  "name": "@waffle/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Mesin inspeksi untuk paket aturan wafer. Bukan WAF.",
+  "description": "Mesin inspeksi untuk paket aturan waffle. Bukan WAF.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js"
@@ -17,10 +17,10 @@
     "test": "node --test test/*.test.js"
   },
   "peerDependencies": {
-    "@wafer/rules": "0.1.0"
+    "@waffle/rules": "0.1.0"
   },
   "peerDependenciesMeta": {
-    "@wafer/rules": {
+    "@waffle/rules": {
       "optional": true
     }
   },

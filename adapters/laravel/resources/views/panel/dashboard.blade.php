@@ -1,4 +1,4 @@
-@extends('wafer::panel.layout')
+@extends('waffle::panel.layout')
 @section('title', 'Ringkasan')
 @section('content')
 @php
@@ -30,25 +30,25 @@
 <div class="page-head">
   <h1>Ringkasan 24 jam</h1>
   <span class="pill {{ $mode }}">mode {{ $mode }}</span>
-  <span class="chip">@include('wafer::panel.partials.icon', ['n' => 'clock'])24 jam terakhir</span>
+  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])24 jam terakhir</span>
   <span class="muted small">paket aturan {{ $version }}</span>
-  <p class="sub">Pantau apakah Wafer hanya mencatat atau sudah memblokir. Semua angka adalah 24 jam terakhir.</p>
+  <p class="sub">Pantau apakah Waffle hanya mencatat atau sudah memblokir. Semua angka adalah 24 jam terakhir.</p>
 </div>
 
 @if ($mode === 'shadow')
   <section class="hero shadow" aria-labelledby="hero-title">
     <div class="hero-main">
-      <p class="eyebrow">@include('wafer::panel.partials.icon', ['n' => 'eye'])Mode shadow · hanya mencatat</p>
+      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'eye'])Mode shadow · hanya mencatat</p>
       <h2 id="hero-title">Mode shadow: belum ada yang diblokir.</h2>
-      <p>Wafer mencatat request yang mencurigakan. Kolom “jika enforce” menunjukkan apa yang akan terjadi bila Anda beralih ke mode enforce.</p>
+      <p>Waffle mencatat request yang mencurigakan. Kolom “jika enforce” menunjukkan apa yang akan terjadi bila Anda beralih ke mode enforce.</p>
       <div class="actions">
-        <a class="btn primary" href="{{ route('wafer.events', ['would' => 'block']) }}">Lihat yang akan diblokir @include('wafer::panel.partials.icon', ['n' => 'arrow-right'])</a>
-        <a class="btn" href="{{ route('wafer.settings') }}">Buka pengaturan</a>
+        <a class="btn primary" href="{{ route('waffle.events', ['would' => 'block']) }}">Lihat yang akan diblokir @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
+        <a class="btn" href="{{ route('waffle.settings') }}">Buka pengaturan</a>
       </div>
     </div>
     <div class="hero-stat">
-      <p class="hs-label">@include('wafer::panel.partials.icon', ['n' => 'radar'])Akan diblokir / di-ban bila enforce</p>
-      <p class="hs-value"><a href="{{ route('wafer.events', ['would' => 'block']) }}">{{ number_format($wouldBlock) }}</a></p>
+      <p class="hs-label">@include('waffle::panel.partials.icon', ['n' => 'radar'])Akan diblokir / di-ban bila enforce</p>
+      <p class="hs-value"><a href="{{ route('waffle.events', ['would' => 'block']) }}">{{ number_format($wouldBlock) }}</a></p>
       <div class="meter" role="img" aria-label="{{ $pctText }}% dari request akan diblokir"><span style="width:{{ $meterW }}%"></span></div>
       <p class="hs-foot">
         @if ($totals['requests'] > 0)
@@ -62,7 +62,7 @@
       <h3>Sebelum pindah ke enforce, periksa tiga hal</h3>
       <ul class="checks">
         <li class="{{ $wouldBlock > 0 ? 'attn' : 'ok' }}">
-          @include('wafer::panel.partials.icon', ['n' => $wouldBlock > 0 ? 'alert' : 'check-circle'])
+          @include('waffle::panel.partials.icon', ['n' => $wouldBlock > 0 ? 'alert' : 'check-circle'])
           <div>
             <b>Dampak ke trafik</b>
             <span>
@@ -77,12 +77,12 @@
           </div>
         </li>
         <li class="{{ $topClass ? 'attn' : 'idle' }}">
-          @include('wafer::panel.partials.icon', ['n' => $topClass ? 'flag' : 'check-circle'])
+          @include('waffle::panel.partials.icon', ['n' => $topClass ? 'flag' : 'check-circle'])
           <div>
             <b>Kelas dominan</b>
             <span>
               @if ($topClass)
-                <a class="mono" href="{{ route('wafer.events', ['class' => $topClass->class]) }}">{{ $topClass->class }}</a> — {{ number_format($topClass->n) }} event. Periksa apakah ini pola yang wajar untuk aplikasi Anda.
+                <a class="mono" href="{{ route('waffle.events', ['class' => $topClass->class]) }}">{{ $topClass->class }}</a> — {{ number_format($topClass->n) }} event. Periksa apakah ini pola yang wajar untuk aplikasi Anda.
               @else
                 Belum ada temuan, jadi belum ada pola untuk ditinjau.
               @endif
@@ -90,12 +90,12 @@
           </div>
         </li>
         <li class="{{ $topIp ? 'attn' : 'idle' }}">
-          @include('wafer::panel.partials.icon', ['n' => $topIp ? 'radar' : 'check-circle'])
+          @include('waffle::panel.partials.icon', ['n' => $topIp ? 'radar' : 'check-circle'])
           <div>
             <b>Sumber teratas</b>
             <span>
               @if ($topIp)
-                <a class="mono" href="{{ route('wafer.events', ['ip' => $topIp->ip]) }}">{{ $topIp->ip }}</a> — {{ number_format($topIp->n) }} event{{ $activeIps->has($topIp->ip) ? ', sudah di-ban' : '' }}. Satu IP yang dominan biasanya satu pemindai, bukan pengguna sah.
+                <a class="mono" href="{{ route('waffle.events', ['ip' => $topIp->ip]) }}">{{ $topIp->ip }}</a> — {{ number_format($topIp->n) }} event{{ $activeIps->has($topIp->ip) ? ', sudah di-ban' : '' }}. Satu IP yang dominan biasanya satu pemindai, bukan pengguna sah.
               @else
                 Belum ada IP yang memicu temuan.
               @endif
@@ -107,7 +107,7 @@
         <p class="examples-title">Contoh event yang akan diblokir</p>
         <ul class="examples">
           @foreach ($examples as $ex)
-            <li><a href="{{ route('wafer.event', $ex->id) }}"><span class="pill would plain">#{{ $ex->id }}</span><span class="mono">{{ $ex->method }} {{ \Illuminate\Support\Str::limit($ex->path, 48) }}</span>@if ($ex->class)<span class="muted">· {{ $ex->class }}</span>@endif</a></li>
+            <li><a href="{{ route('waffle.event', $ex->id) }}"><span class="pill would plain">#{{ $ex->id }}</span><span class="mono">{{ $ex->method }} {{ \Illuminate\Support\Str::limit($ex->path, 48) }}</span>@if ($ex->class)<span class="muted">· {{ $ex->class }}</span>@endif</a></li>
           @endforeach
         </ul>
       @endif
@@ -116,31 +116,31 @@
 @elseif ($mode === 'off')
   <section class="hero off" aria-labelledby="hero-title">
     <div class="hero-main">
-      <p class="eyebrow">@include('wafer::panel.partials.icon', ['n' => 'power'])Nonaktif</p>
-      <h2 id="hero-title">Wafer sedang nonaktif.</h2>
+      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'power'])Nonaktif</p>
+      <h2 id="hero-title">Waffle sedang nonaktif.</h2>
       <p>Tidak ada request yang diperiksa dan tidak ada event yang dicatat. Aktifkan minimal mode shadow untuk mulai mencatat.</p>
-      <div class="actions"><a class="btn primary" href="{{ route('wafer.settings') }}">Aktifkan @include('wafer::panel.partials.icon', ['n' => 'arrow-right'])</a></div>
+      <div class="actions"><a class="btn primary" href="{{ route('waffle.settings') }}">Aktifkan @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a></div>
     </div>
     <div class="hero-stat">
       <p class="hs-label">Request diperiksa</p>
       <p class="hs-value">{{ number_format($totals['requests']) }}</p>
-      <p class="hs-foot">Hanya sisa angka dari sebelum Wafer dinonaktifkan.</p>
+      <p class="hs-foot">Hanya sisa angka dari sebelum Waffle dinonaktifkan.</p>
     </div>
   </section>
 @else
   <section class="hero enforce" aria-labelledby="hero-title">
     <div class="hero-main">
-      <p class="eyebrow">@include('wafer::panel.partials.icon', ['n' => 'shield-check'])Mode enforce · melindungi</p>
+      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])Mode enforce · melindungi</p>
       <h2 id="hero-title">Mode enforce aktif.</h2>
       <p>Request yang melewati ambang blokir akan ditolak, dan IP berulang dapat di-ban otomatis. Tinjau event yang diblokir untuk memastikan tidak ada pengguna sah yang tertahan.</p>
       <div class="actions">
-        <a class="btn primary" href="{{ route('wafer.events', ['action' => 'block']) }}">Lihat yang diblokir @include('wafer::panel.partials.icon', ['n' => 'arrow-right'])</a>
-        <a class="btn" href="{{ route('wafer.settings') }}">Tinjau pengaturan</a>
+        <a class="btn primary" href="{{ route('waffle.events', ['action' => 'block']) }}">Lihat yang diblokir @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
+        <a class="btn" href="{{ route('waffle.settings') }}">Tinjau pengaturan</a>
       </div>
     </div>
     <div class="hero-stat">
-      <p class="hs-label">@include('wafer::panel.partials.icon', ['n' => 'shield'])Diblokir dalam 24 jam</p>
-      <p class="hs-value"><a href="{{ route('wafer.events', ['action' => 'block']) }}">{{ number_format($totals['blocked']) }}</a></p>
+      <p class="hs-label">@include('waffle::panel.partials.icon', ['n' => 'shield'])Diblokir dalam 24 jam</p>
+      <p class="hs-value"><a href="{{ route('waffle.events', ['action' => 'block']) }}">{{ number_format($totals['blocked']) }}</a></p>
       <p class="hs-foot">dari {{ number_format($totals['requests']) }} request · {{ number_format($totals['bans']) }} ban IP aktif. Sudah ditolak oleh firewall.</p>
     </div>
   </section>
@@ -148,36 +148,36 @@
 
 <div class="stats">
   <div class="card stat t-req">
-    <div class="label">@include('wafer::panel.partials.icon', ['n' => 'activity'])Request diperiksa</div>
-    <div class="row"><div class="value">{{ number_format($totals['requests']) }}</div>@include('wafer::panel.partials.spark', ['values' => array_column($hourly, 'requests')])</div>
+    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'activity'])Request diperiksa</div>
+    <div class="row"><div class="value">{{ number_format($totals['requests']) }}</div>@include('waffle::panel.partials.spark', ['values' => array_column($hourly, 'requests')])</div>
     <div class="foot">Seluruh request dalam 24 jam terakhir.</div>
   </div>
   <div class="card stat t-flag">
-    <div class="label">@include('wafer::panel.partials.icon', ['n' => 'flag'])Ditandai</div>
-    <div class="row"><div class="value"><a href="{{ route('wafer.events', ['action' => 'flag']) }}">{{ number_format($totals['flagged']) }}</a></div>@include('wafer::panel.partials.spark', ['values' => array_column($hourly, 'flagged')])</div>
+    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'flag'])Ditandai</div>
+    <div class="row"><div class="value"><a href="{{ route('waffle.events', ['action' => 'flag']) }}">{{ number_format($totals['flagged']) }}</a></div>@include('waffle::panel.partials.spark', ['values' => array_column($hourly, 'flagged')])</div>
     <div class="foot">Cocok dengan aturan. Belum tentu serangan — perlu ditinjau.</div>
   </div>
   <div class="card stat t-block">
-    <div class="label">@include('wafer::panel.partials.icon', ['n' => 'shield'])Diblokir</div>
-    <div class="row"><div class="value"><a href="{{ route('wafer.events', ['action' => 'block']) }}">{{ number_format($totals['blocked']) }}</a></div>@include('wafer::panel.partials.spark', ['values' => array_column($hourly, 'blocked')])</div>
+    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'shield'])Diblokir</div>
+    <div class="row"><div class="value"><a href="{{ route('waffle.events', ['action' => 'block']) }}">{{ number_format($totals['blocked']) }}</a></div>@include('waffle::panel.partials.spark', ['values' => array_column($hourly, 'blocked')])</div>
     <div class="foot">{{ $mode === 'enforce' ? 'Sudah ditolak oleh firewall.' : 'Hanya terjadi pada mode enforce.' }}</div>
   </div>
   @if ($mode !== 'shadow' && $wouldBlock > 0)
     <div class="card stat would t-would">
-      <div class="label">@include('wafer::panel.partials.icon', ['n' => 'radar'])Akan diblokir / di-ban</div>
-      <div class="row"><div class="value"><a href="{{ route('wafer.events', ['would' => 'block']) }}">{{ number_format($wouldBlock) }}</a></div></div>
+      <div class="label">@include('waffle::panel.partials.icon', ['n' => 'radar'])Akan diblokir / di-ban</div>
+      <div class="row"><div class="value"><a href="{{ route('waffle.events', ['would' => 'block']) }}">{{ number_format($wouldBlock) }}</a></div></div>
       <div class="foot">Prediksi yang dicatat saat mode shadow, masih dalam 24 jam terakhir.</div>
     </div>
   @endif
   <div class="card stat t-ban">
-    <div class="label">@include('wafer::panel.partials.icon', ['n' => 'ban'])Ban IP aktif</div>
-    <div class="row"><div class="value"><a href="{{ route('wafer.bans') }}">{{ number_format($totals['bans']) }}</a></div></div>
+    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban IP aktif</div>
+    <div class="row"><div class="value"><a href="{{ route('waffle.bans') }}">{{ number_format($totals['bans']) }}</a></div></div>
     <div class="foot">IP atau jaringan yang sedang diblokir.</div>
   </div>
 </div>
 
 <details class="disclosure">
-  <summary>@include('wafer::panel.partials.icon', ['n' => 'info'])Cara membaca panel ini @include('wafer::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
+  <summary>@include('waffle::panel.partials.icon', ['n' => 'info'])Cara membaca panel ini @include('waffle::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
   <div class="disc-body">
     <div class="grid cols-2">
       <div>
@@ -212,16 +212,16 @@
     @if ($totalRequests === 0)
       <div class="empty compact"><strong>Belum ada trafik tercatat.</strong><p>Pastikan mode bukan “off” dan aplikasi menerima request.</p></div>
     @else
-      @include('wafer::panel.partials.columns', ['rows' => $reqRows, 'title' => 'Request per jam, 24 jam terakhir', 'h' => 104, 'labels' => false])
+      @include('waffle::panel.partials.columns', ['rows' => $reqRows, 'title' => 'Request per jam, 24 jam terakhir', 'h' => 104, 'labels' => false])
     @endif
     <div class="chart-title"><span>Temuan per jam</span><span class="num">{{ number_format($totalFlagged) }} ditandai · {{ number_format($totals['blocked']) }} diblokir</span></div>
     @if ($totalFlagged === 0 && $totals['blocked'] === 0)
       <div class="empty compact"><strong>Belum ada temuan.</strong><p>Ini normal bila trafik masih sedikit atau aturan belum cocok.</p></div>
     @else
-      @include('wafer::panel.partials.columns', ['rows' => $detRows, 'title' => 'Temuan per jam: ditandai dan diblokir', 'h' => 88])
+      @include('waffle::panel.partials.columns', ['rows' => $detRows, 'title' => 'Temuan per jam: ditandai dan diblokir', 'h' => 88])
     @endif
     <details class="inline">
-      <summary>Tabel data per jam @include('wafer::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
+      <summary>Tabel data per jam @include('waffle::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
       <div class="table-wrap">
         <table class="tbl">
           <caption class="sr-only">Jumlah request, temuan, dan blokir per jam selama 24 jam terakhir</caption>
@@ -241,13 +241,13 @@
       <div class="card-header"><h2>Kelas serangan</h2><span class="aside">8 teratas</span></div>
       @forelse ($classes as $c)
         <div class="hbar">
-          <a class="mono" href="{{ route('wafer.events', ['class' => $c->class]) }}">{{ $c->class }}</a>
+          <a class="mono" href="{{ route('waffle.events', ['class' => $c->class]) }}">{{ $c->class }}</a>
           <div class="track" aria-hidden="true"><div class="fill" style="width:{{ round($c->n / $maxClass * 100, 1) }}%"></div></div>
           <span class="count">{{ number_format($c->n) }}</span>
         </div>
       @empty
         <div class="empty compact">
-          <span class="empty-ic">@include('wafer::panel.partials.icon', ['n' => 'shield-check'])</span>
+          <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])</span>
           <strong>Belum ada temuan dalam 24 jam.</strong>
           <p>Kelas serangan akan muncul di sini setelah ada request yang cocok dengan aturan.</p>
         </div>
@@ -263,7 +263,7 @@
           <tbody role="rowgroup">
           @forelse ($ips as $row)
             <tr role="row">
-              <td role="cell" data-label="IP"><a class="mono" href="{{ route('wafer.events', ['ip' => $row->ip]) }}">{{ $row->ip }}</a> @if ($activeIps->has($row->ip))<span class="pill ban">di-ban</span>@endif<span class="sub when">terakhir {{ \Illuminate\Support\Carbon::parse($row->last)->diffForHumans() }}</span></td>
+              <td role="cell" data-label="IP"><a class="mono" href="{{ route('waffle.events', ['ip' => $row->ip]) }}">{{ $row->ip }}</a> @if ($activeIps->has($row->ip))<span class="pill ban">di-ban</span>@endif<span class="sub when">terakhir {{ \Illuminate\Support\Carbon::parse($row->last)->diffForHumans() }}</span></td>
               <td role="cell" class="num" data-label="Event">{{ number_format($row->n) }}</td>
               <td role="cell" class="num" data-label="Skor maks"><span class="score">{{ $row->top }}</span></td>
             </tr>
@@ -280,8 +280,8 @@
 <div class="card flush mb">
   <div class="card-header">
     <h2>Event terbaru</h2>
-    <span class="aside"><a href="{{ route('wafer.events') }}">lihat semua →</a></span>
+    <span class="aside"><a href="{{ route('waffle.events') }}">lihat semua →</a></span>
   </div>
-  @include('wafer::panel.partials.event-table', ['events' => $recent])
+  @include('waffle::panel.partials.event-table', ['events' => $recent])
 </div>
 @endsection

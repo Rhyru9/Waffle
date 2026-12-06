@@ -1,13 +1,13 @@
 <?php
 
-namespace Wafer\Laravel\Support;
+namespace Waffle\Laravel\Support;
 
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
-use Wafer\Laravel\State\StateStore;
+use Waffle\Laravel\State\StateStore;
 
 /**
- * Daftar ban. Sumber kebenaran: tabel wafer_bans. Kolom ip berisi salah satu dari:
+ * Daftar ban. Sumber kebenaran: tabel waffle_bans. Kolom ip berisi salah satu dari:
  *   - IPv4 tunggal                 203.0.113.7
  *   - jaringan IPv6 (subjek)       2001:db8:1:2::/64   (ban otomatis IPv6 selalu per /64)
  *   - rentang CIDR manual          198.51.100.0/24
@@ -50,7 +50,7 @@ final class BanList
         $target = self::canonical($target) ?? throw new \InvalidArgumentException("bukan IP atau CIDR: {$target}");
         $now = now();
         $expires = $seconds === null ? null : $now->copy()->addSeconds($seconds);
-        $id = (int) $this->db->table('wafer_bans')->insertGetId([
+        $id = (int) $this->db->table('waffle_bans')->insertGetId([
             'ip' => $target,
             'reason' => mb_substr($reason, 0, 255),
             'source' => $source,
@@ -80,7 +80,7 @@ final class BanList
 
     public function offenses(string $subject, int $withinSeconds): int
     {
-        return $this->db->table('wafer_bans')
+        return $this->db->table('waffle_bans')
             ->where('ip', $subject)
             ->where('source', 'auto')
             ->where('created_at', '>=', now()->subSeconds($withinSeconds))
@@ -89,7 +89,7 @@ final class BanList
 
     public function activeQuery()
     {
-        return $this->db->table('wafer_bans')
+        return $this->db->table('waffle_bans')
             ->whereNull('lifted_at')
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
@@ -185,7 +185,7 @@ final class BanList
         static $reported = false;
         if (! $reported) {
             $reported = true;
-            report(new \RuntimeException('wafer: tabel wafer_bans tidak bisa dibaca (sudah `php artisan migrate`?): '.$e->getMessage(), 0, $e));
+            report(new \RuntimeException('waffle: tabel waffle_bans tidak bisa dibaca (sudah `php artisan migrate`?): '.$e->getMessage(), 0, $e));
         }
     }
 
@@ -197,6 +197,6 @@ final class BanList
     /** Jaringan IPv6 /64 dicek lewat subjek persis; rentang IPv6 lain (/48, /32) tetap lewat daftar rentang. */
     private function isIpv6Subject(string $target): bool
     {
-        return str_contains($target, ':') && str_ends_with($target, '/'.(int) config('wafer.client_ip.ipv6_prefix', 64));
+        return str_contains($target, ':') && str_ends_with($target, '/'.(int) config('waffle.client_ip.ipv6_prefix', 64));
     }
 }

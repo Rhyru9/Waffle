@@ -7,11 +7,11 @@ import { loadCatalog, matchCatalog, matchPath, swagger2ToOpenapi } from "./reque
 import { observeHar, observeParamlog, observation, pathParams } from "./request/observe.js";
 import { classify, inspect, scoreClasses } from "./v3/score.js";
 
-// Resolves @wafer/rules relative to this library (not to the entry script, which breaks for
+// Resolves @waffle/rules relative to this library (not to the entry script, which breaks for
 // `node -e`, REPLs and bins installed elsewhere). Pass `from` (a file path or URL) to override.
 export async function loadInstalledPack(from = import.meta.url) {
   const require = createRequire(from);
-  const packFile = require.resolve("@wafer/rules/pack.json");
+  const packFile = require.resolve("@waffle/rules/pack.json");
   return loadPack(dirname(packFile));
 }
 

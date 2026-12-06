@@ -1,4 +1,4 @@
-@extends('wafer::panel.layout')
+@extends('waffle::panel.layout')
 @section('title', 'Event #'.$event->id)
 @section('content')
 @php
@@ -17,7 +17,7 @@
 @endphp
 
 <div class="breadcrumb">
-  <a href="{{ route('wafer.events') }}">Event</a>
+  <a href="{{ route('waffle.events') }}">Event</a>
   <span aria-hidden="true">/</span>
   <span>#{{ $event->id }}</span>
 </div>
@@ -26,27 +26,27 @@
   <h1>Event #{{ $event->id }}</h1>
   <span class="pill {{ $event->action }}">{{ $actionLabels[$event->action] ?? $event->action }}</span>
   @if ($event->would)<span class="pill would">pada enforce: {{ $wouldLabels[$event->would] ?? $event->would }}</span>@endif
-  <span class="chip">@include('wafer::panel.partials.icon', ['n' => 'clock'])<time datetime="{{ $created->toIso8601String() }}">{{ $created->format('d M Y H:i:s') }}</time></span>
-  <p class="sub">Detail satu request yang memicu aturan Wafer. Periksa parameter dan nilainya sebelum memutuskan ban atau pengecualian.</p>
+  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])<time datetime="{{ $created->toIso8601String() }}">{{ $created->format('d M Y H:i:s') }}</time></span>
+  <p class="sub">Detail satu request yang memicu aturan Waffle. Periksa parameter dan nilainya sebelum memutuskan ban atau pengecualian.</p>
 </div>
 
 <div class="banner {{ $isBlocked ? 'danger' : ($event->would ? 'warn' : 'info') }}">
-  @include('wafer::panel.partials.icon', ['n' => $isBlocked ? 'shield' : ($event->would ? 'eye' : 'info')])
+  @include('waffle::panel.partials.icon', ['n' => $isBlocked ? 'shield' : ($event->would ? 'eye' : 'info')])
   <div class="grow">
     @if ($isBlocked)
       <strong>Request ini sudah diblokir.</strong>
-      Wafer menolak request dan mencatatnya. Jika ini pengguna sah, cabut ban atau tambahkan pengecualian.
+      Waffle menolak request dan mencatatnya. Jika ini pengguna sah, cabut ban atau tambahkan pengecualian.
     @elseif ($event->would)
       <strong>Request ini tetap diteruskan.</strong>
-      Mode shadow hanya mencatat. Bila mode enforce diaktifkan, Wafer akan {{ $wouldVerbs[$event->would] ?? 'menindak' }} request ini.
+      Mode shadow hanya mencatat. Bila mode enforce diaktifkan, Waffle akan {{ $wouldVerbs[$event->would] ?? 'menindak' }} request ini.
     @else
       <strong>Request ini dicatat, tidak diblokir.</strong>
       Skornya belum melewati ambang blokir. Tinjau apakah ini temuan yang wajar atau perlu pengecualian.
     @endif
   </div>
   <div class="actions">
-    <a class="btn small" href="{{ route('wafer.events', ['ip' => $event->ip]) }}">Semua event IP ini</a>
-    @if ($event->class)<a class="btn small" href="{{ route('wafer.events', ['class' => $event->class]) }}">Kelas {{ $event->class }}</a>@endif
+    <a class="btn small" href="{{ route('waffle.events', ['ip' => $event->ip]) }}">Semua event IP ini</a>
+    @if ($event->class)<a class="btn small" href="{{ route('waffle.events', ['class' => $event->class]) }}">Kelas {{ $event->class }}</a>@endif
   </div>
 </div>
 
@@ -72,7 +72,7 @@
       @endif
     @else
       <div class="empty compact">
-        <span class="empty-ic">@include('wafer::panel.partials.icon', ['n' => 'info'])</span>
+        <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => 'info'])</span>
         <strong>Tidak ada rincian parameter.</strong>
         <p>Event ini mungkin berasal dari batas ukuran atau galat mesin.</p>
       </div>
@@ -126,7 +126,7 @@
       </p>
       @if ($event->ip_source === 'spoofed')
         <div class="banner warn inset">
-          @include('wafer::panel.partials.icon', ['n' => 'alert'])
+          @include('waffle::panel.partials.icon', ['n' => 'alert'])
           <div class="grow">Klien mengirim header penerusan (X-Forwarded-For dan sejenisnya) tanpa proxy tepercaya. Header itu diabaikan, jadi IP di atas adalah koneksi langsung.</div>
         </div>
       @endif
@@ -136,13 +136,13 @@
       <p class="small">Reputasi saat ini: <b>{{ number_format($reputation, 1) }}</b> poin.</p>
       @if ($ban)
         <p><span class="pill ban">di-ban</span> {{ $ban['expires_at'] ? 'sampai '.\Illuminate\Support\Carbon::createFromTimestamp($ban['expires_at'], config('app.timezone'))->format('d M H:i') : 'permanen' }}</p>
-        <form method="post" action="{{ route('wafer.unban') }}" onsubmit="return confirm('Cabut ban untuk IP ini?')">
+        <form method="post" action="{{ route('waffle.unban') }}" onsubmit="return confirm('Cabut ban untuk IP ini?')">
           @csrf
           <input type="hidden" name="ip" value="{{ $event->ip }}">
-          <button class="btn">@include('wafer::panel.partials.icon', ['n' => 'undo'])Cabut ban</button>
+          <button class="btn">@include('waffle::panel.partials.icon', ['n' => 'undo'])Cabut ban</button>
         </form>
       @else
-        <form method="post" action="{{ route('wafer.ban') }}" onsubmit="return confirm('Ban IP ini? Semua request dari IP ini akan diblokir sampai batas waktu yang dipilih.')">
+        <form method="post" action="{{ route('waffle.ban') }}" onsubmit="return confirm('Ban IP ini? Semua request dari IP ini akan diblokir sampai batas waktu yang dipilih.')">
           @csrf
           <input type="hidden" name="ip" value="{{ $event->ip }}">
           <input type="hidden" name="reason" value="manual dari event #{{ $event->id }}">
@@ -155,7 +155,7 @@
               <option value="">permanen</option>
             </select>
           </div>
-          <button class="btn danger">@include('wafer::panel.partials.icon', ['n' => 'ban'])Ban IP ini</button>
+          <button class="btn danger">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban IP ini</button>
         </form>
       @endif
       <p class="hint" style="margin-top:12px">Ban memblokir semua request dari IP atau jaringan tersebut, bukan hanya path ini.</p>
@@ -165,12 +165,12 @@
       <div class="card-header"><h2>Salah tandai?</h2></div>
       <p class="small muted">Bila request ini sah, jangan ban. Kecualikan path-nya atau naikkan ambang blokir di pengaturan.</p>
       <div class="actions">
-        <a class="btn small" href="{{ route('wafer.settings') }}#f-except__paths">Kecualikan path</a>
-        <a class="btn small" href="{{ route('wafer.settings') }}#f-block_threshold">Ubah ambang</a>
+        <a class="btn small" href="{{ route('waffle.settings') }}#f-except__paths">Kecualikan path</a>
+        <a class="btn small" href="{{ route('waffle.settings') }}#f-block_threshold">Ubah ambang</a>
       </div>
     </div>
   </aside>
 </div>
 
-<p style="margin-top:20px"><a class="btn" href="{{ route('wafer.events') }}">@include('wafer::panel.partials.icon', ['n' => 'arrow-left'])Kembali ke daftar event</a></p>
+<p style="margin-top:20px"><a class="btn" href="{{ route('waffle.events') }}">@include('waffle::panel.partials.icon', ['n' => 'arrow-left'])Kembali ke daftar event</a></p>
 @endsection

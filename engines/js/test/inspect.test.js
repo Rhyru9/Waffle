@@ -20,7 +20,7 @@ test("pack loads and matches the fixture", async () => {
 });
 
 test("pack.json cannot change under a valid class hash", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "wafer-"));
+  const dir = await mkdtemp(join(tmpdir(), "waffle-"));
   await cp(root, dir, { recursive: true, filter: (src) => !src.includes("node_modules") });
   const pack = JSON.parse(await read(join(dir, "pack.json"), "utf8"));
   pack.threshold = 1;

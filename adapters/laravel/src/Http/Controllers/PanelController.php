@@ -1,6 +1,6 @@
 <?php
 
-namespace Wafer\Laravel\Http\Controllers;
+namespace Waffle\Laravel\Http\Controllers;
 
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\RedirectResponse;
@@ -9,12 +9,12 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Wafer\Laravel\Engine;
-use Wafer\Laravel\Support\BanList;
-use Wafer\Laravel\State\StateStore;
-use Wafer\Laravel\Support\IpRanges;
-use Wafer\Laravel\Support\Settings;
-use Wafer\Laravel\Support\Stats;
+use Waffle\Laravel\Engine;
+use Waffle\Laravel\Support\BanList;
+use Waffle\Laravel\State\StateStore;
+use Waffle\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\Settings;
+use Waffle\Laravel\Support\Stats;
 
 final class PanelController extends Controller
 {
@@ -26,9 +26,9 @@ final class PanelController extends Controller
     {
         $since = now()->subDay();
         $hourly = $stats->hourly(24);
-        $events = $this->db()->table('wafer_events')->where('created_at', '>=', $since);
+        $events = $this->db()->table('waffle_events')->where('created_at', '>=', $since);
 
-        return view('wafer::panel.dashboard', [
+        return view('waffle::panel.dashboard', [
             'mode' => $this->settings->get('mode'),
             'version' => $engine->version(),
             'hourly' => $hourly,
@@ -77,29 +77,29 @@ final class PanelController extends Controller
 
     public function events(Request $request): View
     {
-        $q = $this->db()->table('wafer_events')->orderByDesc('id');
+        $q = $this->db()->table('waffle_events')->orderByDesc('id');
         foreach (['ip', 'class', 'action', 'would'] as $filter) {
             if ($request->filled($filter)) {
                 $q->where($filter, (string) $request->query($filter));
             }
         }
 
-        return view('wafer::panel.events', [
+        return view('waffle::panel.events', [
             'events' => $q->paginate(50)->withQueryString(),
             'filters' => $request->only(['ip', 'class', 'action', 'would']),
-            'classes' => $this->db()->table('wafer_events')->whereNotNull('class')
+            'classes' => $this->db()->table('waffle_events')->whereNotNull('class')
                 ->distinct()->orderBy('class')->pluck('class'),
         ]);
     }
 
     public function event(int $id, StateStore $state): View
     {
-        $event = $this->db()->table('wafer_events')->find($id) ?? abort(404);
+        $event = $this->db()->table('waffle_events')->find($id) ?? abort(404);
         $decoded = json_decode($event->findings, true);
-        // findings ditulis Wafer sebagai array; data lama/rusak tidak boleh membuat halaman 500.
+        // findings ditulis Waffle sebagai array; data lama/rusak tidak boleh membuat halaman 500.
         $findings = is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
 
-        return view('wafer::panel.event', [
+        return view('waffle::panel.event', [
             'event' => $event,
             'findings' => $findings,
             'subject' => $subject = $this->subject($event->ip),
@@ -110,9 +110,9 @@ final class PanelController extends Controller
 
     public function bans(): View
     {
-        return view('wafer::panel.bans', [
+        return view('waffle::panel.bans', [
             'active' => $this->bans->activeQuery()->orderByDesc('id')->get(),
-            'history' => $this->db()->table('wafer_bans')
+            'history' => $this->db()->table('waffle_bans')
                 ->where(fn ($q) => $q->whereNotNull('lifted_at')->orWhere('expires_at', '<=', now()))
                 ->orderByDesc('id')->limit(50)->get(),
         ]);
@@ -132,7 +132,7 @@ final class PanelController extends Controller
         $seconds = isset($data['minutes']) ? (int) $data['minutes'] * 60 : null;
         $this->bans->ban($data['ip'], ($data['reason'] ?? null) ?: 'manual dari panel', 'manual', $seconds);
 
-        return back()->with('wafer.status', "{$data['ip']} di-ban.");
+        return back()->with('waffle.status', "{$data['ip']} di-ban.");
     }
 
     public function unban(Request $request, StateStore $state): RedirectResponse
@@ -145,12 +145,12 @@ final class PanelController extends Controller
             $state->reputationReset($subject);
         }
 
-        return back()->with('wafer.status', "Ban {$ip} dicabut.");
+        return back()->with('waffle.status', "Ban {$ip} dicabut.");
     }
 
     public function settings(Engine $engine): View
     {
-        $wouldBlock = $this->db()->table('wafer_events')
+        $wouldBlock = $this->db()->table('waffle_events')
             ->where('created_at', '>=', now()->subDay())
             ->whereIn('would', ['block', 'ban'])->count();
 
@@ -161,7 +161,7 @@ final class PanelController extends Controller
             unset($s['panel']['auth']);
         }
 
-        return view('wafer::panel.settings', [
+        return view('waffle::panel.settings', [
             's' => $s,
             'overrides' => $this->settings->overrides(),
             'packThreshold' => $engine->threshold(),
@@ -197,7 +197,7 @@ final class PanelController extends Controller
             return back()->withErrors($errors)->withInput();
         }
 
-        return back()->with('wafer.status', 'Pengaturan disimpan.');
+        return back()->with('waffle.status', 'Pengaturan disimpan.');
     }
 
     public function resetSettings(): RedirectResponse
@@ -206,7 +206,7 @@ final class PanelController extends Controller
             $this->settings->reset($key);
         }
 
-        return back()->with('wafer.status', 'Semua pengaturan kembali ke config/wafer.php.');
+        return back()->with('waffle.status', 'Semua pengaturan kembali ke config/waffle.php.');
     }
 
     private function subject(string $ip): string
@@ -218,6 +218,6 @@ final class PanelController extends Controller
 
     private function db(): ConnectionInterface
     {
-        return DB::connection(config('wafer.storage.connection'));
+        return DB::connection(config('waffle.storage.connection'));
     }
 }

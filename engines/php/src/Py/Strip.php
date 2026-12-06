@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\Py;
+namespace Waffle\Py;
 
 /**
  * Python str.strip() (no arguments): removes the characters for which str.isspace() is true

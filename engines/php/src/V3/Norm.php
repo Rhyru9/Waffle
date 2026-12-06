@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\V3;
+namespace Waffle\V3;
 
-use Wafer\Py\Dialect;
-use Wafer\Py\Lower;
-use Wafer\Py\Preg;
-use Wafer\Py\UrlQuote;
-use Wafer\Py\Utf8;
+use Waffle\Py\Dialect;
+use Waffle\Py\Lower;
+use Waffle\Py\Preg;
+use Waffle\Py\UrlQuote;
+use Waffle\Py\Utf8;
 
 /**
  * contoh.norm() (the normaliser v3 imports as `base.norm`):

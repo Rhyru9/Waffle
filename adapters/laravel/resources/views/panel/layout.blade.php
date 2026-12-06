@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
-<title>@yield('title', 'Panel') · Wafer WAF</title>
-<link rel="icon" type="image/png" href="{{ route('wafer.favicon') }}">
+<title>@yield('title', 'Panel') · Waffle WAF</title>
+<link rel="icon" type="image/png" href="{{ route('waffle.favicon') }}">
 <style>
 /* ==========================================================================
-   Wafer · sistem desain panel
+   Waffle · sistem desain panel
    Satu blok CSS inline: tanpa build step, tanpa CDN, tanpa font eksternal.
    Bahasa visual:
    - kanvas hangat + aksen teal; semantik tetap: amber = dicatat/shadow, rose = diblokir, hijau = baik
@@ -607,7 +607,7 @@ body { margin: 0; }
 </head>
 <body>
 @php
-  $mode = $waferMode ?? 'shadow';
+  $mode = $waffleMode ?? 'shadow';
   $modeLabels = ['off' => 'Nonaktif', 'shadow' => 'Shadow', 'enforce' => 'Enforce'];
   $modeHelp = [
       'off' => 'Firewall tidak memeriksa request.',
@@ -616,15 +616,15 @@ body { margin: 0; }
   ];
   $modeIcon = ['off' => 'power', 'shadow' => 'eye', 'enforce' => 'shield-check'];
   $modeBar = [
-      'off' => ['Wafer nonaktif:', 'tidak ada request yang diperiksa.', 'Aktifkan'],
+      'off' => ['Waffle nonaktif:', 'tidak ada request yang diperiksa.', 'Aktifkan'],
       'shadow' => ['Mode shadow:', 'hanya mencatat, tidak ada request yang diblokir.', 'Ubah mode'],
       'enforce' => ['Mode enforce:', 'request di atas ambang diblokir dan IP berulang dapat di-ban.', 'Tinjau pengaturan'],
   ];
   $nav = [
-      ['wafer.dashboard', 'wafer.dashboard', 'Ringkasan', 'grid'],
-      ['wafer.events', 'wafer.event*', 'Event', 'list'],
-      ['wafer.bans', 'wafer.ban*', 'Ban IP', 'ban'],
-      ['wafer.settings', 'wafer.settings*', 'Pengaturan', 'sliders'],
+      ['waffle.dashboard', 'waffle.dashboard', 'Ringkasan', 'grid'],
+      ['waffle.events', 'waffle.event*', 'Event', 'list'],
+      ['waffle.bans', 'waffle.ban*', 'Ban IP', 'ban'],
+      ['waffle.settings', 'waffle.settings*', 'Pengaturan', 'sliders'],
   ];
 @endphp
 <div class="wf">
@@ -659,46 +659,46 @@ body { margin: 0; }
 </svg>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{{ route('wafer.dashboard') }}" aria-label="Wafer, kembali ke ringkasan">
+    <a class="brand" href="{{ route('waffle.dashboard') }}" aria-label="Waffle, kembali ke ringkasan">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="{{ route('wafer.logo.light') }}">
-        <img class="brand-logo" src="{{ route('wafer.logo') }}" alt="" width="86" height="30">
+        <source media="(prefers-color-scheme: dark)" srcset="{{ route('waffle.logo.light') }}">
+        <img class="brand-logo" src="{{ route('waffle.logo') }}" alt="" width="133" height="30">
       </picture>
       <span class="brand-tag">WAF</span>
     </a>
     <nav class="nav" aria-label="Navigasi panel">
       @foreach ($nav as [$route, $match, $label, $icon])
-        <a href="{{ route($route) }}" @if (request()->routeIs($match)) aria-current="page" @endif>@include('wafer::panel.partials.icon', ['n' => $icon]){{ $label }}</a>
+        <a href="{{ route($route) }}" @if (request()->routeIs($match)) aria-current="page" @endif>@include('waffle::panel.partials.icon', ['n' => $icon]){{ $label }}</a>
       @endforeach
     </nav>
     <div class="topbar-right">
-      <a class="mode {{ $mode }}" href="{{ route('wafer.settings') }}" title="{{ $modeHelp[$mode] ?? '' }} Klik untuk mengubah mode.">
-        @include('wafer::panel.partials.icon', ['n' => $modeIcon[$mode] ?? 'eye'])
+      <a class="mode {{ $mode }}" href="{{ route('waffle.settings') }}" title="{{ $modeHelp[$mode] ?? '' }} Klik untuk mengubah mode.">
+        @include('waffle::panel.partials.icon', ['n' => $modeIcon[$mode] ?? 'eye'])
         <span>{{ $modeLabels[$mode] ?? $mode }}</span>
         <span class="sr-only">— {{ $modeHelp[$mode] ?? '' }}</span>
       </a>
     </div>
   </div>
 </header>
-<section class="modebar {{ $mode }}" aria-label="Mode Wafer">
+<section class="modebar {{ $mode }}" aria-label="Mode Waffle">
   <div class="modebar-in">
-    <span>@include('wafer::panel.partials.icon', ['n' => $modeIcon[$mode] ?? 'eye'])<strong>{{ $modeBar[$mode][0] ?? '' }}</strong> {{ $modeBar[$mode][1] ?? '' }}</span>
-    <a href="{{ route('wafer.settings') }}">{{ $modeBar[$mode][2] ?? 'Pengaturan' }} →</a>
+    <span>@include('waffle::panel.partials.icon', ['n' => $modeIcon[$mode] ?? 'eye'])<strong>{{ $modeBar[$mode][0] ?? '' }}</strong> {{ $modeBar[$mode][1] ?? '' }}</span>
+    <a href="{{ route('waffle.settings') }}">{{ $modeBar[$mode][2] ?? 'Pengaturan' }} →</a>
   </div>
 </section>
 <main id="main" tabindex="-1">
-  @if (session('wafer.status'))
-    <div class="flash" role="status" aria-live="polite">@include('wafer::panel.partials.icon', ['n' => 'check-circle']){{ session('wafer.status') }}</div>
+  @if (session('waffle.status'))
+    <div class="flash" role="status" aria-live="polite">@include('waffle::panel.partials.icon', ['n' => 'check-circle']){{ session('waffle.status') }}</div>
   @endif
   @yield('content')
 </main>
 <footer class="footer">
-  <span>Wafer · {{ $modeLabels[$mode] ?? $mode }}</span>
+  <span>Waffle · {{ $modeLabels[$mode] ?? $mode }}</span>
   <span>Panel ini hanya untuk pengelola. Jangan bagikan tautannya.</span>
 </footer>
 <nav class="tabbar" aria-label="Navigasi panel">
   @foreach ($nav as [$route, $match, $label, $icon])
-    <a href="{{ route($route) }}" @if (request()->routeIs($match)) aria-current="page" @endif>@include('wafer::panel.partials.icon', ['n' => $icon])<span>{{ $label }}</span></a>
+    <a href="{{ route($route) }}" @if (request()->routeIs($match)) aria-current="page" @endif>@include('waffle::panel.partials.icon', ['n' => $icon])<span>{{ $label }}</span></a>
   @endforeach
 </nav>
 </div>

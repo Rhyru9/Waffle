@@ -1,13 +1,13 @@
 <?php
 
-namespace Wafer\Laravel\Console;
+namespace Waffle\Laravel\Console;
 
 use Illuminate\Console\Command;
-use Wafer\Laravel\Engine;
+use Waffle\Laravel\Engine;
 
 final class CacheCommand extends Command
 {
-    protected $signature = 'wafer:cache {--clear}';
+    protected $signature = 'waffle:cache {--clear}';
 
     protected $description = 'Verifikasi dan kompilasi paket aturan ke cache (jalankan saat deploy)';
 

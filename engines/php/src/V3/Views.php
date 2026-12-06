@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Wafer\V3;
+namespace Waffle\V3;
 
-use Wafer\Py\Lower;
-use Wafer\Py\Preg;
-use Wafer\Py\Html;
-use Wafer\Py\Strip;
-use Wafer\Py\Utf8;
+use Waffle\Py\Lower;
+use Waffle\Py\Preg;
+use Waffle\Py\Html;
+use Waffle\Py\Strip;
+use Waffle\Py\Utf8;
 
 /**
  * The six views of deteksi_luas_v3.score_classes(), built exactly as v3 builds them:
