@@ -23,6 +23,14 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// Keys come from the untrusted document. A plain `target[key] = value` invokes the `__proto__` setter
+// and changes the object's prototype (the path/scheme/property then disappears from Object.keys).
+// defineProperty always creates an own, enumerable data property.
+function setOwn(target, key, value) {
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+  return value;
+}
+
 export function loadCatalog(doc) {
   if (!isObject(doc)) throw new Error("spesifikasi harus berupa objek");
   if (doc.swagger === "2.0") return loadCatalog(swagger2ToOpenapi(doc));
@@ -95,16 +103,16 @@ export function swagger2ToOpenapi(doc) {
   const paths = {};
   for (const [path, item] of Object.entries(isObject(doc.paths) ? doc.paths : {})) {
     if (!isObject(item)) continue;
-    paths[path] = {};
+    const entry = setOwn(paths, path, {});
     for (const method of METHODS) {
       const op = item[method];
       if (!isObject(op)) continue;
       const parameters = [];
       const content = {};
-      for (const entry of [...(Array.isArray(item.parameters) ? item.parameters : []), ...(Array.isArray(op.parameters) ? op.parameters : [])]) {
-        const param = followRefs(lookup, entry, "parameters");
+      for (const parameter of [...(Array.isArray(item.parameters) ? item.parameters : []), ...(Array.isArray(op.parameters) ? op.parameters : [])]) {
+        const param = followRefs(lookup, parameter, "parameters");
         if (param === null) {
-          parameters.push({ $ref: entry.$ref }); // dangling: matchNamed answers "unknown", not "undocumented"
+          parameters.push({ $ref: parameter.$ref }); // dangling: matchNamed answers "unknown", not "undocumented"
           continue;
         }
         if (!isObject(param)) continue;
@@ -112,12 +120,12 @@ export function swagger2ToOpenapi(doc) {
           content["application/json"] = { schema: param.schema || {} };
         } else if (param.in === "formData") {
           content["application/x-www-form-urlencoded"] ??= { schema: { type: "object", properties: {}, additionalProperties: false } };
-          content["application/x-www-form-urlencoded"].schema.properties[param.name] = param;
+          setOwn(content["application/x-www-form-urlencoded"].schema.properties, param.name, param);
         } else if (["query", "path", "header"].includes(param.in)) {
           parameters.push({ name: param.name, in: param.in, style: param.style });
         }
       }
-      paths[path][method] = {
+      entry[method] = {
         operationId: op.operationId,
         parameters,
         requestBody: Object.keys(content).length ? { content } : undefined,
@@ -127,7 +135,7 @@ export function swagger2ToOpenapi(doc) {
   const securitySchemes = {};
   for (const [key, scheme] of Object.entries(isObject(doc.securityDefinitions) ? doc.securityDefinitions : {})) {
     // Swagger 2 spells basic authentication type "basic"; OpenAPI 3 spells it http
-    securitySchemes[key] = isObject(scheme) && scheme.type === "basic" ? { type: "http" } : scheme;
+    setOwn(securitySchemes, key, isObject(scheme) && scheme.type === "basic" ? { type: "http" } : scheme);
   }
   const basePath = typeof doc.basePath === "string" ? doc.basePath : "";
   return {

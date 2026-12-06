@@ -71,6 +71,25 @@ test("swagger2ToOpenapi: shape of the converted document", () => {
   assert.equal(doc.paths["/a"].get.requestBody.content["application/x-www-form-urlencoded"].schema.additionalProperties, false);
 });
 
+test("swagger2ToOpenapi: __proto__ keys stay own properties and do not change prototypes", () => {
+  // JSON.parse creates an own "__proto__" data property; an object literal would set the prototype instead.
+  const paths = JSON.parse('{"/a":{"post":{"parameters":[{"name":"__proto__","in":"formData","type":"string"}]}},"__proto__":{"get":{"operationId":"proto"}}}');
+  const securityDefinitions = JSON.parse('{"__proto__":{"type":"apiKey","in":"header","name":"X-Key"}}');
+  const doc = swagger2ToOpenapi({ swagger: "2.0", securityDefinitions, paths });
+
+  assert.equal(Object.getPrototypeOf(doc.paths), Object.prototype, "paths prototype must not be replaced");
+  assert.ok(Object.hasOwn(doc.paths, "__proto__"), "a path named __proto__ must be an own property");
+  assert.equal(doc.paths["__proto__"].get.operationId, "proto");
+
+  const schemes = doc.components.securitySchemes;
+  assert.equal(Object.getPrototypeOf(schemes), Object.prototype);
+  assert.ok(Object.hasOwn(schemes, "__proto__"));
+
+  const properties = doc.paths["/a"].post.requestBody.content["application/x-www-form-urlencoded"].schema.properties;
+  assert.equal(Object.getPrototypeOf(properties), Object.prototype);
+  assert.ok(Object.hasOwn(properties, "__proto__"));
+});
+
 test("OpenAPI 3: components.parameters and requestBodies are followed, media types are matched loosely", () => {
   const catalog = loadCatalog({
     openapi: "3.0.3",
