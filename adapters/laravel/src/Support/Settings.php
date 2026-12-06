@@ -107,6 +107,9 @@ final class Settings
                 return filter_var($value, FILTER_VALIDATE_BOOL);
             case 'list':
                 $items = is_array($value) ? $value : preg_split('/[\s,]+/', (string) $value);
+                if (! is_array($items)) {
+                    throw new \InvalidArgumentException("{$key} tidak bisa dipisah");
+                }
 
                 return array_values(array_unique(array_filter(array_map('trim', $items), 'strlen')));
         }

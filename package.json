@@ -1,6 +1,6 @@
 {
   "name": "@waffle/rules",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Aturan penanda parameter untuk riset. Bukan WAF.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test engines/js/test/*.test.js"
+    "test": "node --test \"engines/js/test/**/*.test.js\""
   },
   "engines": {
     "node": ">=20"

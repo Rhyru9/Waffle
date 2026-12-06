@@ -141,6 +141,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 | `waffle:unban {ip/cidr}` | cabut ban + nolkan reputasi (IPv6: seluruh /64) |
 | `waffle:prune --days=` | hapus event lama; jadwalkan harian |
 | `waffle:hash-password` | buat hash untuk `WAFFLE_PASSWORD_HASH` (panel auth) |
+| `waffle:doctor` | cetak PHP/PCRE/bitness/JIT dan uji kompilasi semua aturan |
 
 ## Penyimpanan
 

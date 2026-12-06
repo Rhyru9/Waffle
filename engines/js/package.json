@@ -1,6 +1,6 @@
 {
   "name": "@waffle/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Mesin inspeksi untuk paket aturan waffle. Bukan WAF.",
@@ -17,7 +17,7 @@
     "test": "node --test test/*.test.js"
   },
   "peerDependencies": {
-    "@waffle/rules": "0.1.0"
+    "@waffle/rules": "0.1.1"
   },
   "peerDependenciesMeta": {
     "@waffle/rules": {

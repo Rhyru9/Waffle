@@ -14,7 +14,7 @@ cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#instalasi)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#mesin-php-dan-javascript)
-[![Versi](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Versi](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -302,6 +302,7 @@ Kunci penting di `config/waffle.php`: `block_threshold` (bawaan 4), `detect_thre
 | `waffle:unban {ip}` | Cabut ban dan nolkan reputasi (IPv6: seluruh /64). |
 | `waffle:prune --days=` | Hapus event lebih lama dari N hari; jadwalkan harian. |
 | `waffle:hash-password` | Buat hash untuk `WAFFLE_PASSWORD_HASH`. |
+| `waffle:doctor` | PHP/PCRE/bitness/JIT + kompilasi semua aturan (untuk laporan dukungan). |
 
 ## Mesin PHP dan JavaScript
 
@@ -373,6 +374,9 @@ Apa yang dibuktikan dan apa yang tidak: **[docs/COVERAGE.md](docs/COVERAGE.md)**
 - **Celah aturan yang diketahui.** `ldapi.ldap_composite` tidak menyala pada operator tanpa kurung pembuka; payload
   tetap terdeteksi kelas lain dengan skor lebih rendah. `redirect.redir_scheme` berjalan pada view `n`, jadi `data:`
   di parameter apa pun terhitung redirect.
+- **Windows/PCRE.** Butuh PHP **64-bit** dan PCRE2 >= 10.23. Bila `pola gagal dikompilasi`, jalankan
+  `php artisan waffle:doctor`; 0.1.1 otomatis mencoba translasi compact, dan `pcre.jit=0` adalah workaround
+  bila build PCRE2 menolak pola besar.
 
 Angka performa dan batas lengkap: [docs/COVERAGE.md](docs/COVERAGE.md).
 

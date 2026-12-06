@@ -13,15 +13,42 @@ jobs:
             import { readFile } from "node:fs/promises";
             const pack = JSON.parse(await readFile("pack.json", "utf8"));
             const npm = JSON.parse(await readFile("package.json", "utf8"));
-            const composer = JSON.parse(await readFile("composer.json", "utf8"));
             const core = JSON.parse(await readFile("engines/js/package.json", "utf8"));
-            if (new Set([pack.version, npm.version, composer.version, core.version]).size !== 1) {
+            if (new Set([pack.version, npm.version, core.version]).size !== 1) {
               throw new Error("versi tidak sama");
             }
             if (npm.private !== true || core.private !== true) {
               throw new Error("paket masih private");
             }
           '
+  platform:
+    # Windows and macOS hide case/path and PCRE limits that Linux CI does not.
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            php: "8.2"
+          - os: windows-latest
+            php: "8.3"
+          - os: macos-latest
+            php: "8.3"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: composer metadata and platform requirements
+        run: |
+          composer validate --strict
+          composer install --no-interaction --no-progress --prefer-dist
+          composer check-platform-reqs
+      - run: composer test
+      - run: npm test
   locks:
     # pack.json is the source of truth. No Python and no v3 are needed to add or change a rule.
     runs-on: ubuntu-latest
@@ -98,6 +125,21 @@ jobs:
         with:
           php-version: "8.2"
           extensions: mbstring
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: composer test
+      - run: npm test
+  jit-off:
+    # JIT is an optimization; the engine must give the same answers without it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring
+          ini-values: pcre.jit=0
       - uses: actions/setup-node@v4
         with:
           node-version: 22

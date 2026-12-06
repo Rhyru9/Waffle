@@ -214,7 +214,7 @@ final class Dialect
     }
 
     /** Pattern body (no delimiters) for use with the /u modifier. */
-    public static function toPcre(string $pattern): string
+    public static function toPcre(string $pattern, bool $compact = false): string
     {
         $in = self::inline();
         $word = "(?&PYW)";
@@ -238,7 +238,10 @@ final class Dialect
                 if ($inClass) {
                     $out .= str_contains("wWdDsS", $e) ? $in[$e] : "\\" . $e;
                 } elseif ($e === "w") {
-                    if (!self::noZeroQuantifier($pattern[$i + 2] ?? "") || ($pattern[$i + 2] ?? "") === "+") {
+                    // $compact defines \w once (subroutine) even for \w+, so a pattern that also needs \b does not
+                    // carry the ~12 KB class twice. The normal form is faster for repeated \w; the loader falls
+                    // back to this one when a PCRE build rejects the larger compiled pattern (seen on Windows).
+                    if (! $compact && (! self::noZeroQuantifier($pattern[$i + 2] ?? "") || ($pattern[$i + 2] ?? "") === "+")) {
                         $out .= "[" . $in["w"] . "]";
                     } else {
                         $out .= $word;
@@ -301,9 +304,9 @@ final class Dialect
      * Wraps a v3 (Python re) pattern in /.../u after translating it to PCRE, escaping only slashes that are
      * not already escaped.
      */
-    public static function delimit(string $pattern): string
+    public static function delimit(string $pattern, bool $compact = false): string
     {
-        $pattern = self::toPcre($pattern);
+        $pattern = self::toPcre($pattern, $compact);
         $out = "";
         $length = strlen($pattern);
         for ($i = 0; $i < $length; $i++) {
@@ -317,11 +320,17 @@ final class Dialect
         return "/" . $out . "/u";
     }
 
-    /** True if the pattern compiles exactly as the loader will compile it (used by tools that check a pattern before adding it). */
+    /** True if the pattern compiles exactly as the loader will compile it (normal or compact fallback). */
     public static function compiles(string $pattern): bool
     {
         try {
-            return @preg_match(self::delimit($pattern), "") !== false;
+            foreach ([false, true] as $compact) {
+                if (@preg_match(self::delimit($pattern, $compact), "") !== false) {
+                    return true;
+                }
+            }
+
+            return false;
         } catch (\RuntimeException) {
             return false; // a construct the translator refuses does not compile either
         }
@@ -330,10 +339,15 @@ final class Dialect
     /** Compiled /.../u for a v3 (Python re) pattern; throws if it does not compile. */
     public static function compile(string $pattern, string $what): string
     {
-        $rx = self::delimit($pattern);
-        if (@preg_match($rx, "") === false) {
-            throw new \RuntimeException("pola gagal dikompilasi: {$what}");
+        $errors = [];
+        foreach ([false, true] as $compact) {
+            $rx = self::delimit($pattern, $compact);
+            if (@preg_match($rx, "") !== false) {
+                return $rx;
+            }
+            $errors[] = ($compact ? "compact" : "normal") . ": " . preg_last_error_msg();
         }
-        return $rx;
+
+        throw new \RuntimeException("pola gagal dikompilasi: {$what} (" . implode("; ", $errors) . ")");
     }
 }

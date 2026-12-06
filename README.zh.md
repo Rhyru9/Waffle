@@ -14,7 +14,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#安装)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-与-javascript-引擎)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -300,6 +300,7 @@ Basic 认证带有暴力破解限制（`WAFFLE_AUTH_MAX_ATTEMPTS`，默认每个
 | `waffle:unban {ip}` | 解除封禁并清零信誉（IPv6：整个 /64）。 |
 | `waffle:prune --days=` | 删除超过 N 天的事件；建议每日调度。 |
 | `waffle:hash-password` | 为 `WAFFLE_PASSWORD_HASH` 生成哈希。 |
+| `waffle:doctor` | 检查 PHP/PCRE/位数/JIT 并编译全部规则（供支持诊断）。 |
 
 ## PHP 与 JavaScript 引擎
 
@@ -367,6 +368,8 @@ composer test     # PHP：10 个阶段（fixture、原始字节、PCRE、方言�
   而不是返回“不匹配”。请捕获并拦截/隔离。
 - **已知规则缺口。** `ldapi.ldap_composite` 对没有左括号的操作符不会触发；该 payload 仍会被其他类别以较低分数
   捕获。`redirect.redir_scheme` 在视图 `n` 上运行，因此任何参数中的 `data:` 都会被计为开放重定向。
+- **Windows/PCRE。** 需要 **64 位** PHP 和 PCRE2 >= 10.23。若模式编译失败，请运行 `php artisan waffle:doctor`；
+  0.1.1 会自动尝试紧凑翻译，若 PCRE2 构建拒绝大型模式，可临时设置 `pcre.jit=0`。
 
 完整性能数据与限制：[docs/COVERAGE.md](docs/COVERAGE.md)。
 

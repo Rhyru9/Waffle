@@ -7,8 +7,9 @@ import { loadPack } from "../src/pack/load.js";
 import { root } from "./helpers/badpack.js";
 
 test("the real pack loads: 21 classes, every rule compiled, the redirect gate compiled", async () => {
+  const manifest = JSON.parse(await readFile(join(root, "pack.json"), "utf8"));
   const pack = await loadPack(root);
-  assert.equal(pack.version, "0.1.0");
+  assert.equal(pack.version, manifest.version);
   assert.equal(pack.threshold, 3);
   assert.equal(pack.classes.length, 21);
   let rules = 0;
@@ -21,7 +22,7 @@ test("the real pack loads: 21 classes, every rule compiled, the redirect gate co
     }
   }
   let listed = 0;
-  for (const entry of JSON.parse(await readFile(join(root, "pack.json"), "utf8")).classes) {
+  for (const entry of manifest.classes) {
     listed += JSON.parse(await readFile(join(root, entry.file), "utf8")).rules.length;
   }
   assert.equal(rules, listed);

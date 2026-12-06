@@ -14,7 +14,7 @@ JSON, cookie, выбранные заголовки и сегменты пути
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#установка)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#движки-php-и-javascript)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -310,6 +310,7 @@ IP) и требование HTTPS вне `local`/`testing`. Если в прил
 | `waffle:unban {ip}` | Снять блокировку и обнулить репутацию (IPv6: весь /64). |
 | `waffle:prune --days=` | Удалить события старше N дней; запускать ежедневно. |
 | `waffle:hash-password` | Создать хеш для `WAFFLE_PASSWORD_HASH`. |
+| `waffle:doctor` | PHP/PCRE/разрядность/JIT и компиляция всех правил (для диагностики). |
 
 ## Движки PHP и JavaScript
 
@@ -382,6 +383,9 @@ composer test     # PHP: 10 этапов (фикстуры, сырые байт�
 - **Известные пробелы правил.** `ldapi.ldap_composite` не срабатывает на операторах без открывающей скобки; payload
   всё равно ловится другим классом с меньшей оценкой. `redirect.redir_scheme` работает на представлении `n`,
   поэтому `data:` в любом параметре считается перенаправлением.
+- **Windows/PCRE.** Нужен **64-битный** PHP и PCRE2 >= 10.23. Если шаблон не компилируется, запустите
+  `php artisan waffle:doctor`; 0.1.1 автоматически пробует компактный перевод, а `pcre.jit=0` — обходной
+  путь, если сборка PCRE2 отвергает большой шаблон.
 
 Полные цифры производительности и ограничения: [docs/COVERAGE.md](docs/COVERAGE.md).
 

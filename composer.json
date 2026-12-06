@@ -17,9 +17,11 @@
         "issues": "https://github.com/Rhyru9/Waffle/issues",
         "source": "https://github.com/Rhyru9/Waffle"
     },
-    "version": "0.1.0",
     "require": {
         "php": ">=8.2",
+        "php-64bit": "*",
+        "ext-pcre": "*",
+        "ext-json": "*",
         "ext-mbstring": "*"
     },
     "suggest": {
@@ -44,6 +46,7 @@
             "php engines/php/test/raw.php",
             "php engines/php/test/pcre.php",
             "php engines/php/test/dialect.php",
+            "php engines/php/test/compact.php",
             "php engines/php/test/unwrap.php",
             "php engines/php/test/badpacks.php",
             "php engines/php/test/schema.php",

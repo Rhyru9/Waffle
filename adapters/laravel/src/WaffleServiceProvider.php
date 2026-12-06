@@ -114,6 +114,7 @@ final class WaffleServiceProvider extends ServiceProvider
                 Console\UnbanCommand::class,
                 Console\PruneCommand::class,
                 Console\CacheCommand::class,
+                Console\DoctorCommand::class,
                 Console\StatusCommand::class,
                 Console\HashPasswordCommand::class,
             ]);

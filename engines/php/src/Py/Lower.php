@@ -53,7 +53,7 @@ final class Lower
 
     public static function lower(string $value): string
     {
-        if (preg_match('/[^\x00-\x7f]/', $value) !== 1) {
+        if (! Preg::matches('/[^\x00-\x7f]/', $value, 'lower:ascii')) {
             return strtolower($value);
         }
         $cps = [];

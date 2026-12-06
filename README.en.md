@@ -14,7 +14,7 @@ rules across 21 classes, run by two engines (PHP and JS) proven to produce ident
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#installation)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-and-javascript-engines)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](pack.json)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -308,6 +308,7 @@ Important keys in `config/waffle.php`: `block_threshold` (default 4), `detect_th
 | `waffle:unban {ip}` | Lift a ban and reset reputation (IPv6: the whole /64). |
 | `waffle:prune --days=` | Delete events older than N days; schedule daily. |
 | `waffle:hash-password` | Create a hash for `WAFFLE_PASSWORD_HASH`. |
+| `waffle:doctor` | PHP/PCRE/bitness/JIT and compile all rules (support report). |
 
 ## PHP and JavaScript engines
 
@@ -379,6 +380,9 @@ What is proven and what is not: **[docs/COVERAGE.md](docs/COVERAGE.md)**.
 - **Known rule gaps.** `ldapi.ldap_composite` does not fire on operators without an opening parenthesis; the payload
   is still caught by another class with a lower score. `redirect.redir_scheme` runs on view `n`, so `data:` in any
   parameter counts as a redirect.
+- **Windows/PCRE.** Requires **64-bit** PHP and PCRE2 >= 10.23. If a pattern fails to compile, run
+  `php artisan waffle:doctor`; 0.1.1 retries a compact translation automatically, and `pcre.jit=0` is the
+  workaround when the PCRE2 build rejects a large pattern.
 
 Full performance numbers and limits: [docs/COVERAGE.md](docs/COVERAGE.md).
 
