@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Wafer\Laravel\Engine;
 use Wafer\Laravel\Support\BanList;
 use Wafer\Laravel\State\StateStore;
@@ -45,6 +46,26 @@ final class PanelController extends Controller
             'recent' => (clone $events)->orderByDesc('id')->limit(10)->get(),
             'activeIps' => $this->bans->activeQuery()->pluck('ip')->flip(),
             'wouldBlock' => (clone $events)->whereIn('would', ['block', 'ban'])->count(),
+        ]);
+    }
+
+    /** Logo panel disajikan dari paket, tanpa langkah vendor:publish. */
+    public function logo(): BinaryFileResponse
+    {
+        return $this->image('logo.png');
+    }
+
+    /** Varian terang untuk mode gelap (prefers-color-scheme: dark). */
+    public function logoLight(): BinaryFileResponse
+    {
+        return $this->image('logo-light.png');
+    }
+
+    private function image(string $file): BinaryFileResponse
+    {
+        return response()->file(dirname(__DIR__, 5).'/assets/'.$file, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 

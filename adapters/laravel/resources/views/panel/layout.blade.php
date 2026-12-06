@@ -94,10 +94,7 @@ body { margin: 0; }
 .wf .topbar-in { max-width: 1240px; margin: 0 auto; min-height: var(--topbar-h); padding: 0 28px; display: flex; align-items: center; gap: 24px; }
 .wf .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text-primary); font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
 .wf .brand:hover { text-decoration: none; }
-.wf .brand-mark { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--accent-ink);
-  background: var(--accent-strong); /* fallback untuk browser tanpa color-mix() */
-  background: linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
-.wf .brand-mark .ic { width: 19px; height: 19px; stroke-width: 2; }
+.wf .brand-logo { display: block; height: 30px; width: auto; }
 .wf .brand-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--text-secondary);
   border: 1px solid var(--line-strong); padding: 1px 7px; border-radius: 999px; }
 .wf .nav { display: flex; gap: 4px; align-items: center; }
@@ -662,8 +659,10 @@ body { margin: 0; }
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="{{ route('wafer.dashboard') }}" aria-label="Wafer, kembali ke ringkasan">
-      <span class="brand-mark">@include('wafer::panel.partials.icon', ['n' => 'shield-check'])</span>
-      <span>Wafer</span>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="{{ route('wafer.logo.light') }}">
+        <img class="brand-logo" src="{{ route('wafer.logo') }}" alt="" width="86" height="30">
+      </picture>
       <span class="brand-tag">WAF</span>
     </a>
     <nav class="nav" aria-label="Navigasi panel">

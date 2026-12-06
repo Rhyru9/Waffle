@@ -1,5 +1,12 @@
 # Wafer
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
+    <img src="assets/logo.png" alt="Wafer" width="360">
+  </picture>
+</p>
+
 **WAF parameter-level untuk PHP dan JavaScript.** Wafer memeriksa setiap parameter request — query, form, JSON,
 cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 251 aturan dalam
 21 kelas, dijalankan oleh dua mesin (PHP dan JS) yang diuji memberi keputusan identik.

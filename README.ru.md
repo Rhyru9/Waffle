@@ -1,5 +1,12 @@
 # Wafer
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
+    <img src="assets/logo.png" alt="Wafer" width="360">
+  </picture>
+</p>
+
 **WAF уровня параметров для PHP и JavaScript.** Wafer проверяет каждый параметр запроса — строку запроса, форму,
 JSON, cookie, выбранные заголовки и сегменты пути — и возвращает класс атаки, оценку и сработавшие семейства правил.
 251 правило в 21 классе, два движка (PHP и JS), протестированные на идентичность решений.

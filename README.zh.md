@@ -1,5 +1,12 @@
 # Wafer
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
+    <img src="assets/logo.png" alt="Wafer" width="360">
+  </picture>
+</p>
+
 **面向 PHP 与 JavaScript 的参数级 WAF。** Wafer 检查每一个请求参数——查询字符串、表单、JSON、Cookie、指定请求头和
 路径段——并给出攻击类别、分数以及命中的规则族。21 个类别共 251 条规则，由两套引擎（PHP 与 JS）执行，并经过测试
 保证两者的判定完全一致。

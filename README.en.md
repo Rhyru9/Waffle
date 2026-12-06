@@ -1,5 +1,12 @@
 # Wafer
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-light.png">
+    <img src="assets/logo.png" alt="Wafer" width="360">
+  </picture>
+</p>
+
 **Parameter-level WAF for PHP and JavaScript.** Wafer inspects every request parameter — query, form, JSON, cookies,
 selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 251
 rules across 21 classes, run by two engines (PHP and JS) proven to produce identical decisions.
