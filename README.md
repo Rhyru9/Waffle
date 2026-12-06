@@ -13,6 +13,8 @@ cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, 
 [Instalasi](#instalasi) · [Mulai cepat](#mulai-cepat-laravel) · [Integrasi Laravel](#integrasi-laravel) ·
 [Panel](#panel) · [Dokumentasi](#dokumentasi) · [Keamanan](SECURITY.md)
 
+**Bahasa Indonesia** · [English](README.en.md) · [中文](README.zh.md) · [Русский](README.ru.md)
+
 ---
 
 ## Apa ini
