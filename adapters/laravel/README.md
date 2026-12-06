@@ -25,12 +25,27 @@ semua dicatat, tidak ada yang diblokir.
 
 ## Panel
 
-`/waf` (ubah lewat `panel.path`). Bawaan hanya terbuka di environment `local`. Untuk produksi definisikan Gate:
+`/waf` (ubah lewat `panel.path`). Bawaan hanya terbuka di environment `local`. Untuk produksi, pilih salah satu:
+
+**Basic auth dari `.env`** (tanpa tabel user):
+
+```dotenv
+WAFER_AUTH=true
+WAFER_USER=admin
+WAFER_PASSWORD_HASH='$2y$12$...'
+```
+
+Buat hash dengan `php artisan wafer:hash-password`, lalu `php artisan config:cache`. Panduan lengkap, checklist
+produksi, dan troubleshooting ada di **[AUTH.md](AUTH.md)**.
+
+**Gate Laravel** (bila aplikasi punya user/role):
 
 ```php
 // app/Providers/AppServiceProvider.php, method boot()
 Gate::define('viewWafer', fn ($user) => $user->is_admin);
 ```
+
+Keduanya bisa dipakai bersama: Basic auth harus lolos, lalu Gate host juga harus mengizinkan.
 
 Isi: ringkasan 24 jam (request, ditandai, diblokir, ban aktif, grafik per jam, kelas serangan, IP teratas), daftar
 event dengan filter, detail temuan per parameter, ban/cabut ban manual, dan pengaturan (mode, ambang, reputasi,
@@ -125,6 +140,7 @@ Untuk memasang hanya di route tertentu: `WAFER_GLOBAL=false`, lalu pakai middlew
 | `wafer:ban {ip/cidr} --minutes= --reason=` | ban manual (kosong = permanen) |
 | `wafer:unban {ip/cidr}` | cabut ban + nolkan reputasi (IPv6: seluruh /64) |
 | `wafer:prune --days=` | hapus event lama; jadwalkan harian |
+| `wafer:hash-password` | buat hash untuk `WAFER_PASSWORD_HASH` (panel auth) |
 
 ## Penyimpanan
 

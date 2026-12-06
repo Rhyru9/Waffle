@@ -17,6 +17,7 @@ final class Extractor
     /** @var list<array{location:string,name:string,value:string}> */
     private array $items = [];
 
+    /** @param array<string,mixed> $settings */
     public function __construct(private array $settings)
     {
     }
@@ -63,6 +64,7 @@ final class Extractor
         return $this->items;
     }
 
+    /** @return array<string,mixed> */
     private function json(Request $request): array
     {
         $content = $request->getContent();
@@ -78,6 +80,7 @@ final class Extractor
         return $data;
     }
 
+    /** @param array<int,string> $skip */
     private function walk(string $location, string $prefix, mixed $value, array $skip, int $depth): void
     {
         if (is_array($value)) {

@@ -117,7 +117,26 @@ return [
         'enabled' => true,
         'path' => 'waf',
         'middleware' => ['web'],
-        // Akses diatur oleh Gate 'viewWafer'. Bawaan: hanya environment local. Definisikan Gate sendiri untuk produksi.
+        // Akses diatur oleh Gate 'viewWafer' (bawaan: hanya environment local).
+        // Untuk produksi tanpa tabel user, aktifkan auth Basic berbasis .env di bawah.
+        'auth' => [
+            // true = panel meminta HTTP Basic auth. false = kembali ke Gate 'viewWafer' saja.
+            'enabled' => env('WAFER_AUTH', false),
+            'username' => env('WAFER_USER'),
+            // Pilih SALAH SATU. password_hash lebih baik; password polos hanya untuk kemudahan.
+            'password' => env('WAFER_PASSWORD'),
+            'password_hash' => env('WAFER_PASSWORD_HASH'),
+            'realm' => env('WAFER_AUTH_REALM', 'Wafer panel'),
+            // Brute-force: maksimal percobaan gagal per subjek IP (IPv6 per prefix) dalam jendela decay_seconds.
+            'max_attempts' => env('WAFER_AUTH_MAX_ATTEMPTS', 10),
+            'decay_seconds' => env('WAFER_AUTH_DECAY_SECONDS', 60),
+            // Wajib HTTPS. Bawaan: true kecuali local/testing. Di staging/produksi pakai TLS.
+            // Di belakang proxy TLS, pastikan TrustProxies Laravel benar atau set false secara sadar.
+            'require_https' => env(
+                'WAFER_AUTH_REQUIRE_HTTPS',
+                ! in_array(strtolower((string) env('APP_ENV', 'production')), ['local', 'testing'], true),
+            ),
+        ],
     ],
 
     'response' => [

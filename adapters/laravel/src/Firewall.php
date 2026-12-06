@@ -184,6 +184,7 @@ final class Firewall
         return new Verdict($action, $reason, $score, $top['class'] ?? null, $findings, $eventId, $would, $banId, $status);
     }
 
+    /** @param array<string,mixed> $s */
     private function excluded(Request $request, string $ip, array $s): bool
     {
         $path = ltrim($request->path(), '/');
@@ -199,6 +200,11 @@ final class Firewall
         return IpRanges::contains($ip, IpRanges::expand($s['except']['ips'] ?? []));
     }
 
+    /**
+     * @param array<string,mixed> $item
+     * @param array<int,string> $rules
+     * @return array<string,mixed>
+     */
     private function finding(array $item, string $class, int $score, array $rules, int $snippet): array
     {
         $value = $item['value'];
@@ -214,6 +220,10 @@ final class Firewall
         ];
     }
 
+    /**
+     * @param array<string,mixed>|null $top
+     * @param array<int,array<string,mixed>> $findings
+     */
     private function record(Request $request, ClientIp $client, string $action, string $mode, ?string $would, ?array $top, int $score, array $findings, float $rep): ?int
     {
         try {

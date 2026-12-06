@@ -2,6 +2,7 @@
 
 namespace Wafer\Laravel\Http\Controllers;
 
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -43,13 +44,14 @@ final class PanelController extends Controller
                 ->groupBy('ip')->orderByDesc('n')->limit(10)->get(),
             'recent' => (clone $events)->orderByDesc('id')->limit(10)->get(),
             'activeIps' => $this->bans->activeQuery()->pluck('ip')->flip(),
+            'wouldBlock' => (clone $events)->whereIn('would', ['block', 'ban'])->count(),
         ]);
     }
 
     public function events(Request $request): View
     {
         $q = $this->db()->table('wafer_events')->orderByDesc('id');
-        foreach (['ip', 'class', 'action'] as $filter) {
+        foreach (['ip', 'class', 'action', 'would'] as $filter) {
             if ($request->filled($filter)) {
                 $q->where($filter, (string) $request->query($filter));
             }
@@ -57,17 +59,22 @@ final class PanelController extends Controller
 
         return view('wafer::panel.events', [
             'events' => $q->paginate(50)->withQueryString(),
-            'filters' => $request->only(['ip', 'class', 'action']),
+            'filters' => $request->only(['ip', 'class', 'action', 'would']),
+            'classes' => $this->db()->table('wafer_events')->whereNotNull('class')
+                ->distinct()->orderBy('class')->pluck('class'),
         ]);
     }
 
     public function event(int $id, StateStore $state): View
     {
         $event = $this->db()->table('wafer_events')->find($id) ?? abort(404);
+        $decoded = json_decode($event->findings, true);
+        // findings ditulis Wafer sebagai array; data lama/rusak tidak boleh membuat halaman 500.
+        $findings = is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
 
         return view('wafer::panel.event', [
             'event' => $event,
-            'findings' => json_decode($event->findings, true) ?: [],
+            'findings' => $findings,
             'subject' => $subject = $this->subject($event->ip),
             'ban' => $this->bans->active($event->ip, $subject),
             'reputation' => $state->reputation($subject, (int) $this->settings->get('reputation.half_life', 600)),
@@ -116,10 +123,23 @@ final class PanelController extends Controller
 
     public function settings(Engine $engine): View
     {
+        $wouldBlock = $this->db()->table('wafer_events')
+            ->where('created_at', '>=', now()->subDay())
+            ->whereIn('would', ['block', 'ban'])->count();
+
+        $s = $this->settings->all();
+        // Jangan pernah mengirim kredensial panel ke view, meskipun view tidak mencetaknya.
+        // Guard tipe: config yang salah bentuk tidak boleh membuat halaman Pengaturan fatal.
+        if (is_array($s['panel'] ?? null)) {
+            unset($s['panel']['auth']);
+        }
+
         return view('wafer::panel.settings', [
-            's' => $this->settings->all(),
+            's' => $s,
             'overrides' => $this->settings->overrides(),
             'packThreshold' => $engine->threshold(),
+            // Pratinjau dampak enforce dari 24 jam terakhir; hanya ditampilkan bila ada.
+            'wouldBlock' => $wouldBlock > 0 ? $wouldBlock : null,
         ]);
     }
 
@@ -169,7 +189,7 @@ final class PanelController extends Controller
         return str_contains($norm, '/') ? $norm : IpRanges::subject($norm, (int) $this->settings->get('client_ip.ipv6_prefix', 64));
     }
 
-    private function db()
+    private function db(): ConnectionInterface
     {
         return DB::connection(config('wafer.storage.connection'));
     }

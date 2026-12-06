@@ -5,8 +5,10 @@ namespace Wafer\Laravel;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Wafer\Laravel\Http\Middleware\WaferFirewall;
+use Wafer\Laravel\Http\Middleware\WaferPanelAuth;
 use Wafer\Laravel\State\CacheState;
 use Wafer\Laravel\State\RedisState;
 use Wafer\Laravel\State\StateStore;
@@ -53,22 +55,53 @@ final class WaferServiceProvider extends ServiceProvider
         $this->loadViewsFrom(self::ROOT.'/resources/views', 'wafer');
         $this->loadMigrationsFrom(self::ROOT.'/database/migrations');
 
-        $this->app['router']->aliasMiddleware('wafer', WaferFirewall::class);
+        // Semua halaman panel butuh mode aktif untuk badge di header.
+        View::composer('wafer::panel.*', function ($view): void {
+            $view->with('waferMode', $this->app->make(Settings::class)->get('mode'));
+        });
+
+        /** @var \Illuminate\Routing\Router $router */
+        $router = $this->app->make('router');
+        $router->aliasMiddleware('wafer', WaferFirewall::class);
+        $router->aliasMiddleware('wafer.panel.auth', WaferPanelAuth::class);
+
         if (config('wafer.global_middleware', true)) {
             // Ditambahkan di AKHIR middleware global: setelah TrustProxies, sehingga $request->ip() sudah benar
             // di belakang load balancer, dan sebelum sesi/route sehingga request jahat tidak sampai ke aplikasi.
-            $this->app->make(Kernel::class)->pushMiddleware(WaferFirewall::class);
+            $kernel = $this->app->make(Kernel::class);
+            if ($kernel instanceof \Illuminate\Foundation\Http\Kernel) {
+                $kernel->pushMiddleware(WaferFirewall::class);
+            } else {
+                throw new \RuntimeException(
+                    'wafer: kernel HTTP tidak mendukung pushMiddleware; set WAFER_GLOBAL=false dan pasang middleware "wafer" secara manual.'
+                );
+            }
         }
 
         if (! Gate::has('viewWafer')) {
-            // Bawaan: hanya environment local. Produksi: Gate::define('viewWafer', fn ($user) => $user->isAdmin()).
-            Gate::define('viewWafer', fn ($user = null) => $this->app->environment('local'));
+            // Bawaan: hanya environment local, ATAU lolos Basic auth panel (WAFER_AUTH=true).
+            // Produksi tanpa WAFER_AUTH: tetap definisikan Gate sendiri, mis. $user->isAdmin().
+            Gate::define('viewWafer', function ($user = null) {
+                if (config('wafer.panel.auth.enabled')) {
+                    return (bool) request()->attributes->get('wafer.panel.authenticated', false);
+                }
+
+                return $this->app->environment('local');
+            });
         }
 
         if (config('wafer.panel.enabled', true)) {
+            // Auth panel dijalankan LEBIH DULU: request tanpa kredensial tidak boleh memulai sesi/CSRF
+            // atau menyentuh middleware host. Setelah auth lolos, middleware host dan Gate berjalan.
+            $middleware = array_values(array_filter(
+                (array) config('wafer.panel.middleware', ['web']),
+                fn ($m) => ! in_array($m, ['wafer.panel.auth', 'can:viewWafer'], true),
+            ));
+            $middleware = array_merge(['wafer.panel.auth'], $middleware, ['can:viewWafer']);
+
             Route::group([
                 'prefix' => trim((string) config('wafer.panel.path', 'waf'), '/'),
-                'middleware' => array_merge((array) config('wafer.panel.middleware', ['web']), ['can:viewWafer']),
+                'middleware' => $middleware,
                 'as' => 'wafer.',
             ], fn () => $this->loadRoutesFrom(self::ROOT.'/routes/panel.php'));
         }
@@ -82,6 +115,7 @@ final class WaferServiceProvider extends ServiceProvider
                 Console\PruneCommand::class,
                 Console\CacheCommand::class,
                 Console\StatusCommand::class,
+                Console\HashPasswordCommand::class,
             ]);
         }
     }
