@@ -19,9 +19,59 @@
    [
     "file",
     "%7b%22%5f%5fproto%5f%5f%22%3a%7b%22a%22%3a1%7d%7d"
+   ],
+   [
+    "q",
+    "x[__proto__][abaeead] = abaeead"
+   ],
+   [
+    "q",
+    "{\"constructor\": {\"prototype\": {\"foo\": \"bar\"}}}"
    ]
   ]
  },
- "detect": [],
- "benign": []
+ "detect": [
+  [
+   "q",
+   "{\"__proto__\": {\"evilProperty\": \"evilPayload\"}}",
+   "protopol"
+  ],
+  [
+   "q",
+   "x[__proto__][abaeead] = abaeead",
+   "protopol"
+  ],
+  [
+   "q",
+   "{\"constructor\": {\"prototype\": {\"foo\": \"bar\",\"json spaces\": 10}}}",
+   "protopol"
+  ],
+  [
+   "q",
+   "a[constructor][prototype]=image&a[constructor][prototype][onerror]=alert(1)",
+   "protopol"
+  ]
+ ],
+ "benign": [
+  [
+   "q",
+   "__proto__ = Circle;"
+  ],
+  [
+   "q",
+   "let obj = {__proto__:null};"
+  ],
+  [
+   "q",
+   "__proto__ === Circle); // false"
+  ],
+  [
+   "q",
+   "\"constructor\" and \"prototype\" are separate words"
+  ],
+  [
+   "q",
+   "Object.prototype is often extended in JavaScript"
+  ]
+ ]
 }

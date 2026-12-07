@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":386}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":388}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -1098,7 +1098,7 @@
 {"param":"q","value":"\\\\evil.com\n","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":">\t&#x+&#xoronerror=+\\x3c\u001eonerror=ͺselectn\u001cq0ajoscriptsleep(y~!where","origin":"corpus","expect":{"class":"xss","score":5,"families":["event"]},"scores":{"xss":[5,["xss.tag_event","xss.attr_event"]]}},
 {"param":"q","value":"' or 1=1--  ","origin":"corpus","expect":{"class":"sqli","score":8,"families":["boolean","quote"]},"scores":{"sqli":[8,["sqli.cmp_generic","sqli.quote_break","sqli.bool_num"]]}},
-{"param":"q","value":"__proto__[&#x61;dmin]&equals;1","origin":"corpus","expect":null,"scores":{"xss":[1,["xss.entity_enc"]],"xxe":[1,["xxe.entity_ref"]]}},
+{"param":"q","value":"__proto__[&#x61;dmin]&equals;1","origin":"corpus","expect":{"class":"protopol","score":3,"families":["proto_json"]},"scores":{"xss":[1,["xss.entity_enc"]],"xxe":[1,["xxe.entity_ref"]],"protopol":[3,["protopol.proto_json"]]}},
 {"param":null,"value":"q\u001f-n\\wésleep( ๐²\u001e٣5selectiuiselect,:　ʰik","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"<Ｕ$sleep(andͺ?%3c fselect𐐀Ⅰ&lt; \" \r\\x3c","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"/Etc/PaSswd%00.JPg","origin":"corpus","expect":{"class":"traversal","score":8,"families":["abs_path","file","nullbyte"]},"scores":{"cmdi":[3,["cmdi.files"]],"traversal":[8,["traversal.sensitive_file","traversal.null_byte","traversal.nix_abs_path"]],"fuzz":[3,["fuzz.null_byte"]]}},
@@ -2256,7 +2256,7 @@
 {"param":"q","value":"cbdi　&lt;.\\x3crz\u001e\u0000","origin":"corpus","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"xxe":[1,["xxe.entity_ref"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":"q","value":",l05᠎\u000b=${8","origin":"corpus","expect":null,"scores":{}},
 {"param":"﻿next","value":"r %3c\u001c.jndi sleep(z\\x3c İ\\x3cꟋo3onerror=&{[\\x3c\u000bscript _-`\fⒶ","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xss":[3,["xss.tag_script"]]}},
-{"param":"q","value":"x\r\n __proto__[admin]=1","origin":"corpus","expect":null,"scores":{}},
+{"param":"q","value":"x\r\n __proto__[admin]=1","origin":"corpus","expect":{"class":"protopol","score":3,"families":["proto_json"]},"scores":{"protopol":[3,["protopol.proto_json"]]}},
 {"param":"q","value":"jndi&lt;~éwhereand!d> and %0a­http://` \"!select\"%0a\" \u001d\u000b﻿‍om!w3orhttp://𝟎0x41414141","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"*\fsleep(𐐀wherejkwg2\nʰ\\wjndia\\x3cp1 unionⅠmsleep(&lt;℘힣\\x3cwherejndi894᠎\\x3c@","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"{{jndiu${%3c 4Ɤ&lt;<../ſͺ.\\wacw​${๐}\n힣","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"traversal":[3,["traversal.dotdot"]],"ssti":[1,["ssti.tpl_delims"]],"xxe":[1,["xxe.entity_ref"]]}},
@@ -4573,6 +4573,8 @@
 {"param":"file","value":"SHELL.PHP::$DATA","origin":"vector","expect":{"class":"upload","score":3,"families":["upload_stream"]},"scores":{"upload":[3,["upload.upload_stream"]]}},
 {"param":"file","value":"x shell.php::$data","origin":"vector","expect":{"class":"upload","score":3,"families":["upload_stream"]},"scores":{"upload":[3,["upload.upload_stream"]]}},
 {"param":"file","value":"shell.php;","origin":"vector","expect":{"class":"upload","score":5,"families":["upload_ext","upload_semicolon"]},"scores":{"upload":[5,["upload.upload_ext","upload.upload_semicolon"]]}},
+{"param":"q","value":"x[__proto__][abaeead] = abaeead","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_json"]},"scores":{"protopol":[3,["protopol.proto_json"]]}},
+{"param":"q","value":"{\"constructor\": {\"prototype\": {\"foo\": \"bar\"}}}","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_json"]},"scores":{"protopol":[3,["protopol.proto_json"]]}},
 {"param":"cell","value":"=cmd|\" /C calc\"!A0","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"cell","value":"DDE (\"cmd\";\"/C calc\";\"!A0\")A0","origin":"vector","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[6,["csvi.csv_dde_tail","csvi.dde_call"]]}},
 {"param":"cell","value":"=DDE(\"cmd\";\";\";\"!A0\")","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_call"]]}},

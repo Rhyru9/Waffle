@@ -13,7 +13,7 @@
       "family": "proto_json",
       "weight": 3,
       "view": "n",
-      "pattern": "[\"']__proto__[\"']\\s*:|[\\[.]__proto__[\\].=]|\\bconstructor\\s*\\.\\s*prototype\\b"
+      "pattern": "[\"']__proto__[\"']\\s*:|[\\[.]__proto__[\\]\\.=]|__proto__\\s*[\\[.]|\\bconstructor\\b[\\s\"'.:{}\\[\\]]{0,6}\\bprototype\\b"
     }
   ]
 }
