@@ -1,0 +1,162 @@
+# 适用于 Laravel 的 Waffle
+
+[Bahasa Indonesia](README.md) · [English](README.en.md) · **中文** · [Русский](README.ru.md)
+
+运行在 Laravel 应用内部的应用防火墙（WAF）：用 251 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
+选定 header、路径段），拦截攻击，按阶梯封禁 IP，并在 `/waf` 提供分析面板。
+
+无需 Python、Node 或外部服务。支持 Laravel 11、12、13；PHP 8.2+（64 位）并启用 `mbstring`。
+
+## 安装
+
+```sh
+composer require rhyru9/waffle
+php artisan migrate
+php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
+```
+
+用 `composer require rhyru9/waffle:^0.2` 锁定版本。
+
+<!-- 临时：malware 标记撑销后删除 -->
+> Composer 2.10+ 会拒绝被 malware 扫描器标记的版本。Waffle 将攻击特征作为检测数据随包发布。
+> 若安装被拒绝，请参阅 [SECURITY.md](../../SECURITY.md)。
+
+Package discovery 会注册 service provider，并把防火墙挂到所有请求上。初始模式是 **shadow**：全部记录，不拦截任何请求。
+
+## 推荐的落地流程
+
+1. 先以 shadow 运行 1–2 周。打开 `/waf` 查看事件。"→ block/ban" 列显示在 enforce 下会发生什么。
+2. 标记误报：排除路径（`except.paths`）或提高 `block_threshold`。
+3. 从面板（设置）或 `WAFFLE_MODE=enforce` 切换到 enforce。
+
+## 面板
+
+`/waf`（可通过 `panel.path` 修改）。默认只在 `local` 环境开放。生产环境请任选其一：
+
+**通过 `.env` 的 Basic auth**（无需用户表）：
+
+```dotenv
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'
+```
+
+用 `php artisan waffle:hash-password` 生成哈希，然后执行 `php artisan config:cache`。完整指南、生产检查清单和故障排查见
+**[AUTH.md](AUTH.md)**（[English](AUTH.en.md) · [中文](AUTH.zh.md) · [Русский](AUTH.ru.md)）。
+
+**Laravel Gate**（应用已有用户/角色时）：
+
+```php
+// app/Providers/AppServiceProvider.php, boot() method
+Gate::define('viewWaffle', fn ($user) => $user->is_admin);
+```
+
+两者可以同时使用：必须通过 Basic auth，再通过 host 的 Gate。
+
+内容：24 小时概览（请求数、已标记、已拦截、生效封禁、按小时图表、攻击类别、Top IP）、带筛选的事件列表、
+按参数展示的命中详情、手动封禁/解封，以及设置（模式、阈值、信誉、失败策略、例外）。面板中的设置会覆盖
+`config/waffle.php`。
+
+## 判定方式
+
+| 步骤 | Shadow | Enforce |
+|---|---|---|
+| IP 当前被封禁 | 记录 | 403，不写入事件（洪水攻击不会灌满数据库） |
+| 参数分数 ≥ `detect_threshold`（3） | 记录 | 记录 |
+| 分数 ≥ `block_threshold`（4） | 记录，"→ block" | 403 + 事件编号 |
+| IP 信誉 ≥ `reputation.ban_threshold`（15） | 记录，"→ ban" | 封禁 10 分钟 → 1 小时 → 1 天 → 7 天 |
+| 引擎在恶意值上失败 | 记录 | 403（fail-closed，`on_error`） |
+| 值 > 8 KB | 记录（+1 信誉） | 按 `limits.oversize_action` 处理 |
+
+信誉 = 命中分数之和，每 10 分钟减半（`reputation.half_life`）。一次小的命中意义不大；短时间内连续攻击会快速累积。
+403 响应不会透露匹配的规则，只给出事件编号。
+
+## 配置
+
+```sh
+php artisan vendor:publish --tag=waffle-config
+```
+
+最常修改的项：`mode`、`block_threshold`、`client_ip.trusted_proxies`、`except.paths`、`except.params`
+（默认：`password`、`_token` 等）、`except.ips`（支持 CIDR 和预设；默认为空）、`inspect.headers`。
+
+## 真实客户端 IP（origin IP）
+
+Waffle 自行判定 IP，不依赖 Laravel 的 `TrustProxies`。只有当直接连接（`REMOTE_ADDR`）来自
+`client_ip.trusted_proxies` 时，才会读取转发 header：
+
+| 部署方式 | `WAFFLE_TRUSTED_PROXIES` |
+|---|---|
+| 直接 PHP-FPM，无代理 | 空 |
+| 同机的 nginx/Caddy（默认） | `127.0.0.1,::1` |
+| Docker、Kubernetes、私有负载均衡 | `private` |
+| Cloudflare 之后 | `cloudflare`（若其后还有本地代理，追加 `,private`） |
+
+- Header 顺序：`CF-Connecting-IP`、`True-Client-IP`、`X-Forwarded-For`、`Forwarded`（RFC 7239）、`X-Real-IP`。
+- `X-Forwarded-For` 从右向左读取：最右侧且不是受信代理的条目就是客户端。左侧条目由客户端自己写入，会被忽略。
+  遇到格式错误的条目会停止读取（不继续向左猜测）。
+- 来自不受信客户端的转发 header 会被忽略，事件在面板中标记为 `spoof`。攻击者无法指定别人的 IP 被封禁，也无法靠
+  每个请求伪造 IP 逃过封禁。
+- IPv6 会被规范化（`::ffff:1.2.3.4` 变为 `1.2.3.4`，丢弃端口和 zone）。IPv6 的信誉和封禁作用于整个 `/64` 网段
+  （`client_ip.ipv6_prefix`），因为一个用户通常持有一个 /64。
+
+事件会保存真实 IP、直接连接 IP（代理）以及来源 header。
+
+## Redis
+
+```sh
+composer require predis/predis      # or the phpredis extension
+```
+
+```dotenv
+CACHE_STORE=redis
+REDIS_CLIENT=predis
+WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=redis
+```
+
+使用 Redis 时，信誉由 Redis 内的单个 Lua 脚本计算（读取、衰减、累加、写回在一个原子步骤内完成），并使用 Redis 时钟，
+因此负载均衡后的多台应用服务器共享同一份信誉、封禁、限流和统计。由于累加在同一个脚本内完成，同一主体的并行请求不会
+互相覆盖，且每个 key 在同一步获得 TTL，不会残留状态。`cache` 驱动（file/database）仍可用，但不是原子的，不适合
+多服务器。
+
+| Redis key | 内容 | TTL |
+|---|---|---|
+| `waffle:rep:{subject}` | hash `p`（分数）、`t`（时间） | 10 × half-life |
+| `waffle:ban:{subject}` | 封禁状态（JSON）或 `0` = 未封禁 | 直到封禁结束（最长 1 天）/ 60 秒 |
+| `waffle:ban-ranges` | 生效中的 CIDR 封禁列表 | 60 秒 |
+| `waffle:rate:{subject}:{window}` | 限流计数器 | 窗口长度 |
+| `waffle:stats:{YmdH}:{counter}` | 每小时计数器 | 8 天 |
+
+## 封禁
+
+- 根据信誉自动封禁：重复违规者 10 分钟 → 1 小时 → 1 天 → 7 天（`reputation.ban_durations`）。
+- 手动：单个 IP、IPv6 网段或 CIDR 范围（`waffle:ban 198.51.100.0/24`，或从面板操作）。
+- 限流（`WAFFLE_RATE_LIMIT=true`，默认每个主体 300 请求/60 秒）：超过限制返回 429 并带 `Retry-After`，同时每个请求
+  增加信誉分，持续洪水攻击最终会被封禁。只有第一个超过限制的请求会写入事件。
+
+只在指定路由上启用：`WAFFLE_GLOBAL=false`，然后使用 `waffle` 中间件。
+
+## 命令
+
+| 命令 | 作用 |
+|---|---|
+| `waffle:cache` / `waffle:cache --clear` | 把规则编译到 `bootstrap/cache/waffle-pack.php`（约 160 ms → 每请求几 ms） |
+| `waffle:status` | 模式、阈值、生效封禁、状态驱动、受信代理、限流 |
+| `waffle:ban {ip/cidr} --minutes= --reason=` | 手动封禁（留空 = 永久） |
+| `waffle:unban {ip/cidr}` | 解除封禁 + 清零信誉（IPv6：整个 /64） |
+| `waffle:prune --days=` | 删除旧事件；建议每日调度 |
+| `waffle:hash-password` | 为 `WAFFLE_PASSWORD_HASH`（面板认证）生成哈希 |
+| `waffle:doctor` | 输出 PHP/PCRE/位宽/JIT 信息并测试编译全部规则 |
+
+## 存储
+
+- `waffle_events`：只保存产生命中的请求（值片段 ≤ 512 字节，不是完整值）。
+- `waffle_bans`、`waffle_settings`。
+- 快速状态（信誉、封禁状态、限流、计数器）：Redis 或 Laravel cache，见 Redis 一节。
+
+## 已知限制
+
+- 只检测注入特征。在 CSIC 2010 上，对带参数的攻击召回率为 25%，误报为 0（`shadow/REPORT.md`）；没有注入特征的
+  参数篡改无法检出。
+- multipart body：只检查文件名，不检查文件内容。
+- 应用层防火墙不能替代输入校验、参数化查询或身份认证。内置限流较粗（按 IP）；按账号/端点的限流仍由应用负责。

@@ -220,7 +220,7 @@ X-Robots-Tag: noindex, nofollow
 | `src/Http/Middleware/WafflePanelAuth.php` | Basic 认证、速率限制、HTTPS、失败关闭。 |
 | `src/WaffleServiceProvider.php` | `waffle.panel.auth` 别名、中间件装配、默认 Gate。 |
 | `src/Console/HashPasswordCommand.php` | `php artisan waffle:hash-password`。 |
-| `routes/panel.php` | 9 个面板路由（未改变）。 |
+| `routes/panel.php` | 12 个面板路由（仪表盘、静态资源、事件、封禁、设置）。 |
 
 面板中间件顺序：`waffle.panel.auth` → 宿主中间件（`panel.middleware`，默认 `web`）→ `can:viewWaffle`。认证被刻意放在最前面，这样没有凭据的请求不会启动会话/CSRF，且速率限制对所有方法生效；宿主中间件和 Gate 只在认证通过后运行。如果宿主需要必须在认证之前运行的中间件（例如 IP allowlist），请放在全局中间件或反向代理中，而不是 `panel.middleware`。认证中间件在请求时读取配置（而不是在启动时），因此测试安全，配置缓存时也安全。
 

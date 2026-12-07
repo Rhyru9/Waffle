@@ -220,7 +220,7 @@ Berkas yang terlibat:
 | `src/Http/Middleware/WafflePanelAuth.php` | Basic auth, rate limit, HTTPS, fail-closed. |
 | `src/WaffleServiceProvider.php` | Alias `waffle.panel.auth`, pemasangan middleware, Gate bawaan. |
 | `src/Console/HashPasswordCommand.php` | `php artisan waffle:hash-password`. |
-| `routes/panel.php` | 9 route panel (tidak berubah). |
+| `routes/panel.php` | 12 route panel (dashboard, aset, event, ban, pengaturan). |
 
 Urutan middleware panel: `waffle.panel.auth` → middleware host (`panel.middleware`, bawaan `web`) → `can:viewWaffle`. Auth sengaja paling depan agar request tanpa kredensial tidak memulai sesi/CSRF dan rate limit berlaku untuk semua method; middleware host dan Gate hanya berjalan setelah auth lolos. Jika host butuh middleware yang harus jalan sebelum auth (mis. allowlist IP), pasang di global middleware atau reverse proxy, bukan di `panel.middleware`. Middleware auth membaca konfigurasi saat request (bukan saat boot), sehingga aman diuji dan aman bila config di-cache.
 

@@ -220,7 +220,7 @@ X-Robots-Tag: noindex, nofollow
 | `src/Http/Middleware/WafflePanelAuth.php` | Basic auth, rate limit, HTTPS, fail-closed. |
 | `src/WaffleServiceProvider.php` | Алиас `waffle.panel.auth`, подключение middleware, Gate по умолчанию. |
 | `src/Console/HashPasswordCommand.php` | `php artisan waffle:hash-password`. |
-| `routes/panel.php` | 9 маршрутов панели (без изменений). |
+| `routes/panel.php` | 12 маршрутов панели (дашборд, статика, события, баны, настройки). |
 
 Порядок middleware панели: `waffle.panel.auth` → middleware host'а (`panel.middleware`, по умолчанию `web`) → `can:viewWaffle`. Аутентификация намеренно стоит первой, чтобы запросы без учётных данных не запускали сессию/CSRF и rate limit применялся к любому методу; middleware host'а и Gate выполняются только после успешной аутентификации. Если host'у нужен middleware, который должен работать до аутентификации (например, allowlist IP), поместите его в глобальный middleware или в обратный прокси, а не в `panel.middleware`. Middleware аутентификации читает конфиг во время запроса (не при загрузке), поэтому он безопасен для тестов и при закешированном конфиге.
 

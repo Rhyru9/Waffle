@@ -220,7 +220,7 @@ Files involved:
 | `src/Http/Middleware/WafflePanelAuth.php` | Basic auth, rate limit, HTTPS, fail-closed. |
 | `src/WaffleServiceProvider.php` | `waffle.panel.auth` alias, middleware wiring, default Gate. |
 | `src/Console/HashPasswordCommand.php` | `php artisan waffle:hash-password`. |
-| `routes/panel.php` | 9 panel routes (unchanged). |
+| `routes/panel.php` | 12 panel routes (dashboard, assets, events, bans, settings). |
 
 Panel middleware order: `waffle.panel.auth` → host middleware (`panel.middleware`, default `web`) → `can:viewWaffle`. Auth is deliberately first so requests without credentials do not start a session/CSRF and the rate limit applies to every method; host middleware and the Gate only run after auth passes. If the host needs middleware that must run before auth (e.g. IP allowlist), put it in global middleware or the reverse proxy, not in `panel.middleware`. The auth middleware reads config at request time (not at boot), so it is safe to test and safe when config is cached.
 
