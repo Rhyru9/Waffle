@@ -1,6 +1,11 @@
 # Waffle
 
-![Waffle](https://github.com/Rhyru9/Waffle/raw/develop/assets/logo.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo-light.png">
+    <img src="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo.png" alt="Waffle" width="360">
+  </picture>
+</p>
 
 **WAF parameter-level untuk PHP dan JavaScript.** Waffle memeriksa setiap parameter request (query, form, JSON, cookie, header terpilih, segmen path) dan mengembalikan kelas serangan, skor, dan famili aturan. Mesin PHP dan JS menjalankan aturan yang sama.
 
