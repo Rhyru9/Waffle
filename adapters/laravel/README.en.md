@@ -1,0 +1,170 @@
+# Waffle for Laravel
+
+[Bahasa Indonesia](README.md) · **English** · [中文](README.zh.md) · [Русский](README.ru.md)
+
+Web Application Firewall inside the Laravel application: it inspects every request parameter (query, form, JSON,
+cookies, selected headers, path segments) against 251 rules (21 classes), blocks attacks, bans IPs in escalating
+steps, and ships an analytics panel at `/waf`.
+
+No Python, Node, or external service required. Laravel 11, 12, 13; PHP 8.2+ 64-bit with `mbstring`.
+
+## Install
+
+```sh
+composer require rhyru9/waffle
+php artisan migrate
+php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
+```
+
+Pin the version with `composer require rhyru9/waffle:^0.2`.
+
+<!-- temporary: remove once the malware flag is cleared -->
+> Composer 2.10+ refuses versions flagged by malware scanners. Waffle ships attack signatures as detection data.
+> See [SECURITY.md](../../SECURITY.md) if installation is refused.
+
+Package discovery registers the service provider and installs the firewall on every request. The starting mode is
+**shadow**: everything is recorded, nothing is blocked.
+
+## Recommended rollout
+
+1. Run in shadow for 1–2 weeks. Open `/waf`, review events. The "→ block/ban" column shows what would happen under
+   enforce.
+2. Mark false positives: exclude paths (`except.paths`) or raise `block_threshold`.
+3. Switch to enforce from the panel (Settings) or with `WAFFLE_MODE=enforce`.
+
+## Panel
+
+`/waf` (change via `panel.path`). By default it only opens in the `local` environment. For production, pick one:
+
+**Basic auth from `.env`** (no user table):
+
+```dotenv
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'
+```
+
+Create the hash with `php artisan waffle:hash-password`, then `php artisan config:cache`. The full guide, production
+checklist, and troubleshooting are in **[AUTH.md](AUTH.md)** ([English](AUTH.en.md) · [中文](AUTH.zh.md) ·
+[Русский](AUTH.ru.md)).
+
+**Laravel Gate** (when the app already has users/roles):
+
+```php
+// app/Providers/AppServiceProvider.php, boot() method
+Gate::define('viewWaffle', fn ($user) => $user->is_admin);
+```
+
+Both can be used together: Basic auth must pass, then the host Gate must also allow.
+
+Contents: 24-hour summary (requests, flagged, blocked, active bans, hourly chart, attack classes, top IPs), event list
+with filters, per-parameter finding details, manual ban/lift, and settings (mode, thresholds, reputation, failure
+policy, exclusions). Panel settings override `config/waffle.php`.
+
+## How decisions are made
+
+| Step | Shadow | Enforce |
+|---|---|---|
+| IP currently banned | recorded | 403, not written to events (a flood does not fill the DB) |
+| Parameter score ≥ `detect_threshold` (3) | recorded | recorded |
+| Score ≥ `block_threshold` (4) | recorded, "→ block" | 403 + incident number |
+| IP reputation ≥ `reputation.ban_threshold` (15) | recorded, "→ ban" | ban 10 min → 1 h → 1 day → 7 days |
+| Engine fails on a malicious value | recorded | 403 (fail-closed, `on_error`) |
+| Value > 8 KB | recorded (+1 reputation) | follows `limits.oversize_action` |
+
+Reputation = the sum of finding scores, halving every 10 minutes (`reputation.half_life`). One small finding means
+nothing; a fast burst of attacks accumulates. A 403 response does not reveal the matching rule, only an incident number.
+
+## Configuration
+
+```sh
+php artisan vendor:publish --tag=waffle-config
+```
+
+The most frequently changed: `mode`, `block_threshold`, `client_ip.trusted_proxies`, `except.paths`, `except.params`
+(defaults: `password`, `_token`, ...), `except.ips` (CIDR and presets supported; empty by default), `inspect.headers`.
+
+## Real client IP (origin IP)
+
+Waffle resolves the IP itself and does not depend on Laravel's `TrustProxies`. Forwarding headers are only read when
+the direct connection (`REMOTE_ADDR`) comes from `client_ip.trusted_proxies`:
+
+| Deployment | `WAFFLE_TRUSTED_PROXIES` |
+|---|---|
+| PHP-FPM directly, no proxy | empty |
+| nginx/Caddy on the same machine (default) | `127.0.0.1,::1` |
+| Docker, Kubernetes, private load balancer | `private` |
+| Behind Cloudflare | `cloudflare` (add `,private` if there is a local proxy behind it) |
+
+- Header order: `CF-Connecting-IP`, `True-Client-IP`, `X-Forwarded-For`, `Forwarded` (RFC 7239), `X-Real-IP`.
+- `X-Forwarded-For` is read from the right: the rightmost entry that is not a trusted proxy is the client. Entries to
+  the left are written by the client itself and are ignored. A malformed entry stops the read (no guessing further
+  left).
+- Forwarding headers from an untrusted client are ignored and the event is marked `spoof` in the panel. An attacker
+  cannot choose someone else's IP to be banned, and cannot escape a ban with a fake per-request IP.
+- IPv6 is normalized (`::ffff:1.2.3.4` becomes `1.2.3.4`, port and zone are dropped). Reputation and bans for IPv6
+  apply to the whole `/64` network (`client_ip.ipv6_prefix`), since one subscriber holds one /64.
+
+Events store the real IP, the direct connection IP (proxy), and the header it came from.
+
+## Redis
+
+```sh
+composer require predis/predis      # or the phpredis extension
+```
+
+```dotenv
+CACHE_STORE=redis
+REDIS_CLIENT=predis
+WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=redis
+```
+
+With Redis, reputation is computed by a single Lua script inside Redis (read, decay, add, write in one atomic step)
+using the Redis clock, so several application servers behind a load balancer share the same reputation, bans, rate
+limits, and statistics. Because the addition happens inside one script, parallel requests from the same subject do not
+overwrite each other, and every key gets its TTL in the same step so no state is left behind. The `cache` driver
+(file/database) still works, but it is not atomic and is not suitable for many servers.
+
+| Redis key | Contents | TTL |
+|---|---|---|
+| `waffle:rep:{subject}` | hash `p` (points), `t` (time) | 10 × half-life |
+| `waffle:ban:{subject}` | ban status (JSON) or `0` = not banned | until the ban ends (max. 1 day) / 60 s |
+| `waffle:ban-ranges` | list of active CIDR bans | 60 s |
+| `waffle:rate:{subject}:{window}` | rate-limit counter | window length |
+| `waffle:stats:{YmdH}:{counter}` | hourly counter | 8 days |
+
+## Bans
+
+- Automatic from reputation: 10 minutes → 1 hour → 1 day → 7 days for repeat offenders (`reputation.ban_durations`).
+- Manual: single IP, IPv6 network, or CIDR range (`waffle:ban 198.51.100.0/24`, or from the panel).
+- Rate limit (`WAFFLE_RATE_LIMIT=true`, default 300 requests/60 seconds per subject): exceeding the limit returns 429
+  with `Retry-After` and reputation points per request, so a sustained flooder is eventually banned. Only the first
+  request that exceeds the limit is written to events.
+
+To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle` middleware.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `waffle:cache` / `waffle:cache --clear` | compile the rules into `bootstrap/cache/waffle-pack.php` (~160 ms → a few ms per request) |
+| `waffle:status` | mode, thresholds, active bans, state driver, trusted proxies, rate limit |
+| `waffle:ban {ip/cidr} --minutes= --reason=` | manual ban (empty = permanent) |
+| `waffle:unban {ip/cidr}` | lift a ban + reset reputation (IPv6: the whole /64) |
+| `waffle:prune --days=` | delete old events; schedule daily |
+| `waffle:hash-password` | create a hash for `WAFFLE_PASSWORD_HASH` (panel auth) |
+| `waffle:doctor` | print PHP/PCRE/bitness/JIT and test compiling every rule |
+
+## Storage
+
+- `waffle_events`: only requests that produce a finding (value snippets ≤ 512 bytes, not the full value).
+- `waffle_bans`, `waffle_settings`.
+- Fast state (reputation, ban status, rate limit, counters): Redis or the Laravel cache, see the Redis section.
+
+## Known limits
+
+- Only detects injection signatures. On CSIC 2010, recall is 25% of parameterized attacks with 0 false positives
+ ; parameter tampering without an injection signature is not detected.
+- Multipart bodies: only the file name is inspected, not the file contents.
+- An application firewall does not replace input validation, parameterized queries, or authentication. The built-in
+  rate limit is coarse (per IP); per-account/per-endpoint limits remain the application's job.
