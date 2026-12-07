@@ -16,21 +16,21 @@
   "xxe.xxe_doctype": [
    [
     "q",
-    "<!doctype\t\u001f\u001c\r:p\u001f \r\u001fpublic"
+    "<!doctype\t\u001f\u001c\r:p\u001f \r\u001fpublic"
    ],
    [
     "q",
-    "<!DOCTYPE\t\u001f\u001c\r:P\u001f \r\u001fPUBLIC"
+    "<!DOCTYPE\t\u001f\u001c\r:P\u001f \r\u001fPUBLIC"
    ]
   ],
   "xxe.xxe_xinclude": [
    [
     "q",
-    "xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude"
+    "xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude"
    ],
    [
     "q",
-    "xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude1"
+    "xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude1"
    ]
   ],
   "xxe.xslt": [
@@ -52,6 +52,36 @@
     "q",
     "<${union&lt;script2u"
    ]
+  ],
+  "xxe.param_entity": [
+   [
+    "q",
+    "<!ENTITY % xxe SYSTEM \"php://filter/convert.base64-encode/resource=/etc/passwd\">"
+   ],
+   [
+    "q",
+    "<!ENTITY &#x25; exfil SYSTEM \"ftp://127.0.0.1:21/%data3;\">"
+   ]
+  ],
+  "xxe.oob_param": [
+   [
+    "q",
+    "<!ENTITY % int \"<!ENTITY &#37; trick SYSTEM 'http://127.0.0.1:80/?%file;'>\" > %int;"
+   ],
+   [
+    "q",
+    "<!ENTITY % param3 \"<!ENTITY &#x25; exfil SYSTEM 'ftp://127.0.0.1:21/%data3;'>\">"
+   ]
+  ],
+  "xxe.xslt_exec": [
+   [
+    "q",
+    "<xsl:value-of select=\"php:function('passthru','ls -la')\"/>"
+   ],
+   [
+    "q",
+    "<xsl:copy-of select=\"document('/etc/passwd')\"/>"
+   ]
   ]
  },
  "detect": [
@@ -59,7 +89,60 @@
    "q",
    "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"http://x.test/a\">]>",
    "xxe"
+  ],
+  [
+   "q",
+   "<!ENTITY % xxe SYSTEM \"php://filter/convert.base64-encode/resource=/etc/passwd\">",
+   "xxe"
+  ],
+  [
+   "q",
+   "<!ENTITY % int \"<!ENTITY &#37; trick SYSTEM 'http://127.0.0.1:80/?%file;'>\" > %int;",
+   "xxe"
+  ],
+  [
+   "q",
+   "<xsl:value-of select=\"php:function('passthru','ls -la')\"/>",
+   "xxe"
+  ],
+  [
+   "q",
+   "<xsl:copy-of select=\"document('/etc/passwd')\"/>",
+   "xxe"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "<!DOCTYPE html>"
+  ],
+  [
+   "q",
+   "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">"
+  ],
+  [
+   "q",
+   "&amp;"
+  ],
+  [
+   "q",
+   "&nbsp;"
+  ],
+  [
+   "q",
+   "&quot;Hello World&quot;"
+  ],
+  [
+   "q",
+   "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template match=\"/\"/></xsl:stylesheet>"
+  ],
+  [
+   "q",
+   "<?xml version=\"1.0\"?><root><a>1</a></root>"
+  ],
+  [
+   "q",
+   "<test></test>"
+  ]
+ ]
 }

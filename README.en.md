@@ -8,7 +8,7 @@
 </p>
 
 **Parameter-level WAF for PHP and JavaScript.** Waffle inspects every request parameter — query, form, JSON, cookies,
-selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 263
+selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 266
 rules across 21 classes, run by two engines (PHP and JS) proven to produce identical decisions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -53,7 +53,7 @@ What is guaranteed:
 | `tools/` | developer tools (integrity, regression recording, dialect checks) |
 
 <details>
-<summary><b>Rule coverage — 263 rules / 21 classes</b></summary>
+<summary><b>Rule coverage — 266 rules / 21 classes</b></summary>
 
 | Class | Rules | Detects |
 |---|---:|---|
@@ -67,7 +67,7 @@ What is guaranteed:
 | `xpathi` | 9 | XPath injection (functions, axes, union, node tests) |
 | `ssti` | 8 | Server-side template injection (Jinja, Freemarker, Velocity, ERB) |
 | `nosqli` | 8 | NoSQL injection (MongoDB operators, `$where`, Redis) |
-| `xxe` | 6 | XML external entity (`DOCTYPE`, entities, XInclude, XSLT) |
+| `xxe` | 9 | XML external entity (`DOCTYPE`, entities, OOB parameter entities, XInclude, XSLT) |
 | `ssrf` | 5 | SSRF (loopback, private IPs, cloud metadata, schemes) |
 | `ldapi` | 5 | LDAP injection (filters, wildcards, break-outs) |
 | `crlf` | 6 | CRLF / header injection (Location, IP spoofing), email header injection |
