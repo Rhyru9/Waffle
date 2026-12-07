@@ -8,7 +8,7 @@
 </p>
 
 **WAF parameter-level untuk PHP dan JavaScript.** Waffle memeriksa setiap parameter request — query, form, JSON,
-cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 251 aturan dalam
+cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 255 aturan dalam
 21 kelas, dijalankan oleh dua mesin (PHP dan JS) yang diuji memberi keputusan identik.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -51,7 +51,7 @@ Yang dijamin:
 | `tools/` | alat pengembang (integritas, rekam regresi, pemeriksa dialek) |
 
 <details>
-<summary><b>Cakupan aturan — 251 aturan / 21 kelas</b></summary>
+<summary><b>Cakupan aturan — 255 aturan / 21 kelas</b></summary>
 
 | Kelas | Aturan | Yang dideteksi |
 |---|---:|---|
@@ -75,7 +75,7 @@ Yang dijamin:
 | `redirect` | 3 | Open redirect (`//host`, userinfo, skema) |
 | `graphql` | 2 | GraphQL introspection dan operasi mencurigakan |
 | `protopol` | 2 | Prototype pollution (`__proto__`, `constructor.prototype`) |
-| `csvi` | 2 | CSV injection (formula, DDE) |
+| `csvi` | 6 | CSV injection (formula, DDE, Excel 4.0, fungsi web) |
 
 </details>
 

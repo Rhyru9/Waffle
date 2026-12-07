@@ -8,7 +8,7 @@
 </p>
 
 **Parameter-level WAF for PHP and JavaScript.** Waffle inspects every request parameter — query, form, JSON, cookies,
-selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 251
+selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 255
 rules across 21 classes, run by two engines (PHP and JS) proven to produce identical decisions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -53,7 +53,7 @@ What is guaranteed:
 | `tools/` | developer tools (integrity, regression recording, dialect checks) |
 
 <details>
-<summary><b>Rule coverage — 251 rules / 21 classes</b></summary>
+<summary><b>Rule coverage — 255 rules / 21 classes</b></summary>
 
 | Class | Rules | Detects |
 |---|---:|---|
@@ -77,7 +77,7 @@ What is guaranteed:
 | `redirect` | 3 | Open redirect (`//host`, userinfo, schemes) |
 | `graphql` | 2 | GraphQL introspection and suspicious operations |
 | `protopol` | 2 | Prototype pollution (`__proto__`, `constructor.prototype`) |
-| `csvi` | 2 | CSV injection (formulas, DDE) |
+| `csvi` | 6 | CSV injection (formulas, DDE, Excel 4.0, web functions) |
 
 </details>
 

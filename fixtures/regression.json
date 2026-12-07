@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":322}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":339}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -141,7 +141,7 @@
 {"param":"q","value":"­K${whereselectsſonerror=&lt;%o&lt;sleep(́#yg i%3chttp://","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"..\\..\\windows\\sᲉystem32\\drivers\\e tc\\hosts","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"traversal":[3,["traversal.dotdot"]]}},
 {"param":"q","value":"4[\fand&lt;${ux[fromjndi0x41414141${\\u&#x­f^\r/ |²\\x3c-\u001df^froma{{|","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
-{"param":"q","value":"=cmd|' /C calc'!A0é","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|' /C calc'!A0é","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"#se᠎t($x=1)","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"!!PYThoN/oBJECt/aPplY:Os.SYstEM ['id']","origin":"corpus","expect":{"class":"deser","score":3,"families":["yaml_tag"]},"scores":{"deser":[3,["deser.yaml_tag"]]}},
 {"param":null,"value":"{​\"$ne\":\u001e1}","origin":"corpus","expect":{"class":"nosqli","score":3,"families":["nosql_op_json"]},"scores":{"nosqli":[3,["nosqli.nosql_op_json"]]}},
@@ -667,7 +667,7 @@
 {"param":"q","value":"javascript:alert(document.cookie)\n","origin":"corpus","expect":{"class":"xss","score":9,"families":["call","dom","scheme"]},"scores":{"xss":[9,["xss.js_scheme","xss.js_scheme_split","xss.dom_sink","xss.alert_call"]],"redirect":[3,["redirect.redir_scheme"]]}},
 {"param":" next ","value":"krwc \u001d!jndi","origin":"corpus","expect":null,"scores":{}},
 {"param":null,"value":"constructor.prototype.x\n\u001fconstructor.prototype.x\n","origin":"corpus","expect":{"class":"protopol","score":6,"families":["proto_json","proto_key"]},"scores":{"protopol":[6,["protopol.proto_key","protopol.proto_json"]]}},
-{"param":"q","value":"=cmd|' /C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|' /C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":null,"value":"@scriptpswhereİ sleep(b6\u001d\tc&lt;)\u001f]\\w;\\w=%3cz﻿and'onerror=","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]]}},
 {"param":null,"value":"dunion\r&#xor{j​8from@","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"\u0000　../wherea­­./@)fjndi&lt;and٣๐\\x3conerror=fromＵsleep(\u0000_2script%0aⒶ {{%3cKandt힣from","origin":"corpus","expect":{"class":"traversal","score":5,"families":["dotdot","nullbyte"]},"scores":{"xss":[3,["xss.tag_event"]],"traversal":[5,["traversal.dotdot","traversal.null_byte"]],"xxe":[1,["xxe.entity_ref"]],"fuzz":[3,["fuzz.null_byte"]]}},
@@ -1383,7 +1383,7 @@
 {"param":"q","value":"../../../../etc/paśswd","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"traversal":[3,["traversal.dotdot"]]}},
 {"param":null,"value":"}kp\t²힣]o​../|\u0000jndirilİw๐&#xm_­Ⓐor t /`0%qonerror=\\x3c","origin":"corpus","expect":{"class":"traversal","score":5,"families":["dotdot","nullbyte"]},"scores":{"traversal":[5,["traversal.dotdot","traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":"q","value":"sEleCt * FROm UseRs WheRe iD=1","origin":"corpus","expect":{"class":"sqli","score":3,"families":["subquery"]},"scores":{"sqli":[3,["sqli.select_struct","sqli.from_obj"]]}},
-{"param":"file","value":"=cmd|' /C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"file","value":"=cmd|' /C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"x\r\n​shell.php.jpg","origin":"corpus","expect":{"class":"upload","score":3,"families":["upload_double_ext"]},"scores":{"upload":[3,["upload.upload_double_ext"]]}},
 {"param":"q","value":"admin)(&‍(1=1","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"ั\u001e%0aand${*q℘u{%3c'select\n;­|t< \u001cfrom${〇http://w","origin":"corpus","expect":null,"scores":{}},
@@ -1517,7 +1517,7 @@
 {"param":"q","value":"jndi\\wm··0x41414141 〇²e","origin":"corpus","expect":null,"scores":{"sqli":[1,["sqli.hex_lit"]]}},
 {"param":"\u001fnext","value":"${env:AWS_SECRET}","origin":"corpus","expect":null,"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[2,["jndi.log4j_lookup"]]}},
 {"param":"next","value":"jndi[=sleep(.xัg\u001cⅠjorhttp://İ+\u001f&lt; where^᠎é\"  sleep(,\tᲉ­ʰ\n}\u001e","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xxe":[1,["xxe.entity_ref"]]}},
-{"param":null,"value":"=cmd|'\u001c/C\u001ccalc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":null,"value":"=cmd|'\u001c/C\u001ccalc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"kw‍ ‍_Ᲊ\")f^0x41414141\u0000!(x\\w\u000bsleep(0x41414141script­@𝟎http:// \u0000w","origin":"corpus","expect":{"class":"sqli","score":4,"families":["function","time"]},"scores":{"sqli":[4,["sqli.hex_lit","sqli.time"]],"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":" next ","value":"n\rspp,٣bfromy\\wj)r","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"php://filter/read=convert.base64-encode/resource=index.php\n","origin":"corpus","expect":{"class":"traversal","score":3,"families":["scheme"]},"scores":{"traversal":[3,["traversal.php_wrapper"]],"upload":[2,["upload.upload_ext"]]}},
@@ -2319,7 +2319,7 @@
 {"param":"next","value":"vzªm0x41414141&#xéyv\nqnrⒶ\u000b\tsleep(`selectª%`select|﻿3wfrom/%3c〇z᠎","origin":"corpus","expect":{"class":"sqli","score":4,"families":["function","time"]},"scores":{"sqli":[4,["sqli.hex_lit","sqli.time"]]}},
 {"param":"ne\u001fxt","value":"y·&#x3Ᲊé\\x3c^jndi𝟎&#xſ&lt;","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"\u001d%http://&*nu^and<́e../-y$ſtnselectſselect\u001erx1 3\u000beKsleep(\u001conerror=)","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"traversal":[3,["traversal.dotdot"]]}},
-{"param":null,"value":"=cmd|' /C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":null,"value":"=cmd|' /C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"file","value":"mัjndi\\wʰ+　%3cq ·sleep(%3cw\nonerror=́\u001dK ${ scriptéᲉſorselect","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xss":[3,["xss.tag_event"]]}},
 {"param":"q","value":"g0 ‍}]scriptＵk\u0000x&%0a2from٣\u000b\u001d+oh71sleep(wᲉjndi\u001e&#xx%3c","origin":"corpus","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":"q","value":"*)(uid=*))(|(uid=*\r\n","origin":"corpus","expect":{"class":"ldapi","score":11,"families":["ldap_break","ldap_filter","ldap_wild","ldap_wild_close"]},"scores":{"ldapi":[11,["ldapi.ldap_break","ldapi.ldap_filter","ldapi.ldap_wild_close","ldapi.ldap_composite","ldapi.ldap_attr_wild"]]}},
@@ -2390,7 +2390,7 @@
 {"param":null,"value":"=\\x3c9e{{tªbascript²℘]\\w\u001fhttp://*../&p'Ⅰa8n\u0000o^","origin":"corpus","expect":{"class":"traversal","score":5,"families":["dotdot","nullbyte"]},"scores":{"traversal":[5,["traversal.dotdot","traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":null,"value":"[$ /k? (i[‍﻿where/~%3cwa{or%3c ٣","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"éor'from​ั../`\td9j$]x&lt;onerror=oandm\f(·­ª๐bh","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"traversal":[3,["traversal.dotdot"]],"xxe":[1,["xxe.entity_ref"]]}},
-{"param":"q","value":"=cmd|'/Ccalc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|'/Ccalc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"next\u001f","value":"y%3cc&ʰnscript","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"25‍","origin":"corpus","expect":null,"scores":{}},
 {"param":"next\u001f","value":"where²union\u000b../]and?onerror=$0x41414141c[ʰandᲉ2z../select|<́4[7#script6-","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"sqli":[1,["sqli.hex_lit"]],"traversal":[3,["traversal.dotdot"]]}},
@@ -2425,7 +2425,7 @@
 {"param":"q","value":" ^ié\"‍select\\x3c","origin":"corpus","expect":null,"scores":{}},
 {"param":"Key","value":"\u000b\u001cl٣)andᲉvjndik\u001c﻿!\u000b","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"a;ls\n -la","origin":"corpus","expect":{"class":"cmdi","score":8,"families":["bare","chain"]},"scores":{"cmdi":[8,["cmdi.chain2","cmdi.bare_ls","cmdi.chain"]]}},
-{"param":"q","value":"=cmd|'\n\f/C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|'\n\f/C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"\nhttp://169.254.169.254/latest/meta-data/","origin":"corpus","expect":{"class":"ssrf","score":6,"families":["ssrf_loopback","ssrf_metadata"]},"scores":{"ssrf":[6,["ssrf.ssrf_loopback","ssrf.ssrf_metadata"]]}},
 {"param":"\u001cnext","value":"ſ๐ัr\\whscript/\\x3c𝟎}vorg&lt;K6)&　〇 Ｕ,Ɤ1{\n𐐀t0x41414141〇Ⅰ힣${b<${","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"http%3a%2f%2fabc%2eoast%2efun%2fx","origin":"corpus","expect":{"class":"ssrf","score":3,"families":["ssrf_oast"]},"scores":{"ssrf":[3,["ssrf.ssrf_oast"]]}},
@@ -2465,7 +2465,7 @@
 {"param":"q","value":"t0${t힣onerror=<𝟎cand\\wsleep(\f&lt;:;http://","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":" lsleep(\u001c-unionwhereselectjndi(%3c,{{p_+gjndiwhere\\x3ci.i​","origin":"corpus","expect":null,"scores":{}},
 {"param":"__proto__","value":"2 m","origin":"corpus","expect":{"class":"protopol","score":3,"families":["proto_key"]},"scores":{"protopol":[3,["protopol.proto_key"]]}},
-{"param":"q","value":"=cmd|' /C calc'!A0\\xe9","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|' /C calc'!A0\\xe9","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"&#x\\x3c\u001e3fp+&#xfrom{0x41414141~","origin":"corpus","expect":null,"scores":{"sqli":[1,["sqli.hex_lit"]]}},
 {"param":null,"value":"q\u001fé/%09/evil.com","origin":"corpus","expect":null,"scores":{}},
 {"param":null,"value":"\u001fhttp://127.0.0.1:8080/admin","origin":"corpus","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
@@ -2839,7 +2839,7 @@
 {"param":"q","value":"\f[\\'[/%3c\\i\"#Ᲊ${7\\x3c\\x3czonerror=x","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"x\r\n query IntrospectionQuery { __schema { types { name } } }","origin":"corpus","expect":{"class":"graphql","score":3,"families":["gql_introspection"]},"scores":{"graphql":[3,["graphql.gql_introspection"]]}},
 {"param":"q","value":"[]?%onerror=\tand﻿sleep(uniony^𝟎ʰͺ{8(6é𝟎where^℘/ +\r­>c2${ \u001d\r;p","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]]}},
-{"param":"q","value":"=cmd|' /C calc'!A0\n\n","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|' /C calc'!A0\n\n","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"Ⓐe =&lt;q${fromj*a{{ ","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"expression\\x28alert\\x281\\x29)","origin":"corpus","expect":{"class":"xss","score":4,"families":["call","css"]},"scores":{"xss":[4,["xss.css_expr","xss.alert_call"]]}},
 {"param":null,"value":"%7b%26quot%3b%24where%22%26colon%3b%26%2332%3b%26QUOT%3b1%26QUOT%3b%7d","origin":"corpus","expect":null,"scores":{"xss":[1,["xss.entity_enc"]],"xxe":[1,["xxe.entity_ref"]]}},
@@ -3034,7 +3034,7 @@
 {"param":"﻿next","value":"x\r\n+Set-Cookie:+a=b","origin":"corpus","expect":{"class":"crlf","score":3,"families":["crlf_hi"]},"scores":{"crlf":[3,["crlf.crlf_hi"]]}},
 {"param":"q","value":"..\\..\\window&#x73;\\&#x73;y&#x73;tem32\\drivers\\etc\\host&#x73;","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"xss":[1,["xss.entity_enc"]],"traversal":[3,["traversal.dotdot"]]}},
 {"param":"q","value":"perl﻿ -e 'print 1'᠎","origin":"corpus","expect":null,"scores":{}},
-{"param":null,"value":"=cmd|' /C CALc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":null,"value":"=cmd|' /C CALc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"url","value":"sleep(  -|(Ᲊ　,$é\\o‍b^​>Ｕ%0aonerror= \u001d­orselect　0x41414141;jndi","origin":"corpus","expect":{"class":"sqli","score":4,"families":["function","time"]},"scores":{"sqli":[4,["sqli.hex_lit","sqli.time"]]}},
 {"param":null,"value":"scriptz${ onerror=)\u000bonerror=ª","origin":"corpus","expect":null,"scores":{"xss":[2,["xss.attr_event"]]}},
 {"param":"q","value":"select[%3cl\\x3c\u001f\r Ｕ?/7\" 5𐐀{<gⅠzonerror= ℘{{?  `6>{{\t\u001d=‍","origin":"corpus","expect":null,"scores":{}},
@@ -3481,7 +3481,7 @@
 {"param":"\u001fnext","value":"\\wK%0ahttp://%jndi\u001dék ๐𐐀﻿;\\w o2where4@ ","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"http://127.0.0.1:8080/admin","origin":"corpus","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
 {"param":"q","value":"O&colon8&AMP;colon&#34;&#x73;tdCl&amp;#x0000061;&amp;#x73&semi;&#x73;&quot;&AMP;#x3a;0&#x3a;{}","origin":"corpus","expect":null,"scores":{"xss":[1,["xss.entity_enc"]],"xxe":[1,["xxe.entity_ref"]]}},
-{"param":"q","value":"=cmd|'\u001c/C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|'\u001c/C calc'!A0","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":null,"value":"union힣𐐀@٣)../wherei4ͺ6?%)·〇gK0x41414141bh","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"traversal":[3,["traversal.dotdot"]]}},
 {"param":" next ","value":"aİʰn]ͺ\\w@\\w5andf;{{٣mꟋ^]kbonerror=8onerror=http://~\n1v+>y-y~","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"2.dnſⒶ^ vᲉ(b^ªw&lt;qb{𐐀6\f᠎Ɤ","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
@@ -3592,7 +3592,7 @@
 {"param":"q","value":"/*x*/; cat /etc/passwd/*y*/","origin":"corpus","expect":{"class":"cmdi","score":12,"families":["bare","chain","path"]},"scores":{"cmdi":[12,["cmdi.chain2","cmdi.bare_unix","cmdi.chain","cmdi.files"]],"traversal":[3,["traversal.sensitive_file"]]}},
 {"param":"q","value":"x' OrdEr By 3-- ","origin":"corpus","expect":{"class":"sqli","score":10,"families":["order","quote"]},"scores":{"sqli":[10,["sqli.quote_break","sqli.order_group_n","sqli.order_by","sqli.order_by_bare"]]}},
 {"param":"q","value":"/*!50000unioN*/ /*!50000sElECt*/ 1,2","origin":"corpus","expect":{"class":"sqli","score":7,"families":["comment","subquery","union"]},"scores":{"sqli":[7,["sqli.select_struct","sqli.union","sqli.version_comment"]]}},
-{"param":"q","value":"=cmd|' /C calc'!A0\r\n","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"q","value":"=cmd|' /C calc'!A0\r\n","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"@&#xx(andonerror=and&lt;","origin":"corpus","expect":null,"scores":{"xxe":[1,["xxe.entity_ref"]]}},
 {"param":" next ","value":"𐐀&i\r1́%3cl𐐀&lt;l&lt;İſ7unionwhere\\w@${\"oronerror=\u001f&lt;'^http://Ɤ$<ª","origin":"corpus","expect":null,"scores":{"sqli":[2,["sqli.quote_break"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":null,"value":"%252e%25Ⅰ2e%252f","origin":"corpus","expect":null,"scores":{}},
@@ -3685,7 +3685,7 @@
 {"param":" next ","value":"​ ́jndivsleep(3sleep(　zxv6² ·zy2where&#x,\u001d`z=℘%3c","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"{{\f(rg(·\fselect힣]éor","origin":"corpus","expect":null,"scores":{}},
 {"param":"q","value":"\u001fjndi&#xⅠ2y\u001d \\w{{select0x41414141dnª,7\n\u001e〇select{)i),﻿","origin":"corpus","expect":null,"scores":{}},
-{"param":"url","value":"=cmd|' /C calc'!A0é","origin":"corpus","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","csv_formula"]},"scores":{"csvi":[6,["csvi.csv_formula","csvi.csv_dde_tail"]]}},
+{"param":"url","value":"=cmd|' /C calc'!A0é","origin":"corpus","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"q","value":"\rk-\n\u001c%3c$%0a %\u001c$\"e )sleep(ª_ª\\x3c&lt;&\\w@٣ʰrᲉ","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"h%0a٣| c/jndi\u001c℘onerror=​ K?Ｕkl+Ɤonerror=*sleep(m0Ⓐʰ../voxjndi","origin":"corpus","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"traversal":[3,["traversal.dotdot"]]}},
 {"param":"q","value":"ͺ#hselectscript{{+%0al","origin":"corpus","expect":null,"scores":{}},
@@ -4536,6 +4536,23 @@
 {"param":"q","value":"System.Diagnostics.Process.Start('cmd')","origin":"vector","expect":{"class":"codei","score":3,"families":["groovy_net"]},"scores":{"codei":[3,["codei.groovy_net"]]}},
 {"param":"q","value":"'ID'.EXECUTE()","origin":"vector","expect":{"class":"codei","score":3,"families":["groovy_net"]},"scores":{"codei":[3,["codei.groovy_net"]]}},
 {"param":"q","value":"SYSTEM.DIAGNOSTICS.PROCESS.START('CMD')","origin":"vector","expect":{"class":"codei","score":3,"families":["groovy_net"]},"scores":{"codei":[3,["codei.groovy_net"]]}},
+{"param":"cell","value":"=cmd|\" /C calc\"!A0","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
+{"param":"cell","value":"DDE (\"cmd\";\"/C calc\";\"!A0\")A0","origin":"vector","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[6,["csvi.csv_dde_tail","csvi.dde_call"]]}},
+{"param":"cell","value":"=DDE(\"cmd\";\";\";\"!A0\")","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_call"]]}},
+{"param":"cell","value":"DDE (\"CMD\";\"/C CALC\";\"!A0\")A0","origin":"vector","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[6,["csvi.csv_dde_tail","csvi.dde_call"]]}},
+{"param":"cell","value":"=DDE(\"CMD\";\";\";\"!A0\")","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_call"]]}},
+{"param":"cell","value":"=CALL(\"kernel32\",\"WinExec\",\"calc\",1)","origin":"vector","expect":{"class":"csvi","score":3,"families":["excel4"]},"scores":{"csvi":[3,["csvi.excel4"]]}},
+{"param":"cell","value":"=REGISTER(\"x\")","origin":"vector","expect":{"class":"csvi","score":3,"families":["excel4"]},"scores":{"csvi":[3,["csvi.excel4"]]}},
+{"param":"cell","value":"=HALT()","origin":"vector","expect":{"class":"csvi","score":3,"families":["excel4"]},"scores":{"csvi":[3,["csvi.excel4"]]}},
+{"param":"cell","value":"=EXEC(\"cmd /c calc\")","origin":"vector","expect":{"class":"cmdi","score":9,"families":["funccall","path","winshell"]},"scores":{"cmdi":[9,["cmdi.php_exec","cmdi.win_cmd","cmdi.files"]],"csvi":[3,["csvi.excel4"]]}},
+{"param":"cell","value":"=FILTERXML(\"<x/>\",\"//y\")","origin":"vector","expect":{"class":"csvi","score":3,"families":["func_ext"]},"scores":{"csvi":[3,["csvi.func_ext"]]}},
+{"param":"cell","value":"=RTD(\"progid\",\"server\",\"topic\")","origin":"vector","expect":{"class":"csvi","score":3,"families":["func_ext"]},"scores":{"csvi":[3,["csvi.func_ext"]]}},
+{"param":"cell","value":"=FILTERXML(\"<X/>\",\"//Y\")","origin":"vector","expect":{"class":"csvi","score":3,"families":["func_ext"]},"scores":{"csvi":[3,["csvi.func_ext"]]}},
+{"param":"cell","value":"=RTD(\"PROGID\",\"SERVER\",\"TOPIC\")","origin":"vector","expect":{"class":"csvi","score":3,"families":["func_ext"]},"scores":{"csvi":[3,["csvi.func_ext"]]}},
+{"param":"cell","value":"=foo|' /C calc'!A0","origin":"vector","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","dde_prog"]},"scores":{"csvi":[6,["csvi.csv_dde_tail","csvi.dde_prog"]]}},
+{"param":"cell","value":"=rundll32|'URL.dll,OpenURL calc.exe'!A","origin":"vector","expect":{"class":"csvi","score":3,"families":["dde_prog"]},"scores":{"csvi":[3,["csvi.dde_prog"]]}},
+{"param":"cell","value":"+cmd|' /C calc'!A0","origin":"vector","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","dde_prog"]},"scores":{"csvi":[6,["csvi.csv_dde_tail","csvi.dde_prog"]]}},
+{"param":"cell","value":"@msexcel|' /C calc'!A0","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"dni","value":"12345678%2500","origin":"vector","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":"apellidos","value":"Pallares Milara%00","origin":"vector","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":"password","value":"abstruso\u0000","origin":"vector","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},

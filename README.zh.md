@@ -8,7 +8,7 @@
 </p>
 
 **面向 PHP 与 JavaScript 的参数级 WAF。** Waffle 检查每一个请求参数——查询字符串、表单、JSON、Cookie、指定请求头和
-路径段——并给出攻击类别、分数以及命中的规则族。21 个类别共 251 条规则，由两套引擎（PHP 与 JS）执行，并经过测试
+路径段——并给出攻击类别、分数以及命中的规则族。21 个类别共 255 条规则，由两套引擎（PHP 与 JS）执行，并经过测试
 保证两者的判定完全一致。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -50,7 +50,7 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 | `tools/` | 开发者工具（完整性、回归录制、方言检查） |
 
 <details>
-<summary><b>规则覆盖——251 条规则 / 21 个类别</b></summary>
+<summary><b>规则覆盖——255 条规则 / 21 个类别</b></summary>
 
 | 类别 | 规则数 | 检测内容 |
 |---|---:|---|
@@ -74,7 +74,7 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 | `redirect` | 3 | 开放重定向（`//host`、userinfo、协议） |
 | `graphql` | 2 | GraphQL introspection 与可疑操作 |
 | `protopol` | 2 | 原型污染（`__proto__`、`constructor.prototype`） |
-| `csvi` | 2 | CSV 注入（公式、DDE） |
+| `csvi` | 6 | CSV 注入（公式、DDE、Excel 4.0、Web 函数） |
 
 </details>
 

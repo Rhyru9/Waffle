@@ -19,6 +19,66 @@
    [
     "q",
     "\\x41=cmd|' /C calc'!A0"
+   ],
+   [
+    "cell",
+    "=cmd|\" /C calc\"!A0"
+   ]
+  ],
+  "csvi.dde_call": [
+   [
+    "cell",
+    "DDE (\"cmd\";\"/C calc\";\"!A0\")A0"
+   ],
+   [
+    "cell",
+    "=DDE(\"cmd\";\";\";\"!A0\")"
+   ]
+  ],
+  "csvi.excel4": [
+   [
+    "cell",
+    "=CALL(\"kernel32\",\"WinExec\",\"calc\",1)"
+   ],
+   [
+    "cell",
+    "=REGISTER(\"x\")"
+   ],
+   [
+    "cell",
+    "=HALT()"
+   ],
+   [
+    "cell",
+    "=EXEC(\"cmd /c calc\")"
+   ]
+  ],
+  "csvi.func_ext": [
+   [
+    "cell",
+    "=FILTERXML(\"<x/>\",\"//y\")"
+   ],
+   [
+    "cell",
+    "=RTD(\"progid\",\"server\",\"topic\")"
+   ]
+  ],
+  "csvi.dde_prog": [
+   [
+    "cell",
+    "=foo|' /C calc'!A0"
+   ],
+   [
+    "cell",
+    "=rundll32|'URL.dll,OpenURL calc.exe'!A"
+   ],
+   [
+    "cell",
+    "+cmd|' /C calc'!A0"
+   ],
+   [
+    "cell",
+    "@msexcel|' /C calc'!A0"
    ]
   ]
  },
@@ -27,7 +87,94 @@
    "q",
    "=cmd|' /C calc'!A0",
    "csvi"
+  ],
+  [
+   "cell",
+   "=CALL(\"kernel32\",\"WinExec\",\"calc\",1)",
+   "csvi"
+  ],
+  [
+   "cell",
+   "=FILTERXML(\"<x/>\",\"//y\")",
+   "csvi"
+  ],
+  [
+   "cell",
+   "=rundll32|'URL.dll,OpenURL calc.exe'!A",
+   "csvi"
+  ],
+  [
+   "cell",
+   "DDE (\"cmd\";\"/C calc\";\"!A0\")A0",
+   "csvi"
+  ],
+  [
+   "cell",
+   "+cmd|' /C calc'!A0",
+   "csvi"
+  ],
+  [
+   "cell",
+   "=cmd|\" /C calc\"!A0",
+   "csvi"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "cell",
+   "+62812345678"
+  ],
+  [
+   "cell",
+   "-5"
+  ],
+  [
+   "cell",
+   "@username"
+  ],
+  [
+   "cell",
+   "=SUM(A1:A9)"
+  ],
+  [
+   "cell",
+   "=1+1"
+  ],
+  [
+   "cell",
+   "=ROUND(A1,2)"
+  ],
+  [
+   "cell",
+   "=IF(A1>0,\"ya\",\"tidak\")"
+  ],
+  [
+   "cell",
+   "call me at +62812345678"
+  ],
+  [
+   "cell",
+   "executive summary"
+  ],
+  [
+   "cell",
+   "register now"
+  ],
+  [
+   "cell",
+   "halt produksi"
+  ],
+  [
+   "cell",
+   "dde adalah mekanisme IPC Windows"
+  ],
+  [
+   "cell",
+   "2024-2025"
+  ],
+  [
+   "cell",
+   "a|b"
+  ]
+ ]
 }
