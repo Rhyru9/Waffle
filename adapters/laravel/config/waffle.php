@@ -59,6 +59,8 @@ return [
         'half_life' => 600,
         'ban_threshold' => 15,
         'flag_points' => 1, // poin untuk temuan di bawah block_threshold (hanya ditandai). Temuan yang memblokir menambah skornya.
+        // Dengan half_life 600 & ban_threshold 15, skor 3 hanya mem-ban bila dikirim lebih cepat dari ~1/menit
+        // (lihat docs/REPUTATION.md). Field bersintaks: kecualikan lewat except.params atau set 0.
         'ban_durations' => [600, 3600, 86400, 604800], // 10 menit, 1 jam, 1 hari, 7 hari
         'offense_memory' => 2592000, // pelanggaran diingat 30 hari untuk eskalasi
     ],

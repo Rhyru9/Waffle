@@ -74,7 +74,8 @@ php artisan vendor:publish --tag=waffle-config
 Yang paling sering diubah: `mode`, `block_threshold`, `client_ip.trusted_proxies`, `except.paths`, `except.params`
 (bawaan: `password`, `_token`, ...), `except.ips` (CIDR dan preset didukung; bawaan kosong), `inspect.headers`.
 Preset untuk field bersintaks (editor kode, markdown, log, filter LDAP, DSN) ada di
-[`docs/EXCEPT-PARAMS.md`](../../docs/EXCEPT-PARAMS.md).
+[`docs/EXCEPT-PARAMS.md`](../../docs/EXCEPT-PARAMS.md). Model reputasi, ambang ban, dan cara
+kalibrasi ada di [`docs/REPUTATION.md`](../../docs/REPUTATION.md).
 
 ## IP asli klien (origin IP)
 
