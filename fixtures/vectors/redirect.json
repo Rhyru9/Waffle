@@ -29,6 +29,14 @@
    [
     "__proto__",
     "data:text/html,x"
+   ],
+   [
+    "next",
+    "javascript:alert(1)"
+   ],
+   [
+    "next",
+    "vbscript:msgbox(1)"
    ]
   ]
  },
@@ -39,5 +47,18 @@
    "redirect"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "next",
+   "data:image/png;base64,iVBORw0KGgo="
+  ],
+  [
+   "next",
+   "data:image/jpeg;base64,/9j/4AAQ"
+  ],
+  [
+   "next",
+   "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+  ]
+ ]
 }

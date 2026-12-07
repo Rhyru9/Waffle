@@ -20,7 +20,7 @@
       "family": "redir_scheme",
       "weight": 3,
       "view": "n",
-      "pattern": "^\\s*(?:javascript|data|vbscript):"
+      "pattern": "^\\s*(?:javascript|vbscript):|^\\s*data:(?!image/(?:png|jpe?g|gif|webp|bmp)(?:;|,))"
     }
   ]
 }

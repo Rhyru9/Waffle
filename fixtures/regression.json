@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":388}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":390}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4605,6 +4605,8 @@
 {"param":"q","value":"%%%%%%%%%%%%%%%%%%%%","origin":"vector","expect":{"class":"fuzz","score":3,"families":["pct_flood"]},"scores":{"fuzz":[3,["fuzz.pct_flood"]]}},
 {"param":"q","value":"x %%%%%%%%%%%%%%%%%%%%","origin":"vector","expect":{"class":"fuzz","score":3,"families":["pct_flood"]},"scores":{"fuzz":[3,["fuzz.pct_flood"]]}},
 {"param":"q","value":"%%%%%%%%%%%%%%%%%%%% ","origin":"vector","expect":{"class":"fuzz","score":3,"families":["pct_flood"]},"scores":{"fuzz":[3,["fuzz.pct_flood"]]}},
+{"param":"next","value":"javascript:alert(1)","origin":"vector","expect":{"class":"xss","score":7,"families":["call","scheme"]},"scores":{"xss":[7,["xss.js_scheme","xss.js_scheme_split","xss.alert_call"]],"redirect":[3,["redirect.redir_scheme"]]}},
+{"param":"next","value":"vbscript:msgbox(1)","origin":"vector","expect":{"class":"xss","score":3,"families":["scheme"]},"scores":{"xss":[3,["xss.js_scheme"]],"redirect":[3,["redirect.redir_scheme"]]}},
 {"param":"path","value":"/.git/config","origin":"vector","expect":{"class":"recon","score":4,"families":["vcs"]},"scores":{"recon":[4,["recon.vcs"]]}},
 {"param":"path","value":"/.svn/entries","origin":"vector","expect":{"class":"recon","score":4,"families":["vcs"]},"scores":{"recon":[4,["recon.vcs"]]}},
 {"param":"path","value":"/app/.git/HEAD","origin":"vector","expect":{"class":"recon","score":4,"families":["vcs"]},"scores":{"recon":[4,["recon.vcs"]]}},

@@ -105,7 +105,7 @@
     {
       "id": "redirect",
       "file": "classes/redirect.json",
-      "sha256": "a678e7ded642e7b788f064d4840fcf8358428a385c6e5c46121ec25f694f17ee"
+      "sha256": "5e1624bdc78a17412025eae4eee431e3bf97410981cfe4dacc01145e536f279f"
     },
     {
       "id": "recon",
