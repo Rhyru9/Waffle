@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Mesin inspeksi untuk paket aturan waffle. Bukan WAF.",
+  "description": "Mesin inspeksi Waffle untuk paket aturan (JavaScript).",
   "license": "MIT",
   "exports": {
     ".": "./src/index.js"
