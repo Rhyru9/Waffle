@@ -1,93 +1,80 @@
 # Security Policy
 
-Waffle adalah lapisan deteksi dan pemblokiran parameter untuk aplikasi web. Ia **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Temuan keamanan pada kode, aturan, integritas paket, atau adapter Laravel tetap kami tangani.
+Waffle is a parameter-level detection layer for web applications. It is **not a replacement** for input validation, parameterized queries, authentication, or access control.
 
-## Versi yang didukung
+## Supported versions
 
-Waffle masih pra-1.0. Perbaikan keamanan disediakan untuk:
+Waffle is pre-1.0. Security fixes are provided only for the **latest 0.2.x release** and the **`develop`** branch (the default branch). Older releases do not get backports.
 
-- tag rilis **0.2.x terbaru**, dan
-- branch **`main`**.
+## Reporting a vulnerability
 
-Rilis lama dan branch pengembangan lain tidak dijamin menerima backport.
-
-## Melaporkan kerentanan
-
-**Jangan membuka issue publik yang memuat detail eksploit.** Gunakan GitHub Security Advisories:
+**Do not open a public issue containing exploit details.** Report through GitHub Security Advisories:
 
 <https://github.com/Rhyru9/Waffle/security/advisories/new>
 
-Jika private vulnerability reporting belum aktif di repositori, hubungi maintainer melalui profil GitHub dan minta kanal privat. Jangan mengirim detail eksploit di issue publik.
+If that link does not work, contact the maintainer through their GitHub profile ([@Rhyru9](https://github.com/Rhyru9)) and ask for a private channel. Reports may be written in English or Indonesian.
 
-Sertakan, sejauh relevan:
+Please include:
 
-- versi/tag atau commit yang terpengaruh;
-- versi PHP/Node/Laravel dan cara Waffle dipasang (Composer, npm, submodule);
-- langkah reproduksi minimal (request/HTTP, potongan konfigurasi, atau perintah);
-- perilaku yang diharapkan vs yang terjadi, dan dampaknya;
-- apakah eksploit sudah diketahui publik;
-- log/stack trace yang relevan, dengan kredensial, token, `APP_KEY`, dan data pribadi disunting.
+- the affected version or commit, plus your PHP/Node/Laravel versions;
+- minimal reproduction steps (request, configuration, or command);
+- expected vs. actual behavior, and the impact;
+- relevant logs or stack traces, with credentials, tokens, `APP_KEY`, and personal data redacted.
 
-## Yang bisa diharapkan
+## Response and disclosure
 
-Ini target usaha, bukan SLA:
+These are targets, not an SLA: acknowledgement within **3 business days**, initial triage within **10 business days**, and a fix with coordinated disclosure within **90 days** (or as agreed, depending on severity). Please allow time for a fix before publishing. Credit is given if you want it; tell us the name or link to use. Let us know if the vulnerability is being actively exploited. There is no bounty program.
 
-- konfirmasi penerimaan dalam **3 hari kerja**;
-- triase/validasi awal dalam **10 hari kerja**;
-- perbaikan dan koordinasi pengungkapan dalam **90 hari**, atau waktu lain yang disepakati sesuai tingkat keparahan dan kompleksitas.
+## Scope
 
-Tidak ada janji hadiah finansial kecuali diumumkan terpisah.
+**In scope**, when the issue comes from Waffle's own code:
 
-## Ruang lingkup
+- the PHP and JS engines, the rule pack, `pack.json`, `integrity.json`, and the loading path;
+- the Laravel adapter: middleware, bans/reputation, rate limiting, the `/waf` panel, and panel Basic auth;
+- integrity or supply-chain bypasses, information disclosure, XSS/CSRF/authorization flaws in the panel, path traversal, and object injection;
+- ReDoS/DoS triggerable by ordinary input;
+- **systematic** bypasses of documented guarantees, for example one technique that defeats an entire rule class or circumvents fail-closed.
 
-Termasuk:
+**Out of scope**:
 
-- mesin PHP (`engines/php`) dan JS (`engines/js`);
-- paket aturan, `pack.json`, `integrity.json`, dan jalur pemuatan paket;
-- adapter Laravel: middleware, ban/reputasi, rate limit, panel `/waf`, Basic auth panel, dan penanganan cache/session yang dilakukan Waffle;
-- autentikasi/otorisasi panel, XSS/CSRF pada panel, kebocoran informasi, path traversal, deserialization/object injection yang berasal dari kode Waffle;
-- bypass integritas paket, supply chain, dan kompleksitas algoritmik (ReDoS/DoS) yang dapat dipicu oleh input normal;
-- bypass sistematis yang dapat direproduksi terhadap jaminan yang didokumentasikan.
+- vulnerabilities in the host application, framework, PHP/Node, or third-party dependencies (report them upstream);
+- deployment misconfiguration (leaked `APP_KEY`, exposed stores, wrong `WAFFLE_TRUSTED_PROXIES`, panel served over HTTP, writable `bootstrap/cache`), unless Waffle makes the impact worse;
+- social engineering, physical access, volumetric DDoS, and end-of-life PHP/Node versions.
 
-Bukan ruang lingkup:
+Bypassing a single rule with a single payload is a rule gap, not a vulnerability: Waffle is signature-based (see [Known limitations](README.en.md#known-limitations)). You may report it through the same channel; it is handled as a rule fix with a test vector.
 
-- kerentanan di aplikasi host, framework, PHP/Node, atau dependensi pihak ketiga (laporkan ke upstream);
-- salah konfigurasi deployment: `APP_KEY` bocor, cache/session store terbuka, `WAFFLE_TRUSTED_PROXIES` salah, panel diakses lewat HTTP, atau `bootstrap/cache` dapat ditulis. Ini tetap penting, tetapi batasnya ada di host; laporkan jika Waffle memperparah dampaknya;
-- false negative untuk satu pola yang memang tidak diklaim dideteksi (kecuali menunjukkan bypass sistematis atas kontrak deteksi);
-- social engineering, physical access, dan DDoS volumetrik;
-- versi PHP/Node yang sudah end-of-life.
+## Flagged by malware scanners
 
-## False positives in malware scanners
+Waffle is a detection library, so `classes/` deliberately contains attack signatures as data (for example PowerShell `-enc`, `/dev/tcp`, cloud metadata endpoints, serialized-object markers). The package never executes them, has no install-time lifecycle scripts, and makes no outbound connections of its own; the only network I/O is the host application's Redis connection when it is enabled.
 
-Waffle adalah pustaka deteksi. `classes/` dan `fixtures/` sengaja memuat tanda tangan serangan dan payload uji
-(PowerShell `-enc`, reverse shell, endpoint metadata cloud, penanda objek terserialisasi, dan seterusnya). Itu data
-inert: paket tidak mengeksekusinya dan tidak punya lifecycle script saat instalasi.
+Since v0.2.0, the Composer dist includes only `fixtures/inspect.json` from `fixtures/`. The test corpus (`regression.json`, `vectors/`, `catalog/`, `bad-packs.json`) exists only in the repository, is locked by `integrity.test.json`, and is verified by `node tools/integrity.mjs --check` in CI. `integrity.json` locks only the files that ship in the dist.
 
-Sejak v0.2.0, dist Composer hanya membawa `fixtures/inspect.json` dari `fixtures/`. Korpus uji lainnya
-(`regression.json`, `vectors/`, `catalog/`, `bad-packs.json`) tetap ada di repositori, dikunci `integrity.test.json`,
-dan diverifikasi `node tools/integrity.mjs --check` di CI — bukan saat runtime. `integrity.json` hanya mengunci berkas
-runtime yang benar-benar ikut dist.
+<!-- temporary: remove this paragraph once the malware flag is cleared -->
+If Composer 2.10+ refuses installation because of a malware flag, inspect the package first (the release zip on GitHub). If you are satisfied, exempt this package in your project's `composer.json`:
+
+```json
+{
+    "config": {
+        "policy": {
+            "malware": { "ignore": ["rhyru9/waffle"] }
+        }
+    }
+}
+```
+
+Do not disable the whole policy (`"block": false`).
 
 ## Safe harbor
 
-Kami tidak akan menempuh tindakan hukum terhadap riset keamanan yang dilakukan dengan iktikad baik, selama:
+We will not pursue legal action over good-faith security research, as long as you:
 
-- hanya menguji sistem yang Anda miliki atau yang Anda punya izin tertulis untuk menguji;
-- tidak merusak, mengubah, atau menghapus data;
-- tidak mengakses data pengguna lain, melakukan persistensi, atau menyebarkan akses;
-- tidak melakukan serangan terhadap infrastruktur pihak ketiga;
-- mematuhi hukum yang berlaku.
+- only test systems you own or have written permission to test (your own lab is better than someone else's production);
+- do not damage, modify, or delete data, access other users' data, or maintain access;
+- do not attack third-party infrastructure, and comply with applicable law.
 
-Jika ragu, gunakan lingkungan lab sendiri dan kirimkan reproducer, bukan melakukan uji pada sistem produksi orang lain.
+## Recommended configuration
 
-## Pengungkapan
-
-Kami menganut coordinated disclosure. Mohon beri waktu perbaikan sebelum publikasi. Kredit akan diberikan jika Anda menginginkan; sebutkan nama/tautan yang ingin dicantumkan. Jika kerentanan sedang dieksploitasi aktif, beri tahu kami agar prioritas dapat dinaikkan.
-
-## Konfigurasi keamanan yang disarankan
-
-- Panel: `WAFFLE_AUTH=true`, password kuat/hash, HTTPS wajib. Lihat [`AUTH.md`](AUTH.md).
-- `WAFFLE_TRUSTED_PROXIES` harus sesuai topologi; proxy harus menyanitasi `X-Forwarded-For`/header penerusan klien.
-- Lindungi `APP_KEY`, `.env`, dan `bootstrap/cache` (file PHP yang di-`require`).
-- Pertahankan hardening Laravel: `cache.serializable_classes=false`, session JSON, cookie `Secure`/`HttpOnly`.
-- Gunakan `WAFFLE_STORE=redis` untuk state bersama; jangan memakai cache yang dapat ditulis pihak tak tepercaya.
+- Panel: `WAFFLE_AUTH=true`, a strong password (hash), and HTTPS. See [adapters/laravel/AUTH.md](adapters/laravel/AUTH.md).
+- Set `WAFFLE_TRUSTED_PROXIES` to match your topology, and make sure the proxy sanitizes forwarding headers sent by clients.
+- Protect `APP_KEY`, `.env`, and `bootstrap/cache` (it holds a PHP file that is `require`d).
+- Use `WAFFLE_STORE=redis` for shared state, and never a store writable by untrusted parties.
