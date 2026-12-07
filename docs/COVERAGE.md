@@ -7,14 +7,15 @@ Peta modul ada di [`ARCHITECTURE.md`](ARCHITECTURE.md); di sini hanya rantai buk
 
 ```
 pack.json + classes/*.json                  sumber kebenaran aturan (kunci ke detektor v3 dilepas 2 Des 2026)
-        │  integrity.json / hash di pack.json     berkas-berkas cocok satu sama lain (tools/integrity.mjs, --check di CI)
+        │  integrity.json / hash di pack.json     berkas runtime cocok satu sama lain (tools/integrity.mjs, --check di CI)
+        │  integrity.test.json                    korpus uji dikunci di repo, diverifikasi CI (bukan runtime)
         ▼
 fixtures/vectors/<kelas>.json                  kontrak tiap aturan: fires (tiap aturan menyala pada sampelnya; tiap aturan
         │                                   punya >= 1), detect (serangan nyata -> kelas), benign (nilai wajar < ambang)
         │  rule-vectors.test.js, vectors.php  (CI, JS dan PHP)
         ▼
 mesin JS dan PHP                            dialek Python re diterjemahkan saat memuat
-        │  fixtures/regression.json     (CI)      4.296 kasus; jawaban direkam dari JS (tools/record-regression.mjs),
+        │  fixtures/regression.json     (CI)      4.597 kasus; jawaban direkam dari JS (tools/record-regression.mjs),
         │                                         PHP wajib sama persis; tiap aturan menyala >= 3 kali
         │  crossengine.test.js          (CI)      JS == PHP pada korpus lain
         │  check_rules.py               (CI, Py)  tiap aturan sendirian == Python re pada teks polanya sendiri
@@ -48,7 +49,8 @@ nama parameter ganjil) karena nilainya sebagai korpus lintas-mesin tetap ada; ja
 | Kerusakan | Gerbang yang gagal |
 |---|---|
 | bobot, view, atau teks pola satu aturan bergeser tanpa direkam ulang | `regression.test.js`, `regression.php`, `record-regression.mjs --check` (selisih jawaban); aturan berhenti menyala pada sampelnya: `rule-vectors.test.js`, `vectors.php` |
-| hash tidak diperbarui setelah mengubah berkas | kedua mesin menolak memuat; `integrity.mjs --check` |
+| hash runtime tidak diperbarui setelah mengubah berkas | kedua mesin menolak memuat; `integrity.mjs --check` |
+| hash korpus uji tidak diperbarui | `integrity.mjs --check` (manifest uji), bukan loader runtime |
 | aturan ditambah tanpa sampel | `rule-vectors.test.js`, `vectors.php` (tiap aturan wajib punya `fires`), `record-regression.mjs` (menyala < 3 kali) |
 | aturan dibuang | `pack-load.test.js` (jumlah aturan tidak boleh turun tanpa keputusan), selisih regresi |
 | aturan baru membuat nilai wajar ditandai | `benign` di `fixtures/vectors/<kelas>.json`; FPR di `shadow/eval-rules.mjs` |
@@ -65,7 +67,8 @@ nama parameter ganjil) karena nilainya sebagai korpus lintas-mesin tetap ada; ja
 - **Kebenaran deteksi.** Jawaban terekam menjamin konsistensi, bukan bahwa aturan benar. Kebenaran hanya sejauh `fixtures/vectors/<kelas>.json` (sampel yang ditulis tangan) dan pengukuran pada CSIC 2010 (data 2010, satu aplikasi e-commerce; FPR 0% di sana bukan jaminan untuk trafik lain).
 - **Kasus "tidak menyala".** Daftar `benign` (85 nilai) dan normal CSIC adalah satu-satunya bukti negatif; nilai wajar yang belum terbayangkan bisa ditandai (contoh yang diketahui: teks dokumentasi yang memuat `../` ditandai `traversal`).
 - **Konstruksi regex di luar daftar.** `check_dialect.py` menguji 83 konstruksi. Konstruksi lain dari Python `re` tidak dicek; menambahkannya ke `PATTERNS` adalah cara menutupnya. Yang ditolak penerjemah (flag di dalam pola, `\Z`, `{,n}`, `\B`, `[]...` dengan `]` pertama) gagal saat memuat, bukan salah diam-diam.
-- **Keaslian.** Hash di `pack.json` dan `integrity.json` menjamin berkas-berkas cocok satu sama lain, bukan bahwa paket itu yang dirilis: siapa pun yang dapat mengubah repo dapat menjalankan `tools/integrity.mjs`. Untuk keaslian, catat sha256 `integrity.json` di luar repo (pipeline rilis, konfigurasi penyebaran) dan cocokkan sebelum memuat.
+- **Keaslian.** Hash di `pack.json` dan `integrity.json` menjamin berkas-berkas runtime cocok satu sama lain, bukan bahwa paket itu yang dirilis: siapa pun yang dapat mengubah repo dapat menjalankan `tools/integrity.mjs`. Untuk keaslian, catat sha256 `integrity.json` (manifest runtime) di luar repo (pipeline rilis, konfigurasi penyebaran) dan cocokkan sebelum memuat. `integrity.test.json` hanya ada di repo.
+- **Korpus uji.** Sejak v0.2.0, `integrity.json` hanya mengunci berkas runtime yang ikut dist. Korpus uji (`fixtures/regression.json`, `fixtures/vectors/*`, `fixtures/catalog/*`) dikunci `integrity.test.json` dan diverifikasi `integrity.mjs --check` di CI, bukan saat runtime. Jaminan "oracle tidak berubah diam-diam" tetap ada, tetapi pindah dari loader ke CI.
 - **Versi dan platform.** CI: Linux saja; PHP 8.2 saja (lokal juga 8.3); Node 20 dan 22. PHP 8.4, macOS, dan Windows tidak diuji di CI. Windows dan `core.autocrlf` ditangani (`.gitattributes`, pesan galat, `integrity.mjs`), tetapi belum dijalankan di Windows sungguhan.
 - **Unicode.** Tabel dibangkitkan dari Python 3.13 / Unicode 15.1. Python dengan Unicode lain membuat `check_pytables.py` keluar dengan status 3 dan tes tabel di-skip; itu berarti belum terbukti, bukan lulus.
 - **Surrogat tunggal** (`\ud800` lepas) tidak masuk `check_pytables.py`. JS meneruskannya persis seperti Python (diuji, 0 selisih); PHP hanya menerima UTF-8 sah dan mengganti byte rusak dengan U+FFFD, jadi perilakunya belum terbukti sama.

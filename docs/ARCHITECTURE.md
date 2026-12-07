@@ -101,7 +101,7 @@ Hasil `matchCatalog`: `documented` (ada di spesifikasi), `allowed` (tidak tercat
 | Kunci parameter/nilai tertukar, gerbang redirect salah | `engines/js/src/v3/views.js`, `engines/php/src/V3/Views.php` | `engines/js/test/internals.test.js`, `engines/js/test/regression.test.js` |
 | Pemenang kelas atau ambang salah | `engines/js/src/v3/score.js`, `engines/php/src/V3/Score.php` | `engines/js/test/v3-score.test.js` |
 | Pack ditolak/diterima padahal tidak seharusnya | `engines/js/src/pack/validate.js` + `engines/php/src/Pack/Validator.php`; tambah kasus di `fixtures/bad-packs.json` dulu | `npm test`, `composer test`, `python3 -I tools/check_schema.py` |
-| Hash tidak cocok setelah mengubah fixture/kelas/skema | `node tools/integrity.mjs` (menolak mengunci berkas CRLF, menulis LF di semua OS) | `engines/js/test/pack-load.test.js`, `engines/js/test/tools-integrity.test.js` |
+| Hash tidak cocok setelah mengubah fixture/kelas/skema | `node tools/integrity.mjs` (menulis `pack.json`, manifest runtime `integrity.json`, dan manifest uji `integrity.test.json`; menolak CRLF, menulis LF di semua OS) | `engines/js/test/pack-load.test.js`, `engines/js/test/tools-integrity.test.js` |
 | Hash tidak cocok di checkout Windows (`core.autocrlf`) | `.gitattributes` (`eol=lf`); pesan galat kedua mesin menyebut CRLF bila itu penyebabnya | `fixtures/bad-packs.json` (kasus "CRLF"), `engines/js/test/pack-bad.test.js` |
 | `regression.test.js` gagal setelah mengubah aturan | perubahan disengaja: `node tools/record-regression.mjs`, baca selisih yang dicetak, lalu `node tools/integrity.mjs` | `npm test`, `composer test` |
 | Engine melambat pada masukan jahat | cari aturan lewat `python3 -I tools/check_perf.py`; bila di norm/views, lihat `engines/js/test/engine-linear.test.js` dan `engines/php/test/linear.php` | sama |
@@ -117,8 +117,8 @@ Wajib (Node, tanpa Python):
 
 | Alat | Fungsi |
 |---|---|
-| `tools/integrity.mjs` | menghitung ulang hash kelas di `pack.json` dan `integrity.json`; `--check` untuk CI; menolak CRLF, menulis LF |
-| `tools/vectors.mjs` | membaca dan menggabungkan vektor aturan per kelas (`fixtures/vectors/common.json` + `fixtures/vectors/<kelas>.json` dalam urutan `pack.json`); dipakai tes JS, `record-regression.mjs`, dan `integrity.mjs` (berkas vektor ikut dikunci) | detik |
+| `tools/integrity.mjs` | menghitung ulang hash kelas di `pack.json`, manifest runtime `integrity.json`, dan manifest uji `integrity.test.json`; `--check` untuk CI; menolak CRLF, menulis LF |
+| `tools/vectors.mjs` | membaca dan menggabungkan vektor aturan per kelas (`fixtures/vectors/common.json` + `fixtures/vectors/<kelas>.json` dalam urutan `pack.json`); dipakai tes JS, `record-regression.mjs`, dan `integrity.mjs` (berkas vektor dikunci di `integrity.test.json`) | detik |
 | `tools/record-regression.mjs` | merekam jawaban mesin JS ke `fixtures/regression.json` (korpus beku + sampel `fixtures/vectors/<kelas>.json`, sampai tiap aturan menyala >= 3 kali) dan mencetak jawaban yang berubah; `--check` untuk CI |
 
 Opsional (Python, pengembang; memeriksa lapisan dialek, bukan isi aturan):

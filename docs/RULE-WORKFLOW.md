@@ -1,7 +1,8 @@
 # Alur perubahan aturan
 
-Satu perubahan = satu commit atomik. Hash di `pack.json` dan `integrity.json` mengunci kelas, vektor, dan rekaman regresi
-sekaligus, jadi commit yang setengah jadi tidak akan lulus `integrity --check`. Alur ini dipakai sepanjang Fase 2 dan
+Satu perubahan = satu commit atomik. Hash di `pack.json`, `integrity.json` (runtime), dan `integrity.test.json`
+(korpus uji) mengunci kelas, vektor, dan rekaman regresi sekaligus, jadi commit yang setengah jadi tidak akan lulus
+`integrity --check`. Alur ini dipakai sepanjang Fase 2 dan
 menangkap tiga cacat yang lolos dari tes biasa (lihat "Pelajaran" di bawah).
 
 ## Urutan kerja
@@ -11,7 +12,7 @@ menangkap tiga cacat yang lolos dari tes biasa (lihat "Pelajaran" di bawah).
    - `benign`: teks wajar yang tidak boleh terdeteksi sama sekali (bukan "di bawah ambang"; kalau sudah ditandai aturan
      lain, pindahkan ke `fixtures/inspect.json` dengan `expect` kelas yang sebenarnya).
    Contoh diambil dari split **dev** (`corpus/harvest.mjs`), tidak pernah dari test.
-2. **Ubah aturan** di `classes/<kelas>.json`. Jangan menyunting `pack.json`, `integrity.json`, atau `regression.json` dengan tangan.
+2. **Ubah aturan** di `classes/<kelas>.json`. Jangan menyunting `pack.json`, `integrity.json`, `integrity.test.json`, atau `regression.json` dengan tangan.
 3. **Bangkitkan berkas turunan**, berurutan:
    `node tools/integrity.mjs` -> `node tools/record-regression.mjs` -> `node tools/integrity.mjs`
 4. **Baca diff regresi sebelum menerimanya.** `record-regression` mencetak jawaban lama dan baru. Kelompokkan:

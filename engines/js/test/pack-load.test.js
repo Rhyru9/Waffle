@@ -38,11 +38,19 @@ test("verifyIntegrity returns the very bytes it hashed", async () => {
   assert.deepEqual(JSON.parse(bytes.toString("utf8")), JSON.parse(await readFile(join(root, "pack.json"), "utf8")));
 });
 
-test("integrity.json of the repository locks everything the engines require", async () => {
+test("integrity.json of the repository locks the runtime files the engines require", async () => {
   const integrity = JSON.parse(await readFile(join(root, "integrity.json"), "utf8"));
   for (const rel of REQUIRED_LOCKED) assert.ok(Object.hasOwn(integrity.files, rel), rel);
-  for (const rel of ["fixtures/regression.json", "fixtures/vectors/common.json", "fixtures/vectors/sqli.json", "schema/class-file.schema.json"]) {
-    assert.ok(Object.hasOwn(integrity.files, rel), rel);
+  assert.ok(Object.hasOwn(integrity.files, "schema/class-file.schema.json"));
+  assert.ok(!Object.hasOwn(integrity.files, "fixtures/regression.json"), "the test corpus must not be in the runtime manifest");
+});
+
+test("integrity.test.json locks the test corpus and the same pack.json", async () => {
+  const runtime = JSON.parse(await readFile(join(root, "integrity.json"), "utf8"));
+  const test = JSON.parse(await readFile(join(root, "integrity.test.json"), "utf8"));
+  assert.equal(test.pack, runtime.pack, "both manifests must lock the same pack.json");
+  for (const rel of ["fixtures/regression.json", "fixtures/vectors/common.json", "fixtures/vectors/sqli.json", "fixtures/catalog/openapi3.json"]) {
+    assert.ok(Object.hasOwn(test.files, rel), rel);
   }
 });
 
