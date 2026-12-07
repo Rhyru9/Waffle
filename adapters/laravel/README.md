@@ -162,7 +162,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 ## Batas yang diketahui
 
 - Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010, recall 25% dari serangan berparameter dengan 0 false
-  positive (`shadow/REPORT.md`); parameter tampering tanpa tanda injeksi belum terdeteksi.
+  positive; parameter tampering tanpa tanda injeksi belum terdeteksi.
 - Body multipart: hanya nama file yang diperiksa, bukan isi file.
 - Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
   bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.
