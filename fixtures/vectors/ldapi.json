@@ -94,7 +94,23 @@
   ],
   [
    "q",
-   "fromonerror= lsleep(&lt;=~힣b?%3c;7\\\\wand4&#xv〇jndiª\u001e๐~Ᲊa𐐀 y5onerror=&lt;&#x"
+   "fromonerror= lsleep(&lt;=~힣b?%3c;7\\wand4&#xv〇jndiª\u001e๐~Ᲊa𐐀 y5onerror=&lt;&#x"
+  ],
+  [
+   "q",
+   "(|(uid=alpha)(mail=alpha@example.com))"
+  ],
+  [
+   "q",
+   "(&(objectClass=person)(cn=alpha))"
+  ],
+  [
+   "filter",
+   "(uid=alpha)"
+  ],
+  [
+   "filter",
+   "(cn=*)"
   ]
  ]
 }

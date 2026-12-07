@@ -25,14 +25,14 @@
     {
       "id": "ldapi.ldap_composite",
       "family": "ldap_break",
-      "weight": 3,
+      "weight": 1,
       "view": "n",
       "pattern": "\\(\\s*[|&!]\\s*\\(\\s*\\w[\\w.;-]{0,60}\\s*[~<>]?=|\\)\\s*\\(\\s*[&|]\\s*\\)"
     },
     {
       "id": "ldapi.ldap_attr_wild",
       "family": "ldap_wild",
-      "weight": 2,
+      "weight": 1,
       "view": "n",
       "pattern": "\\(\\s*[a-z][\\w.;-]{0,40}\\s*[~<>]?=\\s*\\*\\s*\\)|\\b(?:objectclass|objectcategory)\\s*=\\s*\\*"
     }
