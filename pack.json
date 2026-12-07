@@ -100,7 +100,7 @@
     {
       "id": "fuzz",
       "file": "classes/fuzz.json",
-      "sha256": "f151979d6a327c4481f0aed8d206a8159e4a9a420c19d58ba864852c88179fbc"
+      "sha256": "55cc4b4a1fa005a4d5ae0f167d8406b1fb5129508c15764372b3178d6ccf7e90"
     },
     {
       "id": "redirect",

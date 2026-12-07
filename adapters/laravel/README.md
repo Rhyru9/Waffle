@@ -1,7 +1,7 @@
 # Waffle untuk Laravel
 
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
-header terpilih, segmen path) dengan 259 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
+header terpilih, segmen path) dengan 262 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
 menyediakan panel analytics di `/waf`.
 
 Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ dengan `mbstring`.

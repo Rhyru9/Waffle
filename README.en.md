@@ -8,7 +8,7 @@
 </p>
 
 **Parameter-level WAF for PHP and JavaScript.** Waffle inspects every request parameter — query, form, JSON, cookies,
-selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 259
+selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 262
 rules across 21 classes, run by two engines (PHP and JS) proven to produce identical decisions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -53,7 +53,7 @@ What is guaranteed:
 | `tools/` | developer tools (integrity, regression recording, dialect checks) |
 
 <details>
-<summary><b>Rule coverage — 259 rules / 21 classes</b></summary>
+<summary><b>Rule coverage — 262 rules / 21 classes</b></summary>
 
 | Class | Rules | Detects |
 |---|---:|---|
@@ -73,7 +73,7 @@ What is guaranteed:
 | `crlf` | 5 | CRLF / header injection, email header injection |
 | `jndi` | 4 | JNDI injection (Log4Shell, nested lookups) |
 | `upload` | 7 | Malicious upload indicators (double extensions, null byte, separators/streams) |
-| `fuzz` | 3 | Format strings, overflows, null bytes |
+| `fuzz` | 6 | Format strings (repeat/width), overflows, null bytes, percent floods |
 | `redirect` | 3 | Open redirect (`//host`, userinfo, schemes) |
 | `graphql` | 2 | GraphQL introspection and suspicious operations |
 | `protopol` | 2 | Prototype pollution (`__proto__`, `constructor.prototype`) |
