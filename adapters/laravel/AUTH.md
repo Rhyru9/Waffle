@@ -1,5 +1,7 @@
 # Auth panel Waffle
 
+**Bahasa Indonesia** · [English](AUTH.en.md) · [中文](AUTH.zh.md) · [Русский](AUTH.ru.md)
+
 Panel `/waf` adalah alat operasional: ia menampilkan payload, IP, dan pengaturan yang bisa mematikan firewall. Jangan pernah membiarkannya terbuka di produksi.
 
 Waffle menyediakan dua cara mengunci panel:
