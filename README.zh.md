@@ -34,8 +34,8 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 
 - **两套引擎，同一答案。** PHP 与 JS 引擎在加载时翻译 Python `re` 正则方言，并在数千个相同用例上测试。任何答案
   变化都会以差异的形式出现，必须被有意地重新录制。
-- **规则由哈希锁定。** `pack.json` 保存每个类别文件的 sha256；`integrity.json` 锁定规则包、fixture 与 schema。
-  改变行尾（CRLF）的检出会被拒绝，而不是被半对半错地读取。
+- **规则由哈希锁定。** `pack.json` 保存每个类别文件的 sha256；`integrity.json` 锁定随 dist 发布的运行时文件，
+  `integrity.test.json` 锁定仓库中的测试语料。改变行尾（CRLF）的检出会被拒绝，而不是被半对半错地读取。
 - **失败关闭（fail-closed）。** 引擎在恶意值上出错时绝不会被当作“不匹配”；Laravel 适配器会直接拦截。
 
 > Waffle **不能替代**输入校验、参数化查询、身份认证或访问控制。它捕获的是注入特征；没有注入特征的参数篡改不会被
@@ -43,7 +43,8 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 
 | 部分 | 内容 |
 |---|---|
-| `pack.json`、`classes/`、`integrity.json` | 规则 + 哈希锁 |
+| `pack.json`、`classes/`、`integrity.json` | 规则 + 运行时哈希锁 |
+| `integrity.test.json`、`fixtures/` | 测试语料哈希锁（仓库/CI；不进入 Composer dist） |
 | `engines/php`、`engines/js` | 检测引擎 |
 | `adapters/laravel` | Laravel 防火墙：中间件、IP 信誉、封禁、面板、Artisan 命令 |
 | `fixtures/`、`schema/` | 规则契约（向量、回归、schema） |
@@ -336,7 +337,7 @@ scoreClasses('q', "' OR 1=1 -- ", pack);
 3. 依次运行 `node tools/integrity.mjs`、`node tools/record-regression.mjs`，再运行一次 `node tools/integrity.mjs`。
 4. 运行 `npm test` 和 `composer test`。
 
-不要手工编辑 `pack.json`、`integrity.json` 或 `fixtures/regression.json`。完整流程：
+不要手工编辑 `pack.json`、`integrity.json`、`integrity.test.json` 或 `fixtures/regression.json`。完整流程：
 **[docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md)**。
 
 ## 测试
@@ -346,7 +347,7 @@ npm test          # JS：回归、规则向量、JS↔PHP 跨引擎、损坏的�
 composer test     # PHP：10 个阶段（fixture、原始字节、PCRE、方言、坏包、schema、线性、回归、向量）
 ```
 
-- `node tools/integrity.mjs --check` —— `pack.json` 和 `integrity.json` 中的类别哈希仍然匹配。
+- `node tools/integrity.mjs --check` —— `pack.json`、运行时清单 `integrity.json` 和测试清单 `integrity.test.json` 中的类别哈希仍然匹配。
 - `node tools/record-regression.mjs --check` —— 规则包答案仍与 `fixtures/regression.json` 一致。
 - `node ../shadow/eval-rules.mjs --split dev|test` —— CSIC 2010 上的召回率/误报率（在研究仓库中，不属于本包）。
 - 可选的 Python 开发者工具：`tools/check_rules.py`、`check_dialect.py`、`check_pytables.py`、`check_perf.py`、
@@ -361,7 +362,7 @@ composer test     # PHP：10 个阶段（fixture、原始字节、PCRE、方言�
 - **Multipart：** 只检查文件名，不检查文件内容。
 - **大小：** 大于 8 KB 的值不会被完整检查（默认 `flag` + 1 点信誉）。该限制用于控制仍随大小线性增长的 regex 开销。
 - **哈希 ≠ 真实性。** 哈希只保证文件之间相互匹配，不保证规则包是正版。若真实性重要，请在发布流水线中记录
-  `integrity.json` 的 sha256，并在加载前比对。
+  运行时清单 `integrity.json` 的 sha256，并在加载前比对。`integrity.test.json` 只存在于仓库中，不会随包发布。
 - **CRLF。** Windows 上 `core.autocrlf=true` 的检出会改变字节，使规则包无法加载（失败关闭）。`.gitattributes`
   已要求 `eol=lf`。
 - **PCRE 限制。** 约 100 万字符的值可能在某些规则上触发 `pcre.backtrack_limit`；PHP 会抛出 `RuntimeException`，

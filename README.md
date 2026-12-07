@@ -35,8 +35,9 @@ Yang dijamin:
 
 - **Dua mesin, satu jawaban.** Mesin PHP dan JS menerjemahkan dialek regex Python `re` saat memuat, dan diuji pada
   ribuan kasus yang sama. Jawaban yang berubah terlihat sebagai selisih yang harus direkam ulang dengan sengaja.
-- **Aturan terkunci hash.** `pack.json` menyimpan sha256 setiap berkas kelas; `integrity.json` mengunci paket,
-  fixture, dan skema. Checkout yang mengubah akhir baris (CRLF) ditolak, bukan dibaca setengah benar.
+- **Aturan terkunci hash.** `pack.json` menyimpan sha256 setiap berkas kelas; `integrity.json` mengunci berkas
+  runtime yang ikut dist, dan `integrity.test.json` mengunci korpus uji di repo. Checkout yang mengubah akhir baris
+  (CRLF) ditolak, bukan dibaca setengah benar.
 - **Fail-closed.** Galat mesin pada nilai jahat tidak pernah dianggap "tidak cocok"; adapter Laravel memblokirnya.
 
 > Waffle **bukan pengganti** validasi input, query terparameter, autentikasi, atau kontrol akses. Ia menangkap tanda
@@ -44,7 +45,8 @@ Yang dijamin:
 
 | Bagian | Isi |
 |---|---|
-| `pack.json`, `classes/`, `integrity.json` | aturan + kunci hash |
+| `pack.json`, `classes/`, `integrity.json` | aturan + kunci hash runtime |
+| `integrity.test.json`, `fixtures/` | kunci korpus uji (repo/CI; tidak ikut dist Composer) |
 | `engines/php`, `engines/js` | mesin inspeksi |
 | `adapters/laravel` | firewall Laravel: middleware, reputasi IP, ban, panel, perintah artisan |
 | `fixtures/`, `schema/` | kontrak aturan (vektor, regresi, skema) |
@@ -339,7 +341,7 @@ Untuk data request: `engines/js` juga menyediakan `loadCatalog`, `matchCatalog`,
 3. Jalankan `node tools/integrity.mjs`, `node tools/record-regression.mjs`, lalu `node tools/integrity.mjs` lagi.
 4. `npm test` dan `composer test`.
 
-Jangan menyunting `pack.json`, `integrity.json`, atau `fixtures/regression.json` dengan tangan. Alur lengkap:
+Jangan menyunting `pack.json`, `integrity.json`, `integrity.test.json`, atau `fixtures/regression.json` dengan tangan. Alur lengkap:
 **[docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md)**.
 
 ## Pengujian
@@ -349,7 +351,7 @@ npm test          # JS: regresi, vektor aturan, lintas-mesin JS↔PHP, pack rusa
 composer test     # PHP: 10 tahap (fixture, byte mentah, PCRE, dialek, bad packs, skema, linear, regresi, vektor)
 ```
 
-- `node tools/integrity.mjs --check` — hash kelas di `pack.json` dan `integrity.json` masih cocok.
+- `node tools/integrity.mjs --check` — hash kelas di `pack.json`, manifest runtime `integrity.json`, dan manifest uji `integrity.test.json` masih cocok.
 - `node tools/record-regression.mjs --check` — jawaban paket masih sama dengan `fixtures/regression.json`.
 - `node ../shadow/eval-rules.mjs --split dev|test` — recall/FPR pada CSIC 2010 (di repo riset, bukan bagian paket).
 - Alat pengembang Python opsional: `tools/check_rules.py`, `check_dialect.py`, `check_pytables.py`, `check_perf.py`,
@@ -366,7 +368,8 @@ Apa yang dibuktikan dan apa yang tidak: **[docs/COVERAGE.md](docs/COVERAGE.md)**
 - **Ukuran:** nilai > 8 KB tidak diperiksa penuh (bawaan `flag` + 1 poin reputasi). Batas ini melindungi dari biaya
   regex linear yang tetap sebanding ukuran.
 - **Hash ≠ keaslian.** Hash menjamin berkas saling cocok, bukan bahwa paket asli. Bila keaslian penting, catat
-  sha256 `integrity.json` di pipeline rilis dan bandingkan sebelum memuat.
+  sha256 `integrity.json` (manifest runtime) di pipeline rilis dan bandingkan sebelum memuat. `integrity.test.json`
+  hanya ada di repo dan tidak ikut dist.
 - **CRLF.** Checkout Windows dengan `core.autocrlf=true` mengubah byte dan membuat paket ditolak (fail-closed).
   `.gitattributes` meminta `eol=lf`.
 - **Batas PCRE.** Nilai sekitar 1 juta karakter dapat mencapai `pcre.backtrack_limit` pada beberapa aturan; PHP

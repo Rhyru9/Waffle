@@ -36,8 +36,9 @@ What is guaranteed:
 - **Two engines, one answer.** The PHP and JS engines translate the Python `re` regex dialect at load time and are
   tested against thousands of identical cases. Any answer that changes shows up as a diff that must be re-recorded
   deliberately.
-- **Hash-locked rules.** `pack.json` stores the sha256 of every class file; `integrity.json` locks the pack, fixtures,
-  and schemas. A checkout that changes line endings (CRLF) is rejected instead of being read half-right.
+- **Hash-locked rules.** `pack.json` stores the sha256 of every class file; `integrity.json` locks the runtime files
+  that ship in the dist, and `integrity.test.json` locks the test corpus kept in the repository. A checkout that changes
+  line endings (CRLF) is rejected instead of being read half-right.
 - **Fail-closed.** An engine error on a malicious value is never treated as "no match"; the Laravel adapter blocks it.
 
 > Waffle is **not a replacement** for input validation, parameterized queries, authentication, or access control. It
@@ -46,7 +47,8 @@ What is guaranteed:
 
 | Part | Contents |
 |---|---|
-| `pack.json`, `classes/`, `integrity.json` | rules + hash locks |
+| `pack.json`, `classes/`, `integrity.json` | rules + runtime hash locks |
+| `integrity.test.json`, `fixtures/` | test-corpus locks (repo/CI; not in the Composer dist) |
 | `engines/php`, `engines/js` | inspection engines |
 | `adapters/laravel` | Laravel firewall: middleware, IP reputation, bans, panel, artisan commands |
 | `fixtures/`, `schema/` | rule contracts (vectors, regression, schemas) |
@@ -345,7 +347,7 @@ For request data, `engines/js` also provides `loadCatalog`, `matchCatalog`, `mat
 3. Run `node tools/integrity.mjs`, `node tools/record-regression.mjs`, then `node tools/integrity.mjs` again.
 4. Run `npm test` and `composer test`.
 
-Do not edit `pack.json`, `integrity.json`, or `fixtures/regression.json` by hand. Full workflow:
+Do not edit `pack.json`, `integrity.json`, `integrity.test.json`, or `fixtures/regression.json` by hand. Full workflow:
 **[docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md)**.
 
 ## Testing
@@ -355,7 +357,7 @@ npm test          # JS: regression, rule vectors, cross-engine JS↔PHP, broken 
 composer test     # PHP: 10 stages (fixtures, raw bytes, PCRE, dialect, bad packs, schema, linear, regression, vectors)
 ```
 
-- `node tools/integrity.mjs --check` — class hashes in `pack.json` and `integrity.json` still match.
+- `node tools/integrity.mjs --check` — class hashes in `pack.json`, the runtime manifest `integrity.json`, and the test manifest `integrity.test.json` still match.
 - `node tools/record-regression.mjs --check` — pack answers still match `fixtures/regression.json`.
 - `node ../shadow/eval-rules.mjs --split dev|test` — recall/FPR on CSIC 2010 (in the research repo, not part of the package).
 - Optional Python developer tools: `tools/check_rules.py`, `check_dialect.py`, `check_pytables.py`, `check_perf.py`,
@@ -372,7 +374,8 @@ What is proven and what is not: **[docs/COVERAGE.md](docs/COVERAGE.md)**.
 - **Size:** values > 8 KB are not fully inspected (`flag` + 1 reputation point by default). This limit protects
   against the linear regex cost that still scales with size.
 - **Hash ≠ authenticity.** Hashes prove the files match each other, not that the pack is genuine. If authenticity
-  matters, record the sha256 of `integrity.json` in your release pipeline and compare it before loading.
+  matters, record the sha256 of `integrity.json` (the runtime manifest) in your release pipeline and compare it before
+  loading. `integrity.test.json` exists only in the repository and is not shipped.
 - **CRLF.** A Windows checkout with `core.autocrlf=true` changes the bytes and makes the pack unloadable
   (fail-closed). `.gitattributes` requests `eol=lf`.
 - **PCRE limits.** Values around 1 million characters can hit `pcre.backtrack_limit` in some rules; PHP throws

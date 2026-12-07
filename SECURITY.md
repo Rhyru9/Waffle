@@ -57,6 +57,17 @@ Bukan ruang lingkup:
 - social engineering, physical access, dan DDoS volumetrik;
 - versi PHP/Node yang sudah end-of-life.
 
+## False positives in malware scanners
+
+Waffle adalah pustaka deteksi. `classes/` dan `fixtures/` sengaja memuat tanda tangan serangan dan payload uji
+(PowerShell `-enc`, reverse shell, endpoint metadata cloud, penanda objek terserialisasi, dan seterusnya). Itu data
+inert: paket tidak mengeksekusinya dan tidak punya lifecycle script saat instalasi.
+
+Sejak v0.2.0, dist Composer hanya membawa `fixtures/inspect.json` dari `fixtures/`. Korpus uji lainnya
+(`regression.json`, `vectors/`, `catalog/`, `bad-packs.json`) tetap ada di repositori, dikunci `integrity.test.json`,
+dan diverifikasi `node tools/integrity.mjs --check` di CI — bukan saat runtime. `integrity.json` hanya mengunci berkas
+runtime yang benar-benar ikut dist.
+
 ## Safe harbor
 
 Kami tidak akan menempuh tindakan hukum terhadap riset keamanan yang dilakukan dengan iktikad baik, selama:
