@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":383}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":386}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -104,7 +104,7 @@
 {"param":"q","value":"from\\+scriptʰg​c+* sor65?\\\\x3cf../","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"traversal":[3,["traversal.dotdot"]]}},
 {"param":"q","value":"{{andfrom../\\x3cv?‍selectfrom²v}","origin":"corpus","expect":{"class":"traversal","score":3,"families":["dotdot"]},"scores":{"traversal":[3,["traversal.dotdot"]]}},
 {"param":"q","value":":~%3clunion{script&#x","origin":"corpus","expect":null,"scores":{}},
-{"param":"q","value":"{\u0000{7*7}}","origin":"corpus","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
+{"param":"q","value":"{\u0000{7*7}}","origin":"corpus","expect":{"class":"ssti","score":3,"families":["tpl_arith"]},"scores":{"traversal":[2,["traversal.null_byte"]],"ssti":[3,["ssti.tpl_arith"]],"fuzz":[3,["fuzz.null_byte"]]}},
 {"param":null,"value":"q\u001f$(uname -a)\n","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["bare","subst"]},"scores":{"cmdi":[6,["cmdi.bare_unix","cmdi.subst"]]}},
 {"param":"q","value":"perl&nbsp;-e&nbsp;'print&#x20;1'","origin":"corpus","expect":null,"scores":{"xss":[1,["xss.entity_enc"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"٣ 〇select\u00006jndid{\"0/\u001e&#x06y\u001e^0x41414141punion〇|\\/ 4\f%3cl","origin":"corpus","expect":{"class":"fuzz","score":3,"families":["nullbyte"]},"scores":{"traversal":[2,["traversal.null_byte"]],"fuzz":[3,["fuzz.null_byte"]]}},
@@ -4450,6 +4450,9 @@
 {"param":"file","value":"../.ssh/id_rsa","origin":"vector","expect":{"class":"traversal","score":6,"families":["dotdot","dotfile"]},"scores":{"traversal":[6,["traversal.dotdot","traversal.dotfile"]]}},
 {"param":"file","value":"/.BASH_HISTORY","origin":"vector","expect":{"class":"traversal","score":3,"families":["dotfile"]},"scores":{"traversal":[3,["traversal.dotfile"]]}},
 {"param":"file","value":"../.SSH/ID_RSA","origin":"vector","expect":{"class":"traversal","score":6,"families":["dotdot","dotfile"]},"scores":{"traversal":[6,["traversal.dotdot","traversal.dotfile"]]}},
+{"param":"q","value":"{42*42}","origin":"vector","expect":{"class":"ssti","score":3,"families":["tpl_arith"]},"scores":{"ssti":[3,["ssti.tpl_arith"]]}},
+{"param":"q","value":"{{=42*42}}","origin":"vector","expect":{"class":"ssti","score":4,"families":["tpl_arith","tpl_delims"]},"scores":{"ssti":[4,["ssti.tpl_arith","ssti.tpl_delims"]]}},
+{"param":"q","value":"{{{42*42}}}","origin":"vector","expect":{"class":"ssti","score":4,"families":["tpl_arith","tpl_delims"]},"scores":{"ssti":[4,["ssti.tpl_arith","ssti.tpl_delims"]]}},
 {"param":"q","value":"%{1+1}","origin":"vector","expect":{"class":"ssti","score":3,"families":["expr_lang"]},"scores":{"ssti":[3,["ssti.expr_lang"]]}},
 {"param":"q","value":"%{'a'.getClass()}","origin":"vector","expect":{"class":"ssti","score":3,"families":["expr_lang"]},"scores":{"ssti":[3,["ssti.expr_lang"]]}},
 {"param":"q","value":"%{#context['x']}","origin":"vector","expect":{"class":"codei","score":4,"families":["ognl"]},"scores":{"ssti":[3,["ssti.expr_lang"]],"codei":[4,["codei.ognl"]]}},
