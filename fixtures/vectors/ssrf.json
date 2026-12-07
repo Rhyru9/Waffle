@@ -19,6 +19,18 @@
    [
     "q",
     "HTTP://127.0.0.1:8080/ADMIN"
+   ],
+   [
+    "url",
+    "http://127.1"
+   ],
+   [
+    "url",
+    "http://0177.0.0.1/"
+   ],
+   [
+    "url",
+    "http://0x7f.0.0.1/"
    ]
   ],
   "ssrf.ssrf_private": [
@@ -58,7 +70,51 @@
    "url",
    "http://127.0.0.1:8080/admin",
    "ssrf"
+  ],
+  [
+   "url",
+   "http://127.1",
+   "ssrf"
+  ],
+  [
+   "url",
+   "http://0177.0.0.1/",
+   "ssrf"
+  ],
+  [
+   "url",
+   "http://0x7f.0.0.1/",
+   "ssrf"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "url",
+   "https://api.example.com/v1/users"
+  ],
+  [
+   "url",
+   "http://localhost.example.com/"
+  ],
+  [
+   "url",
+   "https://example.com/redirect?to=127.0.0.1"
+  ],
+  [
+   "url",
+   "http://172.16.0.5/"
+  ],
+  [
+   "url",
+   "http://10.1.2.3/"
+  ],
+  [
+   "url",
+   "ftp://files.example.com/"
+  ],
+  [
+   "url",
+   "mailto:user@example.com"
+  ]
+ ]
 }

@@ -1,9 +1,9 @@
 {
   "algorithm": "sha256",
-  "pack": "3766af43c0fedd1c2f0a5f004998126e0db54f0b3bad599bb0d060cfa57ac236",
+  "pack": "17c87e7faae4e419d09b8e0854485f99eb090151d02eb68f282d8f20b5abd0cb",
   "files": {
     "fixtures/inspect.json": "f5b551809535bc1be9e6799503d129797f60613b207fee08a9d2aea39142bf93",
-    "fixtures/regression.json": "8d9a9e793a467f0a3191f726e835d7ed925dc21e517dad520c08e0d2755c66ec",
+    "fixtures/regression.json": "b1dece2904532cec504c7ccf8b33e6fbce9bda2be31e99efaafc7b44e621538c",
     "schema/rule-pack.schema.json": "410268dc692f50c242d5c26e96ea8a24cb8254fe2274cace5b7da61f1322f0d7",
     "schema/class-file.schema.json": "639576ad7d6139c0b1735b5e57710e40c294cf17bbf71d8d5d5127e1e29046bd",
     "fixtures/catalog/openapi3.json": "a6026c865028b35a142027a9d41bef6d0290da28eb182624bef16de8edc445a2",
@@ -16,7 +16,7 @@
     "fixtures/vectors/xss.json": "8e787e13e01a5de80b20bd1110e4e419cd4fd7c41d4db59e85b4dd28a2c42c80",
     "fixtures/vectors/traversal.json": "ac1deff7786f960beb0ac2c1242bd23715eee65fc554cfd7b72a93526b84992f",
     "fixtures/vectors/ssti.json": "dfde0cef70354f12cf125fea04aa7a845c2000eb9e31d0f6dc91e7f47510dbc4",
-    "fixtures/vectors/ssrf.json": "bd329fbf352581ddb9090eec347022ef962ef2ceb61af310ba5d221c9f6dc220",
+    "fixtures/vectors/ssrf.json": "db07d4a0bed4cab35417ba44c279f5c55855eb524505c1e94dce6d18cb22263f",
     "fixtures/vectors/xxe.json": "879bd68a5cfd859c1965057101e39eaa9bfe610fc81db52256c2b3099d3e3031",
     "fixtures/vectors/nosqli.json": "2193f2717e0427afa178838607e3fef3d237daf694b52d21abeb243e0ea7c383",
     "fixtures/vectors/ldapi.json": "5cc7902c208da04b301d2a3c4a3629c2190be50d27409e286b977cb05ff58fa8",
