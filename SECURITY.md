@@ -6,7 +6,7 @@ Waffle adalah lapisan deteksi dan pemblokiran parameter untuk aplikasi web. Ia *
 
 Waffle masih pra-1.0. Perbaikan keamanan disediakan untuk:
 
-- tag rilis **0.1.x terbaru**, dan
+- tag rilis **0.2.x terbaru**, dan
 - branch **`main`**.
 
 Rilis lama dan branch pengembangan lain tidak dijamin menerima backport.

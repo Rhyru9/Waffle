@@ -14,7 +14,7 @@ rules across 21 classes, run by two engines (PHP and JS) proven to produce ident
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#installation)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-and-javascript-engines)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -107,7 +107,7 @@ Once you have enough data, switch to **enforce** from the panel (Settings) or `W
 `php artisan config:cache`.
 
 > Installed from Packagist (<https://packagist.org/packages/rhyru9/waffle>). To pin a version:
-> `composer require rhyru9/waffle:^0.1`.
+> `composer require rhyru9/waffle:^0.2`.
 
 ## Installation
 
@@ -183,7 +183,7 @@ php artisan waffle:status       # check mode, thresholds, state driver, proxies
 `waffle:cache` re-verifies the hashes and writes `bootstrap/cache/waffle-pack.php`. Run it on every deploy too: without
 this step, the first request pays ~160 ms to load and compile the rules.
 
-To pin a version, use a release constraint such as `"rhyru9/waffle": "^0.1"`.
+To pin a version, use a release constraint such as `"rhyru9/waffle": "^0.2"`.
 
 ## Laravel integration
 
@@ -384,7 +384,7 @@ What is proven and what is not: **[docs/COVERAGE.md](docs/COVERAGE.md)**.
   is still caught by another class with a lower score. `redirect.redir_scheme` runs on view `n`, so `data:` in any
   parameter counts as a redirect.
 - **Windows/PCRE.** Requires **64-bit** PHP and PCRE2 >= 10.23. If a pattern fails to compile, run
-  `php artisan waffle:doctor`; 0.1.1 retries a compact translation automatically, and `pcre.jit=0` is the
+  `php artisan waffle:doctor`; since 0.1.1 it retries a compact translation automatically, and `pcre.jit=0` is the
   workaround when the PCRE2 build rejects a large pattern.
 
 Full performance numbers and limits: [docs/COVERAGE.md](docs/COVERAGE.md).

@@ -14,7 +14,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#安装)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#php-与-javascript-引擎)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -102,7 +102,7 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 **enforce（拦截）**，或设置 `WAFFLE_MODE=enforce`，然后运行 `php artisan config:cache`。
 
 > 通过 Packagist 安装（<https://packagist.org/packages/rhyru9/waffle>）。如需锁定版本：
-> `composer require rhyru9/waffle:^0.1`。
+> `composer require rhyru9/waffle:^0.2`。
 
 ## 安装
 
@@ -178,7 +178,7 @@ php artisan waffle:status       # 查看模式、阈值、状态驱动、代理
 `waffle:cache` 会重新校验哈希并写入 `bootstrap/cache/waffle-pack.php`。每次部署也要运行：没有这一步，第一个请求
 需要花费约 160 ms 加载并编译规则。
 
-如需锁定版本，请使用发布约束，例如 `"rhyru9/waffle": "^0.1"`。
+如需锁定版本，请使用发布约束，例如 `"rhyru9/waffle": "^0.2"`。
 
 ## Laravel 集成
 
@@ -370,7 +370,7 @@ composer test     # PHP：10 个阶段（fixture、原始字节、PCRE、方言�
 - **已知规则缺口。** `ldapi.ldap_composite` 对没有左括号的操作符不会触发；该 payload 仍会被其他类别以较低分数
   捕获。`redirect.redir_scheme` 在视图 `n` 上运行，因此任何参数中的 `data:` 都会被计为开放重定向。
 - **Windows/PCRE。** 需要 **64 位** PHP 和 PCRE2 >= 10.23。若模式编译失败，请运行 `php artisan waffle:doctor`；
-  0.1.1 会自动尝试紧凑翻译，若 PCRE2 构建拒绝大型模式，可临时设置 `pcre.jit=0`。
+  自 0.1.1 起会自动尝试紧凑翻译，若 PCRE2 构建拒绝大型模式，可临时设置 `pcre.jit=0`。
 
 完整性能数据与限制：[docs/COVERAGE.md](docs/COVERAGE.md)。
 

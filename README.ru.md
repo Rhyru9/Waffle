@@ -14,7 +14,7 @@ JSON, cookie, выбранные заголовки и сегменты пути
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#установка)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#движки-php-и-javascript)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -108,7 +108,7 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 выполните `php artisan config:cache`.
 
 > Устанавливается из Packagist (<https://packagist.org/packages/rhyru9/waffle>). Чтобы закрепить версию:
-> `composer require rhyru9/waffle:^0.1`.
+> `composer require rhyru9/waffle:^0.2`.
 
 ## Установка
 
@@ -184,7 +184,7 @@ php artisan waffle:status       # режим, пороги, драйвер со�
 `waffle:cache` заново проверяет хеши и пишет `bootstrap/cache/waffle-pack.php`. Запускайте и при каждом деплое: без
 этого первый запрос тратит ~160 мс на загрузку и компиляцию правил.
 
-Чтобы закрепить версию, используйте ограничение релиза, например `"rhyru9/waffle": "^0.1"`.
+Чтобы закрепить версию, используйте ограничение релиза, например `"rhyru9/waffle": "^0.2"`.
 
 ## Интеграция с Laravel
 
@@ -387,7 +387,7 @@ composer test     # PHP: 10 этапов (фикстуры, сырые байт�
   всё равно ловится другим классом с меньшей оценкой. `redirect.redir_scheme` работает на представлении `n`,
   поэтому `data:` в любом параметре считается перенаправлением.
 - **Windows/PCRE.** Нужен **64-битный** PHP и PCRE2 >= 10.23. Если шаблон не компилируется, запустите
-  `php artisan waffle:doctor`; 0.1.1 автоматически пробует компактный перевод, а `pcre.jit=0` — обходной
+  `php artisan waffle:doctor`; начиная с 0.1.1 автоматически пробует компактный перевод, а `pcre.jit=0` — обходной
   путь, если сборка PCRE2 отвергает большой шаблон.
 
 Полные цифры производительности и ограничения: [docs/COVERAGE.md](docs/COVERAGE.md).

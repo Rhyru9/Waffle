@@ -1,8 +1,8 @@
 {
   "algorithm": "sha256",
-  "pack": "e28d4b51ef1f58c885efa80bceef6e2c290bb9ffa45c43b4bbfc8dc2681e2c92",
+  "pack": "c29dfbc730e059f21e0123b0c892b90ee532436b94ca5b44b5f7d6b087514dff",
   "files": {
-    "fixtures/regression.json": "8bdf4d470cd7701b35749da650a1e3ffcf19c1f2c64a12765b108d7ae38c50e2",
+    "fixtures/regression.json": "9be7ed6c76b4727de6957c910f7412c61d92da3b86a9d3b9bd9c03154a0cc871",
     "fixtures/catalog/openapi3.json": "a6026c865028b35a142027a9d41bef6d0290da28eb182624bef16de8edc445a2",
     "fixtures/catalog/swagger2.json": "ad5858cb8bacbfc53aad398bc47323b318f3da9b6ba6f15fc3d076cb7c0fdd34",
     "fixtures/catalog/sample.har.json": "5eb6a58b59ea6b0c59892fbac917f04cb5348ecde7b804c73610d5f3bdab4277",

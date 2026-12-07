@@ -14,7 +14,7 @@ cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#instalasi)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#mesin-php-dan-javascript)
-[![Versi](https://img.shields.io/badge/version-0.1.1-blue.svg)](pack.json)
+[![Versi](https://img.shields.io/badge/version-0.2.0-blue.svg)](pack.json)
 [![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
 
@@ -104,7 +104,7 @@ Jalankan aplikasi dan buka `/waf`. Mode awal **shadow**: semua dicatat, tidak ad
 pindah ke **enforce** dari panel (Pengaturan) atau `WAFFLE_MODE=enforce`, lalu `php artisan config:cache`.
 
 > Paket dipasang dari Packagist (<https://packagist.org/packages/rhyru9/waffle>). Untuk mengunci versi:
-> `composer require rhyru9/waffle:^0.1`.
+> `composer require rhyru9/waffle:^0.2`.
 
 ## Instalasi
 
@@ -180,7 +180,7 @@ php artisan waffle:status       # cek mode, ambang, driver state, proxy
 `waffle:cache` memverifikasi ulang hash dan menulis `bootstrap/cache/waffle-pack.php`. Jalankan juga di setiap deploy:
 tanpa langkah ini request pertama membayar ±160 ms untuk memuat dan mengompilasi aturan.
 
-Untuk mengunci versi, gunakan constraint rilis, misalnya `"rhyru9/waffle": "^0.1"`.
+Untuk mengunci versi, gunakan constraint rilis, misalnya `"rhyru9/waffle": "^0.2"`.
 
 ## Integrasi Laravel
 
@@ -378,7 +378,7 @@ Apa yang dibuktikan dan apa yang tidak: **[docs/COVERAGE.md](docs/COVERAGE.md)**
   tetap terdeteksi kelas lain dengan skor lebih rendah. `redirect.redir_scheme` berjalan pada view `n`, jadi `data:`
   di parameter apa pun terhitung redirect.
 - **Windows/PCRE.** Butuh PHP **64-bit** dan PCRE2 >= 10.23. Bila `pola gagal dikompilasi`, jalankan
-  `php artisan waffle:doctor`; 0.1.1 otomatis mencoba translasi compact, dan `pcre.jit=0` adalah workaround
+  `php artisan waffle:doctor`; sejak 0.1.1, translasi compact dicoba otomatis, dan `pcre.jit=0` adalah workaround
   bila build PCRE2 menolak pola besar.
 
 Angka performa dan batas lengkap: [docs/COVERAGE.md](docs/COVERAGE.md).
