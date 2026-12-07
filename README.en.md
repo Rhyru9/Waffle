@@ -8,7 +8,7 @@
 </p>
 
 **Parameter-level WAF for PHP and JavaScript.** Waffle inspects every request parameter — query, form, JSON, cookies,
-selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 262
+selected headers, and path segments — and returns an attack class, a score, and the rule families that fired. 263
 rules across 21 classes, run by two engines (PHP and JS) proven to produce identical decisions.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -53,7 +53,7 @@ What is guaranteed:
 | `tools/` | developer tools (integrity, regression recording, dialect checks) |
 
 <details>
-<summary><b>Rule coverage — 262 rules / 21 classes</b></summary>
+<summary><b>Rule coverage — 263 rules / 21 classes</b></summary>
 
 | Class | Rules | Detects |
 |---|---:|---|
@@ -70,7 +70,7 @@ What is guaranteed:
 | `xxe` | 6 | XML external entity (`DOCTYPE`, entities, XInclude, XSLT) |
 | `ssrf` | 5 | SSRF (loopback, private IPs, cloud metadata, schemes) |
 | `ldapi` | 5 | LDAP injection (filters, wildcards, break-outs) |
-| `crlf` | 5 | CRLF / header injection, email header injection |
+| `crlf` | 6 | CRLF / header injection (Location, IP spoofing), email header injection |
 | `jndi` | 4 | JNDI injection (Log4Shell, nested lookups) |
 | `upload` | 7 | Malicious upload indicators (double extensions, null byte, separators/streams) |
 | `fuzz` | 6 | Format strings (repeat/width), overflows, null bytes, percent floods |

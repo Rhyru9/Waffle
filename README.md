@@ -8,7 +8,7 @@
 </p>
 
 **WAF parameter-level untuk PHP dan JavaScript.** Waffle memeriksa setiap parameter request — query, form, JSON,
-cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 262 aturan dalam
+cookie, header terpilih, dan segmen path — lalu memberi kelas serangan, skor, dan famili aturan. 263 aturan dalam
 21 kelas, dijalankan oleh dua mesin (PHP dan JS) yang diuji memberi keputusan identik.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -51,7 +51,7 @@ Yang dijamin:
 | `tools/` | alat pengembang (integritas, rekam regresi, pemeriksa dialek) |
 
 <details>
-<summary><b>Cakupan aturan — 262 aturan / 21 kelas</b></summary>
+<summary><b>Cakupan aturan — 263 aturan / 21 kelas</b></summary>
 
 | Kelas | Aturan | Yang dideteksi |
 |---|---:|---|
@@ -68,7 +68,7 @@ Yang dijamin:
 | `xxe` | 6 | XML external entity (`DOCTYPE`, entity, XInclude, XSLT) |
 | `ssrf` | 5 | SSRF (loopback, IP privat, metadata cloud, skema) |
 | `ldapi` | 5 | LDAP injection (filter, wildcard, break-out) |
-| `crlf` | 5 | CRLF / header injection, injeksi header email |
+| `crlf` | 6 | CRLF / header injection (Location, IP spoofing), injeksi header email |
 | `jndi` | 4 | JNDI injection (Log4Shell, lookup bersarang) |
 | `upload` | 7 | Indikator upload berbahaya (ekstensi ganda, null byte, separator/stream) |
 | `fuzz` | 6 | Format string (pengulangan/lebar), overflow, null byte, banjir persen |

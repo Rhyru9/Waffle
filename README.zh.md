@@ -8,7 +8,7 @@
 </p>
 
 **面向 PHP 与 JavaScript 的参数级 WAF。** Waffle 检查每一个请求参数——查询字符串、表单、JSON、Cookie、指定请求头和
-路径段——并给出攻击类别、分数以及命中的规则族。21 个类别共 262 条规则，由两套引擎（PHP 与 JS）执行，并经过测试
+路径段——并给出攻击类别、分数以及命中的规则族。21 个类别共 263 条规则，由两套引擎（PHP 与 JS）执行，并经过测试
 保证两者的判定完全一致。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -50,7 +50,7 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 | `tools/` | 开发者工具（完整性、回归录制、方言检查） |
 
 <details>
-<summary><b>规则覆盖——262 条规则 / 21 个类别</b></summary>
+<summary><b>规则覆盖——263 条规则 / 21 个类别</b></summary>
 
 | 类别 | 规则数 | 检测内容 |
 |---|---:|---|
@@ -67,7 +67,7 @@ Waffle 是**运行在应用内部**的检测与拦截层，而不是网络设备
 | `xxe` | 6 | XML 外部实体（`DOCTYPE`、实体、XInclude、XSLT） |
 | `ssrf` | 5 | SSRF（回环地址、私网 IP、云元数据、协议） |
 | `ldapi` | 5 | LDAP 注入（过滤器、通配符、逃逸） |
-| `crlf` | 5 | CRLF / 请求头注入、邮件头注入 |
+| `crlf` | 6 | CRLF / 请求头注入（Location、IP 伪装）、邮件头注入 |
 | `jndi` | 4 | JNDI 注入（Log4Shell、嵌套 lookup） |
 | `upload` | 7 | 恶意上传特征（双扩展名、空字节、分隔符/流） |
 | `fuzz` | 6 | 格式化字符串（重复/宽度）、溢出、空字节、百分号洪泛 |

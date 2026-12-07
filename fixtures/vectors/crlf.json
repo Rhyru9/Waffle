@@ -17,14 +17,32 @@
     "x%0aHost%3a%20evil"
    ]
   ],
-  "crlf.crlf_split": [
+  "crlf.header_inject": [
    [
-    "Key",
-    " v}$#^᠎onerror=xsleep(\u001dmrand\"~,&lt;\f>́& |sleep(jndiand.:sleep(\n\n%3c9𐐀/ "
+    "q",
+    "%0d%0aLocation:%20http://myweb.com"
    ],
    [
     "q",
-    "​%0a\n%3chttp://4\u0000../\\x3c3Kéw ๐onerror=script`\\x3cjndi,0x41414141𝟎>0\n\\w;andunion~onerror=4"
+    "%0d%0aRemote-addr:%20foo.bar.com"
+   ],
+   [
+    "q",
+    "%0d%0aX-Originating-IP:%201.2.3.4"
+   ],
+   [
+    "q",
+    "%0d%0aRemote-addr%0d%0d%0d:%20foo.bar.com"
+   ]
+  ],
+  "crlf.crlf_split": [
+   [
+    "Key",
+    " v}$#^᠎onerror=xsleep(\u001dmrand\"~,&lt;\f>́& |sleep(jndiand.:sleep(\n\n%3c9𐐀/ "
+   ],
+   [
+    "q",
+    "​%0a\n%3chttp://4\u0000../\\x3c3Kéw ๐onerror=script`\\x3cjndi,0x41414141𝟎>0\n\\w;andunion~onerror=4"
    ]
   ],
   "crlf.mail_bcc": [
@@ -40,11 +58,11 @@
   "crlf.mail_hdr": [
    [
     "q",
-    "\ncc:\t \u001cIcJ@4C6"
+    "\ncc:\t \u001cIcJ@4C6"
    ],
    [
     "q",
-    "\ncc:\t \u001c-IcJ@4C6"
+    "\ncc:\t \u001c-IcJ@4C6"
    ]
   ]
  },
@@ -53,7 +71,48 @@
    "q",
    "%0d%0aSet-Cookie:x=1",
    "crlf"
+  ],
+  [
+   "q",
+   "%0d%0aLocation:%20http://myweb.com",
+   "crlf"
+  ],
+  [
+   "q",
+   "%0d%0aRemote-addr:%20foo.bar.com",
+   "crlf"
+  ],
+  [
+   "q",
+   "%0d%0aX-Originating-IP:%201.2.3.4",
+   "crlf"
+  ],
+  [
+   "q",
+   "%0d%0aRemote-addr%0d%0d%0d:%20foo.bar.com",
+   "crlf"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "Jl. Sudirman 1\nJakarta"
+  ],
+  [
+   "q",
+   "Location: Bandung"
+  ],
+  [
+   "q",
+   "Halo,\nTerima kasih"
+  ],
+  [
+   "q",
+   "Baris satu\nBaris dua"
+  ],
+  [
+   "q",
+   "X-Forwarded-For adalah header proxy"
+  ]
+ ]
 }

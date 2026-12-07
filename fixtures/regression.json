@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":361}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.1.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":369}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4482,6 +4482,14 @@
 {"param":"q","value":"']|//*","origin":"vector","expect":null,"scores":{"xpathi":[2,["xpathi.xpath_union_break"]]}},
 {"param":"q","value":"a |//*| b","origin":"vector","expect":null,"scores":{"xpathi":[2,["xpathi.xpath_union_break"]]}},
 {"param":"q","value":"A |//*| B","origin":"vector","expect":null,"scores":{"xpathi":[2,["xpathi.xpath_union_break"]]}},
+{"param":"q","value":"%0d%0aLocation:%20http://myweb.com","origin":"vector","expect":{"class":"crlf","score":5,"families":["crlf_lo","header_inject"]},"scores":{"crlf":[5,["crlf.crlf_lo","crlf.header_inject"]]}},
+{"param":"q","value":"%0d%0aRemote-addr:%20foo.bar.com","origin":"vector","expect":{"class":"crlf","score":3,"families":["header_inject"]},"scores":{"crlf":[3,["crlf.header_inject"]]}},
+{"param":"q","value":"%0d%0aX-Originating-IP:%201.2.3.4","origin":"vector","expect":{"class":"crlf","score":5,"families":["crlf_lo","header_inject"]},"scores":{"crlf":[5,["crlf.crlf_lo","crlf.header_inject"]]}},
+{"param":"q","value":"%0d%0aRemote-addr%0d%0d%0d:%20foo.bar.com","origin":"vector","expect":{"class":"crlf","score":3,"families":["header_inject"]},"scores":{"crlf":[3,["crlf.header_inject"]]}},
+{"param":"Key","value":" v}$#^᠎onerror=xsleep(\u001dmrand\"~,&lt;\f>́& |sleep(jndiand.:sleep(\n\n%3c9𐐀/ ","origin":"vector","expect":{"class":"sqli","score":3,"families":["time"]},"scores":{"sqli":[3,["sqli.time"]],"xxe":[1,["xxe.entity_ref"]],"crlf":[3,["crlf.crlf_split"]]}},
+{"param":"q","value":"​%0a\n%3chttp://4\u0000../\\x3c3Kéw ๐onerror=script`\\x3cjndi,0x41414141𝟎>0\n\\w;andunion~onerror=4","origin":"vector","expect":{"class":"traversal","score":5,"families":["dotdot","nullbyte"]},"scores":{"traversal":[5,["traversal.dotdot","traversal.null_byte"]],"crlf":[3,["crlf.crlf_split"]],"fuzz":[3,["fuzz.null_byte"]]}},
+{"param":"q","value":"\ncc:\t \u001cIcJ@4C6","origin":"vector","expect":null,"scores":{"crlf":[2,["crlf.mail_hdr"]]}},
+{"param":"q","value":"\ncc:\t \u001c-IcJ@4C6","origin":"vector","expect":null,"scores":{"crlf":[2,["crlf.mail_hdr"]]}},
 {"param":"q","value":"${${lower:j}ndi:x}","origin":"vector","expect":{"class":"jndi","score":3,"families":["nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[3,["jndi.nested"]]}},
 {"param":"q","value":"${${env:NaN:-j}ndi${env:NaN:-:}}","origin":"vector","expect":{"class":"jndi","score":3,"families":["nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[3,["jndi.nested"]]}},
 {"param":"q","value":"${${::-j}${::-n}di:x}","origin":"vector","expect":{"class":"jndi","score":3,"families":["nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[3,["jndi.nested"]]}},
