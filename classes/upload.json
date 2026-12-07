@@ -6,7 +6,7 @@
       "family": "upload_double_ext",
       "weight": 3,
       "view": "n",
-      "pattern": "\\.(?:jpe?g|png|gif|pdf|txt|bmp)\\.(?:php\\d?|phtml|phar|asp|aspx|jsp|jspx|cgi)\\b|\\.(?:php\\d?|phtml|phar|asp|aspx|jsp|jspx)\\.(?:jpe?g|png|gif|pdf|txt)\\b"
+      "pattern": "\\.(?:jpe?g|png|gif|pdf|txt|bmp)\\.(?:php\\d?|phtml|phar|pht|phps|asp|aspx|jsp|jspx|cgi)\\b|\\.(?:php\\d?|phtml|phar|pht|phps|asp|aspx|jsp|jspx)\\.(?:jpe?g|png|gif|pdf|txt)\\b"
     },
     {
       "id": "upload.upload_nullbyte",
@@ -20,7 +20,35 @@
       "family": "upload_ext",
       "weight": 2,
       "view": "n",
-      "pattern": "\\.(?:php\\d?|phtml|phar|jspx?|aspx?|ashx|cer|htaccess)(?:\\x00|;|\\s|$)"
+      "pattern": "\\.(?:php\\d?|phtml|phar|pht|phps|phtm|jspx?|aspx?|ashx|cer|shtml|htaccess)(?:\\x00|;|\\s|$)"
+    },
+    {
+      "id": "upload.upload_trailing_sep",
+      "family": "upload_trailing_sep",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^[^/:=\\s]{0,64}\\.(?:php\\d?|phtml|phar|pht|phps|jspx?|aspx?|ashx|cer|htaccess)[.\\s\\x00]+$"
+    },
+    {
+      "id": "upload.upload_sep_img",
+      "family": "upload_sep_img",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^[^/:=\\s]{0,64}\\.(?:php\\d?|phtml|phar|pht|phps|jspx?|aspx?|ashx|cer)[\\s\\x00;]+\\.(?:jpe?g|png|gif|pdf|txt|bmp|zip|docx?)$"
+    },
+    {
+      "id": "upload.upload_stream",
+      "family": "upload_stream",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\.(?:php\\d?|phtml|phar|pht|phps)::\\$?data"
+    },
+    {
+      "id": "upload.upload_semicolon",
+      "family": "upload_semicolon",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\.(?:php\\d?|phtml|phar|pht|phps|jspx?|aspx?|ashx|cer);(?:[.\\s]|$)"
     }
   ]
 }

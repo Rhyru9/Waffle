@@ -30,8 +30,120 @@
     "q",
     "&#97;.php%00.png"
    ]
+  ],
+  "upload.upload_trailing_sep": [
+   [
+    "file",
+    "file.php%0a"
+   ],
+   [
+    "file",
+    "file.php%20"
+   ],
+   [
+    "file",
+    "shell.php."
+   ]
+  ],
+  "upload.upload_sep_img": [
+   [
+    "file",
+    "file.php%0d%0a.jpg"
+   ],
+   [
+    "file",
+    "shell.php;.jpg"
+   ]
+  ],
+  "upload.upload_stream": [
+   [
+    "file",
+    "shell.php::$data"
+   ]
+  ],
+  "upload.upload_semicolon": [
+   [
+    "file",
+    "shell.php;"
+   ],
+   [
+    "file",
+    "shell.php;.jpg"
+   ]
   ]
  },
- "detect": [],
- "benign": []
+ "detect": [
+  [
+   "file",
+   "file.php%0a",
+   "upload"
+  ],
+  [
+   "file",
+   "file.php%20",
+   "upload"
+  ],
+  [
+   "file",
+   "file.php%0d%0a.jpg",
+   "upload"
+  ],
+  [
+   "file",
+   "shell.php::$data",
+   "upload"
+  ],
+  [
+   "file",
+   "shell.php.",
+   "upload"
+  ],
+  [
+   "file",
+   "shell.php;.jpg",
+   "upload"
+  ]
+ ],
+ "benign": [
+  [
+   "file",
+   "index.php"
+  ],
+  [
+   "file",
+   "config.php.bak"
+  ],
+  [
+   "file",
+   "my.file.php"
+  ],
+  [
+   "file",
+   "report.pdf"
+  ],
+  [
+   "file",
+   "archive.tar.gz"
+  ],
+  [
+   "file",
+   "photo.JPG"
+  ],
+  [
+   "file",
+   "readme.md"
+  ],
+  [
+   "file",
+   "style.css"
+  ],
+  [
+   "file",
+   "app.js"
+  ],
+  [
+   "file",
+   "data.csv"
+  ]
+ ]
 }
