@@ -80,6 +80,7 @@ final class Firewall
         $detect = (int) ($s['detect_threshold'] ?? 0) ?: $this->engine->threshold();
         $block = (int) ($s['block_threshold'] ?? 4);
         $maxBytes = (int) ($s['limits']['max_value_bytes'] ?? 8192);
+        $maxInspect = (int) ($s['limits']['max_inspect_bytes'] ?? 262144);
         $oversizeAction = $s['limits']['oversize_action'] ?? 'flag';
 
         $extractor = new Extractor($s);
@@ -87,16 +88,23 @@ final class Firewall
         $error = $oversize = false;
 
         foreach ($extractor->extract($request) as $item) {
-            if (strlen($item['value']) > $maxBytes) {
-                if ($oversizeAction !== 'skip') {
-                    $oversize = true;
-                    $findings[] = $this->finding($item, 'oversize', 0, [], $snippet);
-                }
-
+            $len = strlen($item['value']);
+            $big = $len > $maxBytes;
+            if ($big && $oversizeAction !== 'skip') {
+                $oversize = true;
+                $findings[] = $this->finding($item, 'oversize', 0, [], $snippet);
+            }
+            if ($big && $oversizeAction === 'skip') {
                 continue;
             }
+            // Nilai besar tetap diperiksa: membuang seluruh nilai membuka bypass dengan padding (payload di
+            // antara awalan/akhiran). Di atas max_inspect_bytes hanya awal+akhir yang diperiksa agar biaya terbatas.
+            $value = $item['value'];
+            if ($len > $maxInspect) {
+                $value = substr($value, 0, $maxBytes)."\n".substr($value, -$maxBytes);
+            }
             try {
-                $hits = $this->engine->score($item['name'], $item['value']);
+                $hits = $this->engine->score($item['name'], $value);
             } catch (\RuntimeException $e) {
                 // Galat PCRE pada nilai jahat: tidak boleh dianggap "tidak cocok".
                 $error = true;

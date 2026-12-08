@@ -66,7 +66,7 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 | 分数 ≥ `block_threshold`（4） | 记录，"→ block" | 403 + 事件编号 |
 | IP 信誉 ≥ `reputation.ban_threshold`（15） | 记录，"→ ban" | 封禁 10 分钟 → 1 小时 → 1 天 → 7 天 |
 | 引擎在恶意值上失败 | 记录 | 403（fail-closed，`on_error`） |
-| 值 > 8 KB | 记录（+1 信誉） | 按 `limits.oversize_action` 处理 |
+| 值 > 8 KB | 记录（+1 信誉），仍会检查 | 按 `limits.oversize_action` 处理 |
 
 信誉 = 命中分数之和，每 10 分钟减半（`reputation.half_life`）。一次小的命中意义不大；短时间内连续攻击会快速累积。
 403 响应不会透露匹配的规则，只给出事件编号。

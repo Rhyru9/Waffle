@@ -70,7 +70,7 @@ policy, exclusions). Panel settings override `config/waffle.php`.
 | Score ≥ `block_threshold` (4) | recorded, "→ block" | 403 + incident number |
 | IP reputation ≥ `reputation.ban_threshold` (15) | recorded, "→ ban" | ban 10 min → 1 h → 1 day → 7 days |
 | Engine fails on a malicious value | recorded | 403 (fail-closed, `on_error`) |
-| Value > 8 KB | recorded (+1 reputation) | follows `limits.oversize_action` |
+| Value > 8 KB | recorded (+1 reputation), still inspected | follows `limits.oversize_action` |
 
 Reputation = the sum of finding scores, halving every 10 minutes (`reputation.half_life`). One small finding means
 nothing; a fast burst of attacks accumulates. A 403 response does not reveal the matching rule, only an incident number.
