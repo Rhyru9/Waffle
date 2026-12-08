@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · **中文** · [Русский](README.ru.md)
 
-运行在 Laravel 应用内部的应用防火墙（WAF）：用 251 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
+运行在 Laravel 应用内部的应用防火墙（WAF）：用 267 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
 选定 header、路径段），拦截攻击，按阶梯封禁 IP，并在 `/waf` 提供分析面板。
 
 无需 Python、Node 或外部服务。支持 Laravel 11、12、13；PHP 8.2+（64 位）并启用 `mbstring`。
