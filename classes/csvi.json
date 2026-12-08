@@ -13,7 +13,35 @@
       "family": "csv_dde_tail",
       "weight": 3,
       "view": "n",
-      "pattern": "\\|\\s*'\\s*/c\\s|!a0\\b"
+      "pattern": "\\|\\s*['\"]\\s*/c\\s|!a0\\b"
+    },
+    {
+      "id": "csvi.dde_call",
+      "family": "dde_call",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*(?:[=+\\-@]\\s*)?dde\\s*\\(\\s*['\"]"
+    },
+    {
+      "id": "csvi.excel4",
+      "family": "excel4",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*[=+\\-@]\\s*(?:exec|call|register|halt)\\s*\\("
+    },
+    {
+      "id": "csvi.func_ext",
+      "family": "func_ext",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*[=+\\-@]\\s*(?:filterxml|rtd)\\s*\\("
+    },
+    {
+      "id": "csvi.dde_prog",
+      "family": "dde_prog",
+      "weight": 3,
+      "view": "r",
+      "pattern": "^\\s*[=+\\-@]\\s*[a-z][\\w.-]{0,20}\\s*\\|\\s*['\"]"
     }
   ]
 }

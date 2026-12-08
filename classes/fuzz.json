@@ -6,7 +6,7 @@
       "family": "fmtstr",
       "weight": 3,
       "view": "n",
-      "pattern": "(?:%\\d*\\$?[snxp]){3,}"
+      "pattern": "(?:%\\d*\\$?[diouxXeEfFgGaAcspn]){3,}"
     },
     {
       "id": "fuzz.overflow",
@@ -21,6 +21,27 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\x00"
+    },
+    {
+      "id": "fuzz.fmt_repeat",
+      "family": "fmt_repeat",
+      "weight": 3,
+      "view": "n",
+      "pattern": "%[diouxXeEfFgGaAcspn%]\\s*[*x]\\s*\\d{1,4}\\b"
+    },
+    {
+      "id": "fuzz.fmt_prec",
+      "family": "fmt_prec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "%\\.\\d{3,}[diouxXeEfFgGaAcspn]"
+    },
+    {
+      "id": "fuzz.pct_flood",
+      "family": "pct_flood",
+      "weight": 3,
+      "view": "n",
+      "pattern": "%{5,}"
     }
   ]
 }

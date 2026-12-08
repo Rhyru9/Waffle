@@ -3,7 +3,7 @@
 **Bahasa Indonesia** · [English](README.en.md) · [中文](README.zh.md) · [Русский](README.ru.md)
 
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
-header terpilih, segmen path) dengan 251 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
+header terpilih, segmen path) dengan 266 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
 menyediakan panel analytics di `/waf`.
 
 Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ 64-bit dengan `mbstring`.
@@ -82,6 +82,9 @@ php artisan vendor:publish --tag=waffle-config
 
 Yang paling sering diubah: `mode`, `block_threshold`, `client_ip.trusted_proxies`, `except.paths`, `except.params`
 (bawaan: `password`, `_token`, ...), `except.ips` (CIDR dan preset didukung; bawaan kosong), `inspect.headers`.
+Preset untuk field bersintaks (editor kode, markdown, log, filter LDAP, DSN) ada di
+[`docs/EXCEPT-PARAMS.md`](../../docs/EXCEPT-PARAMS.md). Model reputasi, ambang ban, dan cara
+kalibrasi ada di [`docs/REPUTATION.md`](../../docs/REPUTATION.md).
 
 ## IP asli klien (origin IP)
 

@@ -268,6 +268,11 @@
    "file",
    "..0x2f..0x2fboot.ini",
    "traversal"
+  ],
+  [
+   "path",
+   "C:\\Users\\All Users\\Documents\\IISexpress\\config\\applicationhost.config",
+   "traversal"
   ]
  ],
  "benign": [
@@ -298,6 +303,14 @@
   [
    "path",
    "C:/Program Files/App"
+  ],
+  [
+   "path",
+   "C:\\Users\\alpha\\Documents\\laporan.docx"
+  ],
+  [
+   "path",
+   "C:\\Users\\alpha\\Documents\\laporan 2024.docx"
   ]
  ]
 }

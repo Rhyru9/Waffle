@@ -15,7 +15,7 @@
     {
       "id": "cmdi",
       "file": "classes/cmdi.json",
-      "sha256": "b0e1ddc75960519fd5f3f071622f5fcf797e93884fe3746ec34024d2622dfd4a"
+      "sha256": "1859cf74e700bd3b825b3a2021526075b92e36df2c17c3bcffe1962ad7690840"
     },
     {
       "id": "xss",
@@ -25,22 +25,22 @@
     {
       "id": "traversal",
       "file": "classes/traversal.json",
-      "sha256": "378359d6727606c22f18918f776ec705fffcd59c20ebdae4aadaac86262aa349"
+      "sha256": "e6198bd8ca5b1b36da1c3635e8dde61e09c43ff5b97d97f2643e7e13963b26f4"
     },
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "b7444f620a3960aac8c4aad2adbe258e561b7c5c6864dbfd3fc2c83bfa16387c"
+      "sha256": "bab0e185d8312ee49232d9aa98cc2d50ea2d03ece4329800d0af7e290c60920e"
     },
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "04eff6cfb1ffaba253681598effcb9f4c223d0677c25298af6552601320c1d69"
+      "sha256": "847dc1c1f1ba1c87f53206031d399f83b4e8c1ae1a69f1c107d47f56cc8f003f"
     },
     {
       "id": "xxe",
       "file": "classes/xxe.json",
-      "sha256": "84790d68d66715e6e38dba915850e86aa4ecd4124ff016c02494e118bb809a0e"
+      "sha256": "4f6888109e110b36b34953070e3dce4619ce76e109ae99e5d90a58cbefb1a3be"
     },
     {
       "id": "nosqli",
@@ -50,7 +50,7 @@
     {
       "id": "ldapi",
       "file": "classes/ldapi.json",
-      "sha256": "534aae9711bdcf7f971d98e1dfd54c91ed5dc7f78194feb0606f0f85fd329534"
+      "sha256": "4e22af10bc68599e64e999470ee4e09bc79ebf4fbd69a223ce106f0005c4213e"
     },
     {
       "id": "xpathi",
@@ -60,7 +60,7 @@
     {
       "id": "crlf",
       "file": "classes/crlf.json",
-      "sha256": "98cd436b2f841e50f9dd360a6c888427fcacc32975bb6549dd22854a48aebdcd"
+      "sha256": "574f1a3c455d46f66ffeeb6c004536d8fbefac815358e0c47a6b8158ab14ee8e"
     },
     {
       "id": "jndi",
@@ -80,12 +80,12 @@
     {
       "id": "upload",
       "file": "classes/upload.json",
-      "sha256": "eb56484582589901f4d544f48244117e66dc72c75cd85afd7af076a39c984c3c"
+      "sha256": "5b0b92d90276e16fb066675026f5d321e9843a559c522b30d5e739bfc15a5352"
     },
     {
       "id": "protopol",
       "file": "classes/protopol.json",
-      "sha256": "ae4ea8adb83ff26fdb6bf728b9891ef7fb08a6c228be9631115c96c8ee249ee8"
+      "sha256": "0a7934883267c5ba9471151aa445384f1eba87a267ac87e0c55f60cbc8476458"
     },
     {
       "id": "graphql",
@@ -95,17 +95,17 @@
     {
       "id": "csvi",
       "file": "classes/csvi.json",
-      "sha256": "e92c62951eddf23252f4a54e46c4b09712341f7367e6a29d6d2c9a7feccc4208"
+      "sha256": "b3d264088b4ce9f7a65f905d07c5bd409786c7bf20877b6913affefd0d0f80de"
     },
     {
       "id": "fuzz",
       "file": "classes/fuzz.json",
-      "sha256": "f151979d6a327c4481f0aed8d206a8159e4a9a420c19d58ba864852c88179fbc"
+      "sha256": "55cc4b4a1fa005a4d5ae0f167d8406b1fb5129508c15764372b3178d6ccf7e90"
     },
     {
       "id": "redirect",
       "file": "classes/redirect.json",
-      "sha256": "a678e7ded642e7b788f064d4840fcf8358428a385c6e5c46121ec25f694f17ee"
+      "sha256": "5e1624bdc78a17412025eae4eee431e3bf97410981cfe4dacc01145e536f279f"
     },
     {
       "id": "recon",

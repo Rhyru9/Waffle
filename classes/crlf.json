@@ -16,6 +16,13 @@
       "pattern": "\\n\\s{0,40}(?:location|content-type|host|refresh|x-[\\w-]+)\\s{0,40}:"
     },
     {
+      "id": "crlf.header_inject",
+      "family": "header_inject",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}(?:location|remote-addr|x-originating-ip|x-forwarded-for|client-ip|x-real-ip|x-host)\\s{0,40}:"
+    },
+    {
       "id": "crlf.crlf_split",
       "family": "crlf_split",
       "weight": 3,

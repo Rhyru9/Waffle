@@ -111,7 +111,7 @@
       "family": "abs_path",
       "weight": 3,
       "view": "n",
-      "pattern": "^\\s*[a-z]:[\\\\/](?:(?:program ?files(?: \\(x86\\))?|users|programdata|documents and settings|perflogs|xampp|wamp\\d*)[\\\\/][^\\\\/]+[\\\\/][^\\\\/]|(?:windows|winnt)[\\\\/]\\w|boot\\.ini|autoexec\\.bat|config\\.sys)"
+      "pattern": "(?!\\s*[a-z]:[\\\\/]+users[\\\\/][^\\\\/]+[\\\\/]documents[\\\\/][^\\\\/]+(?:$|[\\s\"\\x27]))^\\s*[a-z]:[\\\\/](?:(?:program ?files(?: \\(x86\\))?|users|programdata|documents and settings|perflogs|xampp|wamp\\d*)[\\\\/][^\\\\/]+[\\\\/][^\\\\/]|(?:windows|winnt)[\\\\/]\\w|boot\\.ini|autoexec\\.bat|config\\.sys)"
     },
     {
       "id": "traversal.dotdot_hex",

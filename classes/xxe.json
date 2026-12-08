@@ -42,6 +42,27 @@
       "weight": 1,
       "view": "n",
       "pattern": "&\\w{2,30};"
+    },
+    {
+      "id": "xxe.param_entity",
+      "family": "param_entity",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<!entity\\s+(?:%|&#x?25;|&#37;)\\s+[\\w:.-]+"
+    },
+    {
+      "id": "xxe.oob_param",
+      "family": "oob_param",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<!entity\\s+(?:%|&#x?25;|&#37;)\\s+[\\w:.-]+\\s+[\"'][^\"']{0,200}<!entity"
+    },
+    {
+      "id": "xxe.xslt_exec",
+      "family": "xslt_exec",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bphp:function\\s*\\(|\\bselect\\s*=\\s*[\"'][^\"']{0,60}\\bdocument\\s*\\("
     }
   ]
 }
