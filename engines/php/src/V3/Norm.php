@@ -10,18 +10,34 @@ use Waffle\Py\UrlQuote;
 use Waffle\Py\Utf8;
 
 /**
- * contoh.norm() (the normaliser v3 imports as `base.norm`):
- *   1. \xNN (nginx escape) -> chr(NN)
- *   2. up to 3 rounds of urllib.parse.unquote_plus  (Py\UrlQuote)
- *   3. slash-star-bang digits BODY star-slash -> " BODY " (re.S; \d is Unicode)   4. comments -> " " (re.S)
- *   5. runs of [ \t\r\f\v] -> " "                                           6. str.lower()  (Py\Lower)
+ * contoh.norm(), split into two layers:
+ *   core (norm):    1. \xNN -> chr(NN)   2. up to 3 rounds of unquote_plus
+ *                   3. slash-star-bang-digits BODY star-slash -> " BODY " (content preserved; re.S; \d is Unicode)
+ *                   4. runs of [ \t\r\f\v] -> " "   5. str.lower()
+ *   sql  (normSql): core + plain slash-star ... star-slash -> " " (re.S). ONLY rules that target a language
+ *                   where slash-star is a real comment (SQL, C-like code) may use it. The shared `n` view must
+ *                   never delete attacker-controlled text: a payload hidden in a comment is invisible to every
+ *                   rule that reads a comment-stripped view, while the sink behind the app may still run it.
  * Mirrors engines/js/src/v3/norm.js.
- * Proven by: tools/check_pytables.py (norm job vs tools/engine_norm.py, the Python reference norm) and
+ * Proven by: tools/check_pytables.py (norm/norm_sql jobs vs tools/engine_norm.py) and
  * engines/php/test/regression.php (the answers recorded from the JS engine).
  */
 final class Norm
 {
     public static function norm(string $value): string
+    {
+        return self::finish(self::stripVersionComments(self::decode($value)));
+    }
+
+    /** SQL/C-like normalisation: core + plain comment strip. Identical to the old single norm(). */
+    public static function normSql(string $value): string
+    {
+        $value = self::stripVersionComments(self::decode($value));
+        $value = Preg::req(preg_replace("/\/\*.*?\*\//s", " ", $value), "norm:comment");
+        return self::finish($value);
+    }
+
+    private static function decode(string $value): string
     {
         $value = Utf8::scrub($value);
         $value = Preg::req(
@@ -35,8 +51,11 @@ final class Norm
             }
             $value = $next;
         }
-        $value = self::stripVersionComments($value);
-        $value = Preg::req(preg_replace("/\/\*.*?\*\//s", " ", $value), "norm:comment");
+        return $value;
+    }
+
+    private static function finish(string $value): string
+    {
         return Lower::lower(Preg::req(preg_replace("/[ \t\r\f\v]+/", " ", $value), "norm:space"));
     }
 

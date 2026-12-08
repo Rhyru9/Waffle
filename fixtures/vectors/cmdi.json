@@ -74,7 +74,7 @@
    ],
    [
     "q",
-    "$(uname/**/-a)"
+    "$(uname -a)"
    ]
   ],
   "cmdi.bare_ls": [
@@ -427,6 +427,11 @@
    "content",
    "a;id|",
    "cmdi"
+  ],
+  [
+   "q",
+   "/*; cat /etc/passwd*/",
+   "cmdi"
   ]
  ],
  "benign": [
@@ -493,6 +498,10 @@
   [
    "content",
    "| ls | x |"
+  ],
+  [
+   "q",
+   "/*; catatan*/"
   ]
  ]
 }

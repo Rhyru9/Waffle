@@ -756,6 +756,11 @@
    "id",
    "1 or true",
    "sqli"
+  ],
+  [
+   "q",
+   "union/**/select null,version()",
+   "sqli"
   ]
  ],
  "benign": [
@@ -790,6 +795,10 @@
   [
    "q",
    "SELECT * FROM menu? lol"
+  ],
+  [
+   "q",
+   "/* catatan: harga 5 */"
   ]
  ]
 }

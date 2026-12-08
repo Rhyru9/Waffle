@@ -6,7 +6,7 @@ import { unescapeHtml } from "../src/py/html.js";
 import { pyLower } from "../src/py/lower.js";
 import { pyStrip } from "../src/py/strip.js";
 import { unquotePlus } from "../src/py/urlquote.js";
-import { norm } from "../src/v3/norm.js";
+import { norm, normSql } from "../src/v3/norm.js";
 
 const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);
@@ -17,6 +17,7 @@ if (job.unescape) out.unescape = job.unescape.map(unescapeHtml);
 if (job.strip) out.strip = job.strip.map(pyStrip);
 if (job.unquote) out.unquote = job.unquote.map(unquotePlus);
 if (job.norm) out.norm = job.norm.map(norm);
+if (job.norm_sql) out.norm_sql = job.norm_sql.map(normSql);
 if (job.match) {
   out.match = job.match.patterns.map((pattern) => {
     const rx = compilePy(pattern);

@@ -14,8 +14,10 @@ its tests are the specification.
 
 ```
 inspect(param, value)
-  v3/views.js     buildViews: split "param\x1fvalue" at the first \x1f; build views r n h j k g
-    v3/norm.js      norm()            <- \xNN, unquote_plus x3, comments, whitespace, lower
+  v3/views.js     buildViews: split "param\x1fvalue" at the first \x1f; build views r n h j k g s
+    v3/norm.js      norm()            <- \xNN, unquote_plus x3, version-comment body, whitespace, lower (faithful:
+                                         never deletes attacker text)
+                    normSql()         <- norm core + plain /*...*/ -> " "; only sqli/codei rules use view s
       py/urlquote.js   unquote_plus   <- urllib.parse
       py/lower.js      str.lower()    <- tables from tools/gen_pydata.py (py/data.js)
     py/html.js      html.unescape     <- html (WHATWG)

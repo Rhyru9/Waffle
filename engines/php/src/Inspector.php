@@ -74,6 +74,11 @@ final class Inspector
         return Norm::norm($value);
     }
 
+    public static function normSql(string $value): string
+    {
+        return Norm::normSql($value);
+    }
+
     public static function unescapeHtml(string $value): string
     {
         return Html::unescape($value);

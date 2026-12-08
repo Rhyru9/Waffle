@@ -181,7 +181,17 @@
    "q",
    "'-alert(1)-'",
    "xss"
+  ],
+  [
+   "q",
+   "/*<script>alert(document.cookie)</script>*/",
+   "xss"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "/* komentar biasa */"
+  ]
+ ]
 }

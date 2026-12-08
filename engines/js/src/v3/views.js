@@ -1,7 +1,10 @@
-// The six views of deteksi_luas_v3.score_classes(), built exactly as v3 builds them:
+// The views of deteksi_luas_v3.score_classes(), built exactly as v3 builds them, plus one scoped addition:
 //   r  raw value, str.lower()            n  norm(value)               h  html.unescape(n)
 //   j  _unwrap(n) when n has "${"        k  norm(parameter name)      g  n, but only when the (stripped)
 //                                                                        name matches REDIRECT_KEY
+//   s  normSql(value)  SQL/C-like normalisation (core + plain comment strip). Only rules that target a
+//                      language where /*...*/ is a real comment (sqli, codei) may use it. Every other class
+//                      reads n/h/j, which never delete attacker-controlled text (see norm.js).
 // Two v3 behaviours are reproduced on purpose (see README "Sama dengan v3"):
 //   * classify_kv(param, value) is classify(param + "\x1f" + value) and score_classes splits that string at the
 //     FIRST "\x1f", so a parameter name containing "\x1f" moves the key/value boundary;
@@ -12,7 +15,7 @@
 import { pyLower } from "../py/lower.js";
 import { pyStrip } from "../py/strip.js";
 import { unescapeHtml } from "../py/html.js";
-import { norm } from "./norm.js";
+import { norm, normSql } from "./norm.js";
 import { unwrap } from "./unwrap.js";
 
 export const SEP = "\x1f";
@@ -42,5 +45,6 @@ export function buildViews(param, value, redirectKey) {
     j: n.includes("${") ? unwrap(n) : n,
     k,
     g: k !== null && redirectKey.test(pyStrip(k)) ? n : null,
+    s: normSql(raw),
   };
 }

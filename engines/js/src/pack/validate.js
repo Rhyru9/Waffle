@@ -4,7 +4,7 @@
 // same messages.
 // Proven by: test/pack-validate.test.js, the shared list fixtures/bad-packs.json (run by both engines:
 // test/pack-bad.test.js and engines/php/test/badpacks.php) and tools/check_schema.py (schema vs engines).
-export const VIEWS = new Set(["r", "n", "h", "j", "k", "g"]);
+export const VIEWS = new Set(["r", "n", "h", "j", "k", "g", "s"]);
 export const RULE_KEYS = ["family", "id", "pattern", "view", "weight"];
 // Optional: "key", a pattern the stripped norm(parameter name) must match for the rule to run (null key = rule skipped).
 export const RULE_KEYS_KEYED = ["family", "id", "key", "pattern", "view", "weight"];

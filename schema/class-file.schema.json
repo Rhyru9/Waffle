@@ -48,9 +48,10 @@
               "h",
               "j",
               "k",
-              "g"
+              "g",
+              "s"
             ],
-            "description": "r raw-lower, n normalised, h html-decoded, j jndi/lookup-resolved, k key, g redirect-gated value"
+            "description": "r raw-lower, n normalised (faithful, no comment deletion), h html-decoded, j jndi/lookup-resolved, k key, g redirect-gated value, s SQL/C-like normalised (n + plain comment strip; only sqli/codei)"
           },
           "pattern": {
             "type": "string",

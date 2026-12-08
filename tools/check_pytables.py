@@ -37,6 +37,7 @@ from pathlib import Path
 WAFFLE = Path(__file__).resolve().parents[1]
 sys.path.append(str(WAFFLE / "tools"))
 from engine_norm import norm as py_norm  # noqa: E402
+from engine_norm import norm_sql as py_norm_sql  # noqa: E402
 ENGINES = {
     "js": ["node", str(WAFFLE / "engines/js/probe/pyprobe.mjs")],
     "php": ["php", str(WAFFLE / "engines/php/probe/pyprobe.php")],
@@ -279,6 +280,7 @@ def main() -> int:
     unquotes = unquote_cases(quick)
     norms = norm_cases(quick)
     want_norm = [py_norm(x) for x in norms]
+    want_norm_sql = [py_norm_sql(x) for x in norms]
     every = code_points()
     context = context_strings()
     want_lower = [x.lower() for x in lower]
@@ -310,6 +312,10 @@ def main() -> int:
         if got is None:
             return 2
         failures += compare("norm", name, norms, want_norm, got)
+        got = run_list(name, "norm_sql", norms)
+        if got is None:
+            return 2
+        failures += compare("norm_sql", name, norms, want_norm_sql, got)
         for label, patterns, strings, want in (("match/semua titik kode", SIMPLE, every, want_simple), ("match/konteks batas", CONTEXT, context, want_context)):
             have = run_match(name, patterns, strings)
             if have is None:

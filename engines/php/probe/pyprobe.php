@@ -28,6 +28,9 @@ if (isset($job["unquote"])) {
 if (isset($job["norm"])) {
     $out["norm"] = array_map(static fn (string $s): string => Inspector::norm($s), $job["norm"]);
 }
+if (isset($job["norm_sql"])) {
+    $out["norm_sql"] = array_map(static fn (string $s): string => Inspector::normSql($s), $job["norm_sql"]);
+}
 if (isset($job["match"])) {
     $out["match"] = [];
     foreach ($job["match"]["patterns"] as $pattern) {

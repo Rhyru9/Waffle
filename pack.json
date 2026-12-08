@@ -10,7 +10,7 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "d381c396deb3cd38c5840202287d1bccffdec377a403bc1f1c16632b1a9d19c6"
+      "sha256": "0cbeb304c105922d8dc9d0146984e2340411b59b745ede0849d2f86d59e78ee1"
     },
     {
       "id": "cmdi",
@@ -75,7 +75,7 @@
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "f3fe58dc96a556bcbf4a5ab9fbbf01398d251786ff0358f961c8cb2857d6a2d8"
+      "sha256": "024c2fee7fd9556427e939580feacbf56200dd5b2f0941acc8e1538ce06719fb"
     },
     {
       "id": "upload",

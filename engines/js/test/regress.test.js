@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadCatalog, matchCatalog } from "../src/request/catalog.js";
-import { norm } from "../src/v3/norm.js";
+import { norm, normSql } from "../src/v3/norm.js";
 import { inspect } from "../src/v3/score.js";
 import { loadPack } from "../src/pack/load.js";
 import { observeParamlog, pathParams } from "../src/request/observe.js";
@@ -113,8 +113,17 @@ test("norm: linear comment stripping equals the regex version", () => {
   for (let i = 0; i < 30000; i += 1) {
     let text = "";
     for (let j = 0, n = Math.floor(next() * 14); j < n; j += 1) text += tokens[Math.floor(next() * tokens.length)];
-    assert.equal(norm(text), normReference(text), JSON.stringify(text));
+    assert.equal(normSql(text), normReference(text), JSON.stringify(text));
   }
+});
+
+// The faithful view must never delete attacker-controlled text: a payload hidden in /*...*/ is invisible to
+// every rule that reads a comment-stripped view, while the sink behind the app may still run it.
+test("norm (faithful) keeps comment content; normSql strips it", () => {
+  assert.equal(norm("/*<script>alert(1)</script>*/"), "/*<script>alert(1)</script>*/");
+  assert.equal(norm("/*; cat /etc/passwd*/"), "/*; cat /etc/passwd*/");
+  assert.equal(normSql("/*<script>alert(1)</script>*/"), " ");
+  assert.equal(norm("1/*!50000 select*/2"), "1 select 2", "version-comment body is preserved");
 });
 
 test("norm: unterminated comment openers are linear", () => {
