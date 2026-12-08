@@ -10,10 +10,13 @@ use Waffle\Py\Strip;
 use Waffle\Py\Utf8;
 
 /**
- * The six views of deteksi_luas_v3.score_classes(), built exactly as v3 builds them:
+ * The views of deteksi_luas_v3.score_classes(), built exactly as v3 builds them, plus one scoped addition:
  *   r  raw value, str.lower()            n  norm(value)               h  html.unescape(n)
  *   j  _unwrap(n) when n has "${"        k  norm(parameter name)      g  n, but only when the (stripped)
  *                                                                        name matches REDIRECT_KEY
+ *   s  normSql(value)  SQL/C-like normalisation (core + plain comment strip). Only rules that target a
+ *                      language where a slash-star comment is real (sqli, codei) may use it. Every other
+ *                      class reads n/h/j, which never delete attacker-controlled text (see Norm.php).
  * Two v3 behaviours are reproduced on purpose (see README "Sama dengan v3"):
  *   - classify_kv(param, value) is classify(param . "\x1f" . value) and score_classes splits that string at the
  *     FIRST "\x1f", so a parameter name containing "\x1f" moves the key/value boundary;
@@ -23,13 +26,13 @@ use Waffle\Py\Utf8;
  * Mirrors engines/js/src/v3/views.js.
  * Proven by: engines/php/test/regression.php (class, score, family AND the list of rules that fired, for every class).
  *
- * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string}
+ * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string}
  */
 final class Views
 {
     public const SEP = "\x1f";
 
-    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string} */
+    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string} */
     public static function build(?string $param, string $value, string $redirectRx): array
     {
         $value = Utf8::scrub($value);
@@ -55,6 +58,7 @@ final class Views
             "j" => str_contains($n, '${') ? Unwrap::unwrap($n) : $n,
             "k" => $k,
             "g" => $k !== null && Preg::matches($redirectRx, Strip::strip($k), "redirectKey") ? $n : null,
+            "s" => Norm::normSql($value),
         ];
     }
 }

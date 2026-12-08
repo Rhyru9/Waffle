@@ -1,6 +1,6 @@
 {
   "name": "waffle-rules",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "engineApi": 1,
   "status": "research",
   "threshold": 3,
@@ -10,7 +10,7 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "d381c396deb3cd38c5840202287d1bccffdec377a403bc1f1c16632b1a9d19c6"
+      "sha256": "0cbeb304c105922d8dc9d0146984e2340411b59b745ede0849d2f86d59e78ee1"
     },
     {
       "id": "cmdi",
@@ -20,7 +20,7 @@
     {
       "id": "xss",
       "file": "classes/xss.json",
-      "sha256": "3ca2c708b8eb0a887921b573c83448e3fa88cfe713aea557fa446c40e979efa6"
+      "sha256": "9b534c708847c1f861dff60caea62408384f6cfb0d5cc0ce74ae9f7febbb7f50"
     },
     {
       "id": "traversal",
@@ -75,7 +75,7 @@
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "f3fe58dc96a556bcbf4a5ab9fbbf01398d251786ff0358f961c8cb2857d6a2d8"
+      "sha256": "024c2fee7fd9556427e939580feacbf56200dd5b2f0941acc8e1538ce06719fb"
     },
     {
       "id": "upload",

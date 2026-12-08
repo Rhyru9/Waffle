@@ -1,9 +1,9 @@
 {
   "algorithm": "sha256",
-  "pack": "a8702964b666b18af8c06ee0565c30ab1a132fc9aa32ac96f9421e90ec615e7e",
+  "pack": "187f7ac42d9e49e927d40ba72fc03cccd78d1e4c689860e3b0d8abad6eafeda3",
   "files": {
     "fixtures/inspect.json": "f5b551809535bc1be9e6799503d129797f60613b207fee08a9d2aea39142bf93",
     "schema/rule-pack.schema.json": "410268dc692f50c242d5c26e96ea8a24cb8254fe2274cace5b7da61f1322f0d7",
-    "schema/class-file.schema.json": "639576ad7d6139c0b1735b5e57710e40c294cf17bbf71d8d5d5127e1e29046bd"
+    "schema/class-file.schema.json": "dca05c0f7e8c86251b36a32f71ddd15713e76cce67df46fed2d09a541bedaafe"
   }
 }

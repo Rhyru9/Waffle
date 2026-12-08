@@ -11,7 +11,7 @@ namespace Waffle\Pack;
  */
 final class Validator
 {
-    public const VIEWS = ["r", "n", "h", "j", "k", "g"];
+    public const VIEWS = ["r", "n", "h", "j", "k", "g", "s"];
     public const PACK_KEYS = ["classes", "deferred", "engineApi", "maxPatternLength", "name", "redirectKey", "status", "threshold", "version"];
     public const RULE_KEYS = ["family", "id", "pattern", "view", "weight"];
     /** Optional "key": pattern the stripped norm(parameter name) must match for the rule to run. */

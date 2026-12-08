@@ -273,6 +273,11 @@
    "path",
    "C:\\Users\\All Users\\Documents\\IISexpress\\config\\applicationhost.config",
    "traversal"
+  ],
+  [
+   "q",
+   "/*../../../../etc/passwd*/",
+   "traversal"
   ]
  ],
  "benign": [
@@ -311,6 +316,10 @@
   [
    "path",
    "C:\\Users\\alpha\\Documents\\laporan 2024.docx"
+  ],
+  [
+   "q",
+   "a /* b */ c"
   ]
  ]
 }

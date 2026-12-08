@@ -154,6 +154,34 @@
     "q",
     "&#39;-prompt(1)-&#39;"
    ]
+  ],
+  "xss.js_scheme_comment": [
+   [
+    "q",
+    "jAvas/* */Cript:confirm(42)"
+   ],
+   [
+    "q",
+    "ja/**/vascript:alert(1)"
+   ],
+   [
+    "q",
+    "javas/*x*/cript:x"
+   ]
+  ],
+  "xss.call_comment": [
+   [
+    "q",
+    "eval/**/(x)"
+   ],
+   [
+    "q",
+    "alert/*x*/(1)"
+   ],
+   [
+    "q",
+    "confirm/**/(1)"
+   ]
   ]
  },
  "detect": [
@@ -181,7 +209,35 @@
    "q",
    "'-alert(1)-'",
    "xss"
+  ],
+  [
+   "q",
+   "/*<script>alert(document.cookie)</script>*/",
+   "xss"
+  ],
+  [
+   "q",
+   "jAvas/* */Cript:confirm(42)",
+   "xss"
+  ],
+  [
+   "q",
+   "ja/**/vascript:alert(1)",
+   "xss"
   ]
  ],
- "benign": []
+ "benign": [
+  [
+   "q",
+   "/* komentar biasa */"
+  ],
+  [
+   "q",
+   "Java/* catatan */: bab 3"
+  ],
+  [
+   "q",
+   "javascript/*x*/:"
+  ]
+ ]
 }
