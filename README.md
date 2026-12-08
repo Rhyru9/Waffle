@@ -124,7 +124,7 @@ Perintah lain (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-passwo
 
 ## Batas yang diketahui
 
-- **Berbasis tanda tangan.** Parameter tampering tanpa pola injeksi (mis. `price=100` menjadi `price=1`) tidak terdeteksi. Pada CSIC 2010: recall 25% dari serangan berparameter, 0 false positive.
+- **Berbasis tanda tangan.** Parameter tampering tanpa pola injeksi (mis. `price=100` menjadi `price=1`) tidak terdeteksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall deteksi 28,0%, recall blok 21,2%, 0 false positive dari 8.039 request normal.
 - **Multipart:** hanya nama file yang diperiksa, bukan isinya.
 - **Ukuran:** nilai > 8 KB tidak diperiksa penuh (ditandai dan +1 poin reputasi).
 - **Hash ≠ keaslian.** Hash menjamin berkas saling cocok, bukan bahwa paket asli. Bila keaslian penting, catat sha256 `integrity.json` (manifest runtime) di pipeline rilis dan bandingkan sebelum memuat. `integrity.test.json` hanya ada di repositori.

@@ -15,7 +15,7 @@ fixtures/vectors/<class>.json                  contract of every rule: fires (ev
         │  rule-vectors.test.js, vectors.php  (CI, JS and PHP)
         ▼
 JS and PHP engines                            Python re dialect translated at load time
-        │  fixtures/regression.json     (CI)      4,597 cases; answers recorded from JS (tools/record-regression.mjs),
+        │  fixtures/regression.json     (CI)      4,668 cases; answers recorded from JS (tools/record-regression.mjs),
         │                                         PHP must match exactly; every rule fires >= 3 times
         │  crossengine.test.js          (CI)      JS == PHP on another corpus
         │  check_rules.py               (CI, Py)  each rule on its own == Python re on its own pattern text
@@ -66,7 +66,7 @@ the answers are now the package's answers, not v3's.
 ## 4. What is NOT proven (honest)
 
 - **Detection correctness.** Recorded answers prove consistency, not that the rules are correct. Correctness only goes as far as `fixtures/vectors/<class>.json` (hand-written samples) and the CSIC 2010 measurements (2010 data, one e-commerce application; 0% FPR there is not a guarantee for other traffic).
-- **"Does not fire" cases.** The `benign` list (85 values) and normal CSIC traffic are the only negative evidence; benign values nobody imagined can still be flagged (a known example: documentation text containing `../` is flagged as `traversal`).
+- **"Does not fire" cases.** The `benign` list (238 values) and normal CSIC traffic are the only negative evidence; benign values nobody imagined can still be flagged (a known example: documentation text containing `../` is flagged as `traversal`).
 - **Regex constructs outside the list.** `check_dialect.py` tests 83 constructs. Other Python `re` constructs are not checked; adding them to `PATTERNS` is how to close that. Constructs the translator rejects (flags inside the pattern, `\Z`, `{,n}`, `\B`, `[]...` with a leading `]`) fail at load, not silently wrong.
 - **Authenticity.** Hashes in `pack.json` and `integrity.json` prove the runtime files match each other, not that the pack is the released one: anyone who can change the repo can run `tools/integrity.mjs`. For authenticity, record the sha256 of `integrity.json` (the runtime manifest) outside the repo (release pipeline, deployment configuration) and compare it before loading. `integrity.test.json` exists only in the repo.
 - **Test corpus.** Since v0.2.0, `integrity.json` locks only the runtime files that ship in the dist. The test corpus (`fixtures/regression.json`, `fixtures/vectors/*`, `fixtures/catalog/*`) is locked by `integrity.test.json` and verified by `integrity.mjs --check` in CI, not at runtime. The "oracle does not change silently" guarantee remains, but it moved from the loader to CI.
@@ -122,3 +122,55 @@ the same small price: `cmdi.ps_enc` at 64, 128, and 256 KB in 4.1 was rejected i
 
 All PCRE errors in PHP end as `RuntimeException`, never as "no match". A caller that catches them and continues as if
 there were no finding opens a hole: reject or quarantine that request.
+
+## 6. Per-class detection evidence and claim limits
+
+Measured 2026-12-08 on `round1/batch-a` (267 rules, 21 classes), JS engine, unit = `skeleton` cluster.
+`det` = max score >= 3, `blk` = max score >= 4 (thresholds from `pack.json`). `test` is the heldout split
+(measured once, then burned); `dev` is the split rules were built on. Corpus = attack payloads
+(PayloadsAllTheThings, SecLists/Intruder, fuzzdb, CSIC-derived); benign precision is reported separately.
+The corpus is not shipped in this repo; the numbers below are recorded here so the docs do not drift.
+
+| class | dev n | dev det | dev blk | test n | test det | test blk | claim |
+|---|---|---|---|---|---|---|---|
+| xss | 3408 | 76.2% | 72.6% | 3477 | 76.3% | 72.6% | claimed (see noise note) |
+| traversal | 6511 | 95.5% | 56.9% | 6616 | 95.2% | 56.0% | claimed |
+| cmdi | 1279 | 96.6% | 90.2% | 1363 | 96.0% | 90.1% | claimed |
+| sqli | 889 | 88.5% | 81.0% | 865 | 88.9% | 81.5% | claimed |
+| recon | 610 | 25.9% | 5.2% | 644 | 22.0% | 4.2% | claimed (blk low by design: probes) |
+| redirect | 105 | 70.5% | 10.5% | 102 | 70.6% | 5.9% | claimed (blk low by design) |
+| xxe | 52 | 71.2% | 53.8% | 54 | 79.6% | 74.1% | claimed (class_correct low, see note) |
+| codei | 43 | 100% | 9.3% | 31 | 100% | 16.1% | claimed |
+| ldapi | 14 | 42.9% | 35.7% | 20 | 30.0% | 20.0% | **not claimed** (n=20 borderline, changed post-measurement) |
+| fuzz | 24 | 83.3% | 4.2% | 18 | 83.3% | 5.6% | not assessable |
+| protopol | 10 | 100% | 20.0% | 16 | 100% | 0.0% | not assessable |
+| nosqli | 12 | 91.7% | 8.3% | 16 | 87.5% | 37.5% | not assessable |
+| xpathi | 5 | 80.0% | 60.0% | 14 | 50.0% | 35.7% | not assessable |
+| graphql | 10 | 30.0% | 20.0% | 12 | 41.7% | 25.0% | not assessable |
+| jndi | 20 | 95.0% | 45.0% | 9 | 100% | 55.6% | not assessable |
+| ssti | 5 | 100% | 60.0% | 8 | 62.5% | 50.0% | not assessable |
+| crlf | 6 | 100% | 66.7% | 3 | 66.7% | 66.7% | not assessable |
+| csvi | 14 | 100% | 28.6% | 3 | 100% | 33.3% | not assessable |
+| upload | 3 | 100% | 100% | 1 | 100% | 0.0% | not assessable |
+| ssrf | 2 | 100% | 0.0% | 0 | - | - | not assessable |
+| deser | 2 | 100% | 50.0% | 0 | - | - | not assessable |
+
+**Claim policy.** Percentages are claimed only for classes with `test n >= 20`:
+xss, traversal, cmdi, sqli, recon, redirect, xxe, codei (aggregate det 86.0%, blk 62.6%).
+The 13 remaining classes are **not assessable** (n < 20; no independent public payload source of
+sufficient size exists — fuzzdb duplicates the existing corpus 56/63, OWASP Benchmark ships no payloads,
+nuclei covers only sqli/xss/cmdi). For those, this package claims no recall number and none should be quoted.
+`class_correct` is informational for every class (it depends on class order and weight sums).
+
+**`xss` noise note.** The raw 76% is depressed by the corpus: 531 of 812 dev misses are bare HTML
+event-handler names (`onAbort`, `onBlur`, `onLoad`) — dictionary entries, not payloads. Excluding values
+with no XSS syntax gives det 90.1% / blk 86.0% (test). The residual misses are mostly fragments
+(`</style>`, `</html>`, comments) and exotic SMIL/CSS vectors.
+
+**`xxe` class_correct note.** Low class attribution is not a detection failure: some corpus entries
+labelled `xxe` are actually XSS-in-XML, and XXE payloads embedding absolute paths score higher on
+`traversal` (still blocked). Detection stays 71-80%.
+
+**Precision (own benign corpus, 965 clusters).** `accidental` context: 419 clusters, 0 blocked.
+`legit_syntax_field`: 546 clusters, 16 blocked (handled via `except.params`, see `EXCEPT-PARAMS.md`).
+CSIC 2010 (test split, current pack): det 28.02%, blk 21.18%, 0 FP over 8,039 normal requests.
