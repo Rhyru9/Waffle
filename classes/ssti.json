@@ -56,6 +56,13 @@
       "weight": 1,
       "view": "n",
       "pattern": "\\{\\{[^}]{1,80}\\}\\}|\\$\\{[^}]{1,80}\\}|<%[=#-]?[^%]{1,80}%>|\\{%[^%]{1,80}%\\}"
+    },
+    {
+      "id": "ssti.tpl_globals",
+      "family": "tpl_walk",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\{\\{\\s*(?:config|self|_self|request|application|settings|cycler|joiner|namespace|lipsum)\\b"
     }
   ]
 }

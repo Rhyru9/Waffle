@@ -31,6 +31,18 @@
    [
     "url",
     "http://0x7f.0.0.1/"
+   ],
+   [
+    "q",
+    "http://localtest.me/"
+   ],
+   [
+    "q",
+    "http://foo.nip.io/"
+   ],
+   [
+    "q",
+    "http://0/"
    ]
   ],
   "ssrf.ssrf_private": [
@@ -94,6 +106,16 @@
    "q",
    "http://169.254.170.2/v2/credentials",
    "ssrf"
+  ],
+  [
+   "q",
+   "http://localtest.me/",
+   "ssrf"
+  ],
+  [
+   "q",
+   "http://foo.nip.io/",
+   "ssrf"
   ]
  ],
  "benign": [
@@ -128,6 +150,14 @@
   [
    "q",
    "http://10.0.0.5/"
+  ],
+  [
+   "q",
+   "https://example.com/"
+  ],
+  [
+   "q",
+   "https://nip.io.example.com/"
   ]
  ]
 }

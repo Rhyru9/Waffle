@@ -1,8 +1,8 @@
 {
   "algorithm": "sha256",
-  "pack": "592bffc28e1d01e3b13ec91cf19ba12229e8a7a2c80ddfe4d7253360f994726a",
+  "pack": "230f57a8a22aa004d51a92d244735a4982ac9a87e7d3c38dcb40684403cdcc37",
   "files": {
-    "fixtures/regression.json": "1cb376b11c79e47659dac07c6eca165b0c608e26342d4d73f6400e79a11b006a",
+    "fixtures/regression.json": "b87b64452c57f6e89857add05fd9c970e710d59b348ba906fa9f33c0f5304dcf",
     "fixtures/catalog/openapi3.json": "a6026c865028b35a142027a9d41bef6d0290da28eb182624bef16de8edc445a2",
     "fixtures/catalog/swagger2.json": "ad5858cb8bacbfc53aad398bc47323b318f3da9b6ba6f15fc3d076cb7c0fdd34",
     "fixtures/catalog/sample.har.json": "5eb6a58b59ea6b0c59892fbac917f04cb5348ecde7b804c73610d5f3bdab4277",
@@ -12,8 +12,8 @@
     "fixtures/vectors/cmdi.json": "999683fea331b92909c9d0354aa685f204ae74cc7ca9c4cdd7b0d07c35911de2",
     "fixtures/vectors/xss.json": "acef456e920b1ec41f4b9baf231a6a4ad410d462bc1a535d1ac393c5c9bc3732",
     "fixtures/vectors/traversal.json": "a3a71120919022ea365cbc89718da37b5ad43e6fc2db447ee50ee93b8395c658",
-    "fixtures/vectors/ssti.json": "2fc7f8b2d27e922fe9a966a64eb3122b1512a89e5610bdf489ffe454829b4415",
-    "fixtures/vectors/ssrf.json": "9c80dcdeddd27ca28cbb321b070e2d32970c00c8c9adabb7d40690a69eb77bc6",
+    "fixtures/vectors/ssti.json": "77b5cbcdeb3616af594bb6881f814bc52e7901cc5e2c00241074602b1ac4312d",
+    "fixtures/vectors/ssrf.json": "c17e79352740b7b59ab09bcf744bbeff0d4e65ee716bd13014f1220234223348",
     "fixtures/vectors/xxe.json": "452485a086358d5971d8d83f4e29e92f2f3479c9204a95d58c689cea42cce5bd",
     "fixtures/vectors/nosqli.json": "2193f2717e0427afa178838607e3fef3d237daf694b52d21abeb243e0ea7c383",
     "fixtures/vectors/ldapi.json": "ada1ede51167ffee8b40e7ceba4d24afb85f5bd5cbd7bdcce10b00bc22698f3d",
@@ -24,10 +24,10 @@
     "fixtures/vectors/codei.json": "d1bd729723d5ec11e8fc7b14a80693f9182550086e8f549c902b5d15ffa113bf",
     "fixtures/vectors/upload.json": "e5756bf07446391a2b1dfe8016ef582f5dba24f2a302683f105bd92d2277f248",
     "fixtures/vectors/protopol.json": "c8b99d1bdc403b8bbc1701e3d1f8bd2f98bc2b0b0a21523ccae636e0e42d9a94",
-    "fixtures/vectors/graphql.json": "83c62c90565b6fc8c36ce147765b576619a415d78c640b93a495e41e2db850c6",
+    "fixtures/vectors/graphql.json": "70566a7235317efa4fd0d5ba8cf11f5a18f44ca38127cabd4fcbb822ddf44b8d",
     "fixtures/vectors/csvi.json": "e3424ff7fb72972c35c1a0970b6de79fa4538ca19eb76085f3a39e1f2ad547f0",
     "fixtures/vectors/fuzz.json": "6dca21feb211f0a1c93ede95f370c2e0861234d070f299b2275c68d3de2a966f",
-    "fixtures/vectors/redirect.json": "d223f8247754c0712e8eefd260b0cdc3e667466a9142eb8c074129ccd24ce8ad",
+    "fixtures/vectors/redirect.json": "732104c88323cd9ad105b6066af27c01e8a2d22757ab4dc86543cb531588f46c",
     "fixtures/vectors/recon.json": "4db187411e7bf3d9559908b98210dda37271716323dd72aeba04127e0c6a4e20"
   }
 }

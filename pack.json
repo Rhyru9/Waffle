@@ -30,12 +30,12 @@
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "bab0e185d8312ee49232d9aa98cc2d50ea2d03ece4329800d0af7e290c60920e"
+      "sha256": "e06009ccf5365d7764d225f6875ffc17fa9cb2bcd60c55a8344e7ec0fa370b05"
     },
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "834733dfdc9708edcd8c736ec2491faa981faaaff2fef70f4c297b9b74b550ff"
+      "sha256": "9bad2f6c28ddac8168a96c636eeeafb7386afd5e6ba39b0a7b9dbddbfb657c07"
     },
     {
       "id": "xxe",
@@ -90,7 +90,7 @@
     {
       "id": "graphql",
       "file": "classes/graphql.json",
-      "sha256": "1642a3e1675d52c130cc5ba5ad28687e07c4aa1c4ae2fc5d1df7d73de49e4121"
+      "sha256": "01a4e9ac0d492b40eb2c9e4fb38f92ed69cbb4220d2c96a2842718081cd16867"
     },
     {
       "id": "csvi",
@@ -105,7 +105,7 @@
     {
       "id": "redirect",
       "file": "classes/redirect.json",
-      "sha256": "5e1624bdc78a17412025eae4eee431e3bf97410981cfe4dacc01145e536f279f"
+      "sha256": "d70d22894b2f0f72cd501a4b03fc83602055edff36841f46e04a5d87a3369ff7"
     },
     {
       "id": "recon",
