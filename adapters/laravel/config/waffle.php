@@ -75,10 +75,11 @@ return [
     ],
 
     'limits' => [
-        'max_value_bytes' => 8192,   // nilai lebih besar tidak diperiksa (biaya regex terburuk naik tajam di atas 8 KB)
-        'oversize_action' => 'flag', // skip | flag (catat, +1 reputasi) | block (hanya pada enforce)
-        'max_params' => 200,         // parameter sisanya tidak diperiksa dan request ditandai
-        'max_depth' => 8,            // kedalaman JSON yang diratakan
+        'max_value_bytes' => 8192,      // ambang "oversize": nilai lebih besar ditandai (+1 reputasi) tetapi TETAP diperiksa
+        'max_inspect_bytes' => 262144,  // di atas ini hanya awal+akhir (max_value_bytes) yang diperiksa, bukan seluruh nilai
+        'oversize_action' => 'flag',    // skip | flag (catat, +1 reputasi, tetap diperiksa) | block (hanya pada enforce)
+        'max_params' => 1000,           // parameter sisanya tidak diperiksa dan request ditandai
+        'max_depth' => 64,              // kedalaman JSON yang diratakan
     ],
 
     /*

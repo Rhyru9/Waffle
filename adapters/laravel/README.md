@@ -69,7 +69,7 @@ kebijakan kegagalan, pengecualian). Pengaturan di panel menimpa `config/waffle.p
 | Skor ≥ `block_threshold` (4) | dicatat, "→ block" | 403 + nomor insiden |
 | Reputasi IP ≥ `reputation.ban_threshold` (15) | dicatat, "→ ban" | ban 10 menit → 1 jam → 1 hari → 7 hari |
 | Mesin gagal pada nilai jahat | dicatat | 403 (fail-closed, `on_error`) |
-| Nilai > 8 KB | dicatat (+1 reputasi) | sesuai `limits.oversize_action` |
+| Nilai > 8 KB | dicatat (+1 reputasi), tetap diperiksa | sesuai `limits.oversize_action` |
 
 Reputasi = jumlah skor temuan, meluruh setengah setiap 10 menit (`reputation.half_life`). Satu temuan kecil tidak
 berarti apa-apa; serangan beruntun cepat menumpuk. Respons 403 tidak menyebut aturan yang cocok, hanya nomor insiden.

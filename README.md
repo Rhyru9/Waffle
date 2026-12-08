@@ -126,7 +126,7 @@ Perintah lain (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-passwo
 
 - **Berbasis tanda tangan.** Parameter tampering tanpa pola injeksi (mis. `price=100` menjadi `price=1`) tidak terdeteksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall deteksi 28,0%, recall blok 21,2%, 0 false positive dari 8.039 request normal.
 - **Multipart:** hanya nama file yang diperiksa, bukan isinya.
-- **Ukuran:** nilai > 8 KB tidak diperiksa penuh (ditandai dan +1 poin reputasi).
+- **Ukuran:** nilai > 8 KB ditandai (+1 poin reputasi) tetapi **tetap diperiksa**; di atas 256 KB hanya awal dan akhir nilai yang diperiksa.
 - **Hash ≠ keaslian.** Hash menjamin berkas saling cocok, bukan bahwa paket asli. Bila keaslian penting, catat sha256 `integrity.json` (manifest runtime) di pipeline rilis dan bandingkan sebelum memuat. `integrity.test.json` hanya ada di repositori.
 - **CRLF.** Checkout Windows dengan `core.autocrlf=true` mengubah byte dan paket ditolak. `.gitattributes` meminta `eol=lf`.
 - **Batas PCRE.** Nilai sekitar 1 juta karakter dapat mencapai `pcre.backtrack_limit`; PHP melempar `RuntimeException`, bukan "tidak cocok". Tangkap dan tolak atau karantina.
