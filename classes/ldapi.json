@@ -35,6 +35,13 @@
       "weight": 1,
       "view": "n",
       "pattern": "\\(\\s*[a-z][\\w.;-]{0,40}\\s*[~<>]?=\\s*\\*\\s*\\)|\\b(?:objectclass|objectcategory)\\s*=\\s*\\*"
+    },
+    {
+      "id": "ldapi.ldap_or_inject",
+      "family": "ldap_break",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\*\\)\\s*\\(\\s*\\(?\\s*[|&]\\s*[a-z][\\w.;-]{0,40}\\s*=\\s*\\*"
     }
   ]
 }

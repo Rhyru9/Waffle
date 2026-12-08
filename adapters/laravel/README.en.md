@@ -3,7 +3,7 @@
 [Bahasa Indonesia](README.md) · **English** · [中文](README.zh.md) · [Русский](README.ru.md)
 
 Web Application Firewall inside the Laravel application: it inspects every request parameter (query, form, JSON,
-cookies, selected headers, path segments) against 251 rules (21 classes), blocks attacks, bans IPs in escalating
+cookies, selected headers, path segments) against 267 rules (21 classes), blocks attacks, bans IPs in escalating
 steps, and ships an analytics panel at `/waf`.
 
 No Python, Node, or external service required. Laravel 11, 12, 13; PHP 8.2+ 64-bit with `mbstring`.

@@ -50,12 +50,36 @@
     "q",
     "*)(uid=*))(|(uid=*"
    ]
+  ],
+  "ldapi.ldap_or_inject": [
+   [
+    "q",
+    "admin*)((|userPassword=*)"
+   ],
+   [
+    "q",
+    "*)((|cn=*)"
+   ],
+   [
+    "q",
+    "uid=*)(|mail=*"
+   ]
   ]
  },
  "detect": [
   [
    "q",
    "*)(uid=*))(|(uid=*",
+   "ldapi"
+  ],
+  [
+   "q",
+   "admin*)((|userPassword=*)",
+   "ldapi"
+  ],
+  [
+   "q",
+   "*)((|cn=*)",
    "ldapi"
   ]
  ],
@@ -111,6 +135,18 @@
   [
    "filter",
    "(cn=*)"
+  ],
+  [
+   "q",
+   "Use filter |cn=* to match all users"
+  ],
+  [
+   "q",
+   "sort=a|b=*&page=2"
+  ],
+  [
+   "q",
+   "(|(cn=alpha)(mail=beta@example.com))"
   ]
  ]
 }
