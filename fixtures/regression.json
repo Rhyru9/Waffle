@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":400}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":407}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4466,6 +4466,7 @@
 {"param":"url","value":"http://127.1","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
 {"param":"url","value":"http://0177.0.0.1/","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
 {"param":"url","value":"http://0x7f.0.0.1/","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
+{"param":"q","value":"http://169.254.170.2/v2/credentials","origin":"vector","expect":{"class":"ssrf","score":6,"families":["ssrf_loopback","ssrf_metadata"]},"scores":{"ssrf":[6,["ssrf.ssrf_loopback","ssrf.ssrf_metadata"]]}},
 {"param":"q","value":"<!doctype\t\u001f\u001c\r:p\u001f \r\u001fpublic","origin":"vector","expect":null,"scores":{"xxe":[2,["xxe.xxe_doctype"]]}},
 {"param":"q","value":"<!DOCTYPE\t\u001f\u001c\r:P\u001f \r\u001fPUBLIC","origin":"vector","expect":null,"scores":{"xxe":[2,["xxe.xxe_doctype"]]}},
 {"param":"q","value":"xmlns:xi\n\f= \r'http://www.w3.org/2001/xinclude","origin":"vector","expect":{"class":"xxe","score":3,"families":["xxe_xinclude"]},"scores":{"xxe":[3,["xxe.xxe_xinclude"]]}},
@@ -4583,8 +4584,14 @@
 {"param":"file","value":"SHELL.PHP::$DATA","origin":"vector","expect":{"class":"upload","score":3,"families":["upload_stream"]},"scores":{"upload":[3,["upload.upload_stream"]]}},
 {"param":"file","value":"x shell.php::$data","origin":"vector","expect":{"class":"upload","score":3,"families":["upload_stream"]},"scores":{"upload":[3,["upload.upload_stream"]]}},
 {"param":"file","value":"shell.php;","origin":"vector","expect":{"class":"upload","score":5,"families":["upload_ext","upload_semicolon"]},"scores":{"upload":[5,["upload.upload_ext","upload.upload_semicolon"]]}},
+{"param":"file","value":".user.ini","origin":"vector","expect":{"class":"upload","score":4,"families":["upload_ext"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"upload":[4,["upload.config_name"]]}},
+{"param":"file","value":"web.config","origin":"vector","expect":{"class":"upload","score":4,"families":["upload_ext"]},"scores":{"traversal":[3,["traversal.sensitive_file"]],"upload":[4,["upload.config_name"]]}},
+{"param":"file","value":"uploads/.user.ini","origin":"vector","expect":{"class":"upload","score":4,"families":["upload_ext"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"upload":[4,["upload.config_name"]]}},
 {"param":"q","value":"x[__proto__][abaeead] = abaeead","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_json"]},"scores":{"protopol":[3,["protopol.proto_json"]]}},
 {"param":"q","value":"{\"constructor\": {\"prototype\": {\"foo\": \"bar\"}}}","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_json"]},"scores":{"protopol":[3,["protopol.proto_json"]]}},
+{"param":"q","value":"__defineGetter__","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_key"]},"scores":{"protopol":[3,["protopol.proto_accessor"]]}},
+{"param":"q","value":"__lookupSetter__","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_key"]},"scores":{"protopol":[3,["protopol.proto_accessor"]]}},
+{"param":"q","value":"constructor.constructor","origin":"vector","expect":{"class":"protopol","score":3,"families":["proto_key"]},"scores":{"protopol":[3,["protopol.proto_accessor"]]}},
 {"param":"cell","value":"=cmd|\" /C calc\"!A0","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_prog"]},"scores":{"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_prog"]]}},
 {"param":"cell","value":"DDE (\"cmd\";\"/C calc\";\"!A0\")A0","origin":"vector","expect":{"class":"csvi","score":6,"families":["csv_dde_tail","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[6,["csvi.csv_dde_tail","csvi.dde_call"]]}},
 {"param":"cell","value":"=DDE(\"cmd\";\";\";\"!A0\")","origin":"vector","expect":{"class":"csvi","score":9,"families":["csv_dde_tail","csv_formula","dde_call"]},"scores":{"sqli":[2,["sqli.quote_break"]],"csvi":[9,["csvi.csv_formula","csvi.csv_dde_tail","csvi.dde_call"]]}},

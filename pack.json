@@ -35,7 +35,7 @@
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "847dc1c1f1ba1c87f53206031d399f83b4e8c1ae1a69f1c107d47f56cc8f003f"
+      "sha256": "834733dfdc9708edcd8c736ec2491faa981faaaff2fef70f4c297b9b74b550ff"
     },
     {
       "id": "xxe",
@@ -80,12 +80,12 @@
     {
       "id": "upload",
       "file": "classes/upload.json",
-      "sha256": "5b0b92d90276e16fb066675026f5d321e9843a559c522b30d5e739bfc15a5352"
+      "sha256": "d32699200834c19689fad72106119237fd2a9edc0b552572ea7d4c980438785d"
     },
     {
       "id": "protopol",
       "file": "classes/protopol.json",
-      "sha256": "0a7934883267c5ba9471151aa445384f1eba87a267ac87e0c55f60cbc8476458"
+      "sha256": "54168185c19b72455efdfb3dc55fa56710fa4ea5f6d9471f6b615f03ac937e89"
     },
     {
       "id": "graphql",

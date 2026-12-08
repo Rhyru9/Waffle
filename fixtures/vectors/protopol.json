@@ -28,6 +28,20 @@
     "q",
     "{\"constructor\": {\"prototype\": {\"foo\": \"bar\"}}}"
    ]
+  ],
+  "protopol.proto_accessor": [
+   [
+    "q",
+    "__defineGetter__"
+   ],
+   [
+    "q",
+    "__lookupSetter__"
+   ],
+   [
+    "q",
+    "constructor.constructor"
+   ]
   ]
  },
  "detect": [
@@ -49,6 +63,11 @@
   [
    "q",
    "a[constructor][prototype]=image&a[constructor][prototype][onerror]=alert(1)",
+   "protopol"
+  ],
+  [
+   "q",
+   "__defineGetter__",
    "protopol"
   ]
  ],
@@ -72,6 +91,14 @@
   [
    "q",
    "Object.prototype is often extended in JavaScript"
+  ],
+  [
+   "q",
+   "constructor"
+  ],
+  [
+   "q",
+   "prototype"
   ]
  ]
 }

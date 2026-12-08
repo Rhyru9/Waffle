@@ -70,6 +70,20 @@
     "file",
     "shell.php;.jpg"
    ]
+  ],
+  "upload.config_name": [
+   [
+    "file",
+    ".user.ini"
+   ],
+   [
+    "file",
+    "web.config"
+   ],
+   [
+    "file",
+    "uploads/.user.ini"
+   ]
   ]
  },
  "detect": [
@@ -101,6 +115,11 @@
   [
    "file",
    "shell.php;.jpg",
+   "upload"
+  ],
+  [
+   "file",
+   ".user.ini",
    "upload"
   ]
  ],
@@ -144,6 +163,18 @@
   [
    "file",
    "data.csv"
+  ],
+  [
+   "file",
+   "readme.txt"
+  ],
+  [
+   "file",
+   "config.json"
+  ],
+  [
+   "file",
+   "user.ini.txt"
   ]
  ]
 }

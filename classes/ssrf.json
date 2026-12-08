@@ -27,7 +27,7 @@
       "family": "ssrf_metadata",
       "weight": 3,
       "view": "n",
-      "pattern": "169\\.254\\.169\\.254|metadata\\.google\\.internal|metadata\\.azure|/latest/meta-data|/computemetadata/v1|/metadata/instance|100\\.100\\.100\\.200|fd00:ec2::254"
+      "pattern": "169\\.254\\.169\\.254|169\\.254\\.170\\.2|metadata\\.google\\.internal|metadata\\.azure|/latest/meta-data|/computemetadata/v1|/metadata/instance|100\\.100\\.100\\.200|fd00:ec2::254"
     },
     {
       "id": "ssrf.ssrf_oast",
