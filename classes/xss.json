@@ -105,6 +105,20 @@
       "weight": 3,
       "view": "h",
       "pattern": "['\"]\\s*[-+*/%;,|&^]\\s*(?:alert|prompt|confirm|eval|print|fetch|import)\\s*[(`]"
+    },
+    {
+      "id": "xss.js_scheme_comment",
+      "family": "scheme",
+      "weight": 3,
+      "view": "h",
+      "pattern": "\\b(?:j|ja|jav|java|javas|javasc|javascr|javascri|javascrip)\\s*/\\*[\\s\\S]{0,12}?\\*/\\s*(?:avascript|vascript|ascript|script|cript|ript|ipt|pt|t)\\s*:"
+    },
+    {
+      "id": "xss.call_comment",
+      "family": "call",
+      "weight": 1,
+      "view": "h",
+      "pattern": "\\b(?:eval|settimeout|setinterval|alert|prompt|confirm)\\s*/\\*[\\s\\S]{0,12}?\\*/\\s*\\("
     }
   ]
 }

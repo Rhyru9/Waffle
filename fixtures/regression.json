@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.0","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":394}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.0","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":400}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4423,6 +4423,12 @@
 {"param":"q","value":"'-alert(1)-'","origin":"vector","expect":{"class":"xss","score":4,"families":["breakout","call"]},"scores":{"xss":[4,["xss.alert_call","xss.js_breakout"]]}},
 {"param":"q","value":"\";alert(document.domain)//","origin":"vector","expect":{"class":"xss","score":6,"families":["breakout","call","dom"]},"scores":{"sqli":[2,["sqli.quote_break"]],"xss":[6,["xss.dom_sink","xss.alert_call","xss.js_breakout"]]}},
 {"param":"q","value":"&#39;-prompt(1)-&#39;","origin":"vector","expect":{"class":"xss","score":5,"families":["breakout","call","encoding"]},"scores":{"xss":[5,["xss.alert_call","xss.entity_enc","xss.js_breakout"]]}},
+{"param":"q","value":"jAvas/* */Cript:confirm(42)","origin":"vector","expect":{"class":"xss","score":4,"families":["call","scheme"]},"scores":{"xss":[4,["xss.alert_call","xss.js_scheme_comment"]]}},
+{"param":"q","value":"ja/**/vascript:alert(1)","origin":"vector","expect":{"class":"xss","score":4,"families":["call","scheme"]},"scores":{"xss":[4,["xss.alert_call","xss.js_scheme_comment"]]}},
+{"param":"q","value":"javas/*x*/cript:x","origin":"vector","expect":{"class":"xss","score":3,"families":["scheme"]},"scores":{"xss":[3,["xss.js_scheme_comment"]]}},
+{"param":"q","value":"eval/**/(x)","origin":"vector","expect":null,"scores":{"xss":[1,["xss.call_comment"]]}},
+{"param":"q","value":"alert/*x*/(1)","origin":"vector","expect":null,"scores":{"xss":[1,["xss.call_comment"]]}},
+{"param":"q","value":"confirm/**/(1)","origin":"vector","expect":null,"scores":{"xss":[1,["xss.call_comment"]]}},
 {"param":"file","value":"..%uEFC8..%uEFC8boot.ini","origin":"vector","expect":{"class":"traversal","score":4,"families":["encoding","file"]},"scores":{"traversal":[4,["traversal.overlong_enc","traversal.conf_ext"]]}},
 {"param":"file","value":"/..%25c0%25af..%25c0%25af","origin":"vector","expect":{"class":"traversal","score":3,"families":["encoding"]},"scores":{"traversal":[3,["traversal.overlong_enc"]]}},
 {"param":"file","value":"%fc%80%80%80%80%ae%fc%80%80%80%80%ae","origin":"vector","expect":{"class":"traversal","score":3,"families":["encoding"]},"scores":{"traversal":[3,["traversal.overlong_enc"]]}},
