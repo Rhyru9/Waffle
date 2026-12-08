@@ -1,5 +1,6 @@
-# pack.json holds the sha256 of every class file, and integrity.json that of pack.json and of the locked fixtures and
-# schemas: they are hashes of exact BYTES. A checkout that turns LF into CRLF (Windows with core.autocrlf=true, some archive
+# pack.json holds the sha256 of every class file, and the manifests hold that of pack.json and of the locked files:
+# integrity.json covers runtime files (shipped), integrity.test.json covers the test corpus (repository only).
+# They are hashes of exact BYTES. A checkout that turns LF into CRLF (Windows with core.autocrlf=true, some archive
 # tools and editors) changes the bytes, and both engines then refuse to load the pack. Their message says "CRLF"; this file is
 # the fix. tools/integrity.mjs also refuses to lock a CRLF file, so a bad checkout cannot become the new locked value.
 * text=auto eol=lf
@@ -16,3 +17,10 @@
 /.gitattributes export-ignore
 # Alat uji pengembang (Python) tidak ikut arsip Composer: pengguna tidak butuh Python.
 /tools export-ignore
+# Test corpus only: Loader::load() verifies integrity.json, never these files.
+/fixtures/regression.json export-ignore
+/fixtures/vectors           export-ignore
+/fixtures/catalog           export-ignore
+/fixtures/bad-packs.json    export-ignore
+/engines/php/test           export-ignore
+/integrity.test.json        export-ignore

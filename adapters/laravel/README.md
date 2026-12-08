@@ -1,10 +1,12 @@
 # Waffle untuk Laravel
 
+**Bahasa Indonesia** · [English](README.en.md) · [中文](README.zh.md) · [Русский](README.ru.md)
+
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
 header terpilih, segmen path) dengan 266 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
 menyediakan panel analytics di `/waf`.
 
-Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ dengan `mbstring`.
+Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ 64-bit dengan `mbstring`.
 
 ## Pasang
 
@@ -13,6 +15,12 @@ composer require rhyru9/waffle
 php artisan migrate
 php artisan waffle:cache        # verifikasi + kompilasi aturan; jalankan juga di setiap deploy
 ```
+
+Kunci versi dengan `composer require rhyru9/waffle:^0.2`.
+
+<!-- sementara: hapus setelah flag malware dicabut -->
+> Composer 2.10+ menolak versi yang ditandai scanner malware. Waffle memuat signature serangan sebagai data deteksi.
+> Lihat [SECURITY.md](../../SECURITY.md) bila instalasi ditolak.
 
 Package discovery mendaftarkan service provider dan memasang firewall ke semua request. Mode awal adalah **shadow**:
 semua dicatat, tidak ada yang diblokir.
@@ -36,7 +44,8 @@ WAFFLE_PASSWORD_HASH='$2y$12$...'
 ```
 
 Buat hash dengan `php artisan waffle:hash-password`, lalu `php artisan config:cache`. Panduan lengkap, checklist
-produksi, dan troubleshooting ada di **[AUTH.md](AUTH.md)**.
+produksi, dan troubleshooting ada di **[AUTH.md](AUTH.md)** ([English](AUTH.en.md) · [中文](AUTH.zh.md) ·
+[Русский](AUTH.ru.md)).
 
 **Gate Laravel** (bila aplikasi punya user/role):
 
@@ -113,8 +122,9 @@ WAFFLE_STORE=redis                   # bawaan "auto": redis bila CACHE_STORE=red
 
 Dengan Redis, reputasi dihitung oleh satu skrip Lua di dalam Redis (baca, luruhkan, tambah, tulis dalam satu langkah
 atomik) memakai jam Redis, jadi beberapa server aplikasi di belakang load balancer berbagi reputasi, ban, rate limit,
-dan statistik yang sama. Tes `WaffleRedisTest` menjalankan 8 proses paralel × 150 penambahan dan memeriksa hasilnya
-tepat 1.200. Driver `cache` (file/database) tetap jalan, tetapi tidak atomik dan tidak cocok untuk banyak server.
+dan statistik yang sama. Karena penambahan terjadi di dalam satu skrip, request paralel dari satu subjek tidak saling
+menimpa, dan setiap kunci mendapat TTL di langkah yang sama sehingga tidak ada state yang tertinggal. Driver `cache`
+(file/database) tetap jalan, tetapi tidak atomik dan tidak cocok untuk banyak server.
 
 | Kunci Redis | Isi | TTL |
 |---|---|---|
@@ -155,7 +165,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 ## Batas yang diketahui
 
 - Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010, recall 25% dari serangan berparameter dengan 0 false
-  positive (`shadow/REPORT.md`); parameter tampering tanpa tanda injeksi belum terdeteksi.
+  positive; parameter tampering tanpa tanda injeksi belum terdeteksi.
 - Body multipart: hanya nama file yang diperiksa, bukan isi file.
 - Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
   bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.

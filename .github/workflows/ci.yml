@@ -38,7 +38,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring
+          extensions: mbstring, dom, fileinfo
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: hashes in pack.json and integrity.json are current
+      - name: hashes in pack.json, integrity.json, and integrity.test.json are current
         run: node tools/integrity.mjs --check
       - name: fixtures/regression.json holds the current answers of the pack (a rule change must be re-recorded and reviewed)
         run: node tools/record-regression.mjs --check

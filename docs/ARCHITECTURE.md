@@ -1,162 +1,171 @@
-# Arsitektur: di mana memperbaiki apa
+# Architecture: where to fix what
 
-Dokumen ini adalah peta. Tiap modul punya satu tugas, satu tes (atau lebih) yang membuktikannya, dan, untuk lapisan
-dialek regex, satu alat pengembang (Python, opsional) yang membandingkannya dengan Python `re`. `python3 -I tools/check_layout.py`
-memeriksa bahwa peta ini lengkap dan tidak menunjuk berkas yang tidak ada; CI menjalankannya.
+This document is a map. Each module has one job, one or more tests that prove it, and, for the regex dialect layer, one
+optional developer tool (Python) that compares it with Python `re`. `python3 -I tools/check_layout.py` checks that this
+map is complete and does not point at files that do not exist; CI runs it.
 
-Istilah: **sumber kebenaran aturan** = `pack.json` + `classes/*.json`. **Mesin** = engine JS atau PHP; keduanya wajib
-memberi jawaban identik. **Dialek** = teks pola ditulis dalam dialek Python `re` dan diterjemahkan tiap mesin saat memuat;
-nama folder `v3/` dan fungsi `norm`/`_unwrap` adalah warisan detektor v3 yang dulu menjadi acuan (kunci ke v3 sudah
-dilepas: aturan boleh berubah tanpa v3).
-Bagian `request/` (katalog OpenAPI, observasi HAR/paramlog) hanya ada di JS dan **tidak punya referensi Python**;
-spesifikasinya adalah tesnya.
+Terms: **source of truth for the rules** = `pack.json` + `classes/*.json`. **Engine** = the JS or PHP engine; both must
+give identical answers. **Dialect** = the pattern text is written in the Python `re` dialect and translated by each
+engine at load time. `v3/` is just a folder name.
+The `request/` part (OpenAPI catalog, HAR/paramlog observation) exists only in JS and has **no Python reference**;
+its tests are the specification.
 
-## 1. Satu pemeriksaan dari ujung ke ujung
+## 1. One end-to-end inspection
 
 ```
 inspect(param, value)
-  v3/views.js     buildViews: pecah "param\x1fvalue" di \x1f pertama; bangun view r n h j k g
-    v3/norm.js      norm()            <- \xNN, unquote_plus x3, komentar, spasi, lower
+  v3/views.js     buildViews: split "param\x1fvalue" at the first \x1f; build views r n h j k g
+    v3/norm.js      norm()            <- \xNN, unquote_plus x3, comments, whitespace, lower
       py/urlquote.js   unquote_plus   <- urllib.parse
-      py/lower.js      str.lower()    <- tabel dari tools/gen_pydata.py (py/data.js)
+      py/lower.js      str.lower()    <- tables from tools/gen_pydata.py (py/data.js)
     py/html.js      html.unescape     <- html (WHATWG)
-    py/strip.js     str.strip()       <- untuk gerbang redirect
+    py/strip.js     str.strip()       <- for the redirect gate
     v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x}
-  v3/score.js     scoreClasses: tiap aturan di pack menguji view-nya (rule.rx.test); inspect/classify memilih
-                  skor tertinggi, imbang -> kelas paling awal, dan hanya bila skor >= ambang
-pack (dimuat sekali):
-  pack/load.js    integrity.json -> pack.json -> tiap berkas kelas (hash dari pack.json) -> aturan terkompilasi
-    pack/integrity.js  kunci hash, path aman (realpath), byte yang di-hash = byte yang diurai
-    pack/validate.js   bentuk pack.json dan berkas kelas (kontrak schema/*.schema.json)
-    py/dialect.js      teks pola Python re -> RegExp JS yang cocok sama persis (\w \d \s \b . $)
+  v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test); inspect/classify pick the
+                  highest score, ties -> earliest class, and only if the score >= threshold
+pack (loaded once):
+  pack/load.js    integrity.json -> pack.json -> each class file (hash from pack.json) -> compiled rules
+    pack/integrity.js  hash locks, safe paths (realpath), hashed bytes = parsed bytes
+    pack/validate.js   shape of pack.json and class files (contract schema/*.schema.json)
+    py/dialect.js      Python re pattern text -> JS RegExp that matches exactly the same (\w \d \s \b . $)
 ```
 
-PHP identik, dengan nama modul PHP (`engines/php/src/...`); `Inspector.php` hanya fasad.
+PHP is identical, with PHP module names (`engines/php/src/...`); `Inspector.php` is only a facade.
 
-## 2. Fungsi referensi -> modul -> bukti
+## 2. Reference function -> module -> evidence
 
-| Fungsi referensi | JS | PHP | Tes | Alat pembanding |
+| Reference function | JS | PHP | Tests | Comparison tool |
 |---|---|---|---|---|
 | `str.lower()` | `engines/js/src/py/lower.js` | `engines/php/src/Py/Lower.php` | `engines/js/test/internals.test.js` | `tools/check_pytables.py` (lower) |
 | `str.strip()` | `engines/js/src/py/strip.js` | `engines/php/src/Py/Strip.php` | `engines/js/test/py-strip.test.js` | `tools/check_pytables.py` (strip) |
 | `urllib.parse.unquote_plus` | `engines/js/src/py/urlquote.js` | `engines/php/src/Py/UrlQuote.php` | `engines/js/test/py-urlquote.test.js` | `tools/check_pytables.py` (unquote) |
 | `html.unescape` | `engines/js/src/py/html.js` | `engines/php/src/Py/Html.php` | `engines/js/test/internals.test.js` | `tools/check_pytables.py` (unescape) |
-| tabel `\w \d \s`, lower, entitas | `engines/js/src/py/data.js` (dibangkitkan) | `engines/php/src/Py/Data.php` (dibangkitkan) | `engines/js/test/pytables.test.js` | `tools/gen_pydata.py` (CI: diff), `tools/check_pytables.py` |
-| dialek `re` | `engines/js/src/py/dialect.js` | `engines/php/src/Py/Dialect.php`, `engines/php/src/Py/Preg.php` | `engines/js/test/pydialect.test.js`, `engines/php/test/dialect.php`, `engines/php/test/compact.php` (fallback satu definisi `\w` untuk PCRE ketat) | `tools/check_pytables.py` (match), `tools/check_rules.py`, `tools/check_dialect.py` |
-| byte bukan UTF-8 | (string JS) | `engines/php/src/Py/Utf8.php` | `engines/php/test/raw.php` | |
-| galat PCRE bukan "tidak cocok"; tumpukan JIT habis -> ulang dengan interpreter | (regex JS tidak punya galat ini) | `engines/php/src/Py/Preg.php` | `engines/php/test/pcre.php` | `tools/check_perf.py --large` |
-| `norm()` (contoh.py) | `engines/js/src/v3/norm.js` | `engines/php/src/V3/Norm.php` | `engines/js/test/internals.test.js`, `engines/js/test/regress.test.js` | `tools/check_pytables.py` (norm), `tools/engine_norm.py` |
+| tables `\w \d \s`, lower, entities | `engines/js/src/py/data.js` (generated) | `engines/php/src/Py/Data.php` (generated) | `engines/js/test/pytables.test.js` | `tools/gen_pydata.py` (CI: diff), `tools/check_pytables.py` |
+| `re` dialect | `engines/js/src/py/dialect.js` | `engines/php/src/Py/Dialect.php`, `engines/php/src/Py/Preg.php` | `engines/js/test/pydialect.test.js`, `engines/php/test/dialect.php`, `engines/php/test/compact.php` (fallback to a single `\w` definition for strict PCRE) | `tools/check_pytables.py` (match), `tools/check_rules.py`, `tools/check_dialect.py` |
+| bytes that are not UTF-8 | (JS string) | `engines/php/src/Py/Utf8.php` | `engines/php/test/raw.php` | |
+| PCRE error is not "no match"; JIT stack exhausted -> retry with the interpreter | (JS regex has no such error) | `engines/php/src/Py/Preg.php` | `engines/php/test/pcre.php` | `tools/check_perf.py --large` |
+| `norm()` | `engines/js/src/v3/norm.js` | `engines/php/src/V3/Norm.php` | `engines/js/test/internals.test.js`, `engines/js/test/regress.test.js` | `tools/check_pytables.py` (norm), `tools/engine_norm.py` |
 | `_unwrap()` | `engines/js/src/v3/unwrap.js` | `engines/php/src/V3/Unwrap.php` | `engines/js/test/v3-unwrap.test.js`, `engines/php/test/unwrap.php` | |
-| view di `score_classes()` | `engines/js/src/v3/views.js` | `engines/php/src/V3/Views.php` | `engines/js/test/internals.test.js`, `engines/js/test/regression.test.js` | |
+| views in `score_classes()` | `engines/js/src/v3/views.js` | `engines/php/src/V3/Views.php` | `engines/js/test/internals.test.js`, `engines/js/test/regression.test.js` | |
 | `score_classes/classify/classify_kv` | `engines/js/src/v3/score.js` | `engines/php/src/V3/Score.php` | `engines/js/test/v3-score.test.js`, `engines/js/test/regression.test.js`, `engines/php/test/regression.php` | `tools/check_rules.py` |
-| aturan (`classes/*.json`, `pack.json`; kolom opsional `key` membatasi aturan ke nama parameter tertentu) | sama untuk kedua mesin | sama | `engines/js/test/rule-vectors.test.js`, `engines/php/test/vectors.php` (kontrak tiap aturan), `engines/js/test/regression.test.js`, `engines/php/test/regression.php` (jawaban terekam) | `tools/check_rules.py` (dialek per aturan), `tools/packrules.py` |
-| API publik (`classify`, `inspect`, `scoreClasses`, `loadPack`, katalog) | `engines/js/src/index.js` | `engines/php/src/Inspector.php` | `engines/js/test/inspect.test.js`, `engines/php/test/inspect.php` | |
-| JS dan PHP sama | | | `engines/js/test/crossengine.test.js`, `engines/php/test/regression.php` (jawaban yang direkam dari JS) | |
-| JS dan PHP tidak melambat pada masukan jahat | | | `engines/js/test/engine-linear.test.js`, `engines/php/test/linear.php` | `tools/check_perf.py` |
+| rules (`classes/*.json`, `pack.json`; the optional `key` field restricts a rule to specific parameter names) | same for both engines | same | `engines/js/test/rule-vectors.test.js`, `engines/php/test/vectors.php` (contract of every rule), `engines/js/test/regression.test.js`, `engines/php/test/regression.php` (recorded answers) | `tools/check_rules.py` (dialect per rule), `tools/packrules.py` |
+| public API (`classify`, `inspect`, `scoreClasses`, `loadPack`, catalog) | `engines/js/src/index.js` | `engines/php/src/Inspector.php` | `engines/js/test/inspect.test.js`, `engines/php/test/inspect.php` | |
+| JS and PHP agree | | | `engines/js/test/crossengine.test.js`, `engines/php/test/regression.php` (answers recorded from JS) | |
+| JS and PHP stay linear on malicious input | | | `engines/js/test/engine-linear.test.js`, `engines/php/test/linear.php` | `tools/check_perf.py` |
 
-## 3. Pemuat paket (tanpa referensi Python; kontraknya skema dan daftar pack rusak)
+## 3. Pack loader (no Python reference; the contract is the schema and the bad-pack list)
 
-| Tugas | JS | PHP |
+| Task | JS | PHP |
 |---|---|---|
-| kunci hash, path aman, symlink | `engines/js/src/pack/integrity.js` | `engines/php/src/Pack/Integrity.php` |
-| bentuk `pack.json` dan berkas kelas | `engines/js/src/pack/validate.js` | `engines/php/src/Pack/Validator.php` |
-| memuat dan mengompilasi | `engines/js/src/pack/load.js` | `engines/php/src/Pack/Loader.php` |
+| hash locks, safe paths, symlinks | `engines/js/src/pack/integrity.js` | `engines/php/src/Pack/Integrity.php` |
+| shape of `pack.json` and class files | `engines/js/src/pack/validate.js` | `engines/php/src/Pack/Validator.php` |
+| load and compile | `engines/js/src/pack/load.js` | `engines/php/src/Pack/Loader.php` |
 
-Bukti: `fixtures/bad-packs.json` (113 pack rusak atau sengaja valid, satu daftar untuk dua mesin) dijalankan oleh
-`engines/js/test/pack-bad.test.js` dan `engines/php/test/badpacks.php`; `engines/js/test/pack-load.test.js`,
-`engines/js/test/pack-validate.test.js` dan `engines/php/test/schema.php` menjaga konstanta kode tidak menyimpang dari
-`schema/rule-pack.schema.json` dan `schema/class-file.schema.json`; `tools/check_schema.py` membandingkan skema
-dengan daftar itu (skema menolak apa yang ditolak mesin pada hal yang bisa ia nyatakan).
+Evidence: `fixtures/bad-packs.json` (118 broken or deliberately valid pack cases, one list for both engines) is run by
+`engines/js/test/pack-bad.test.js` and `engines/php/test/badpacks.php`; `engines/js/test/pack-load.test.js`,
+`engines/js/test/pack-validate.test.js` and `engines/php/test/schema.php` keep the code constants from drifting from
+`schema/rule-pack.schema.json` and `schema/class-file.schema.json`; `tools/check_schema.py` compares the schemas
+with that list (the schemas reject what the engines reject, for what they can express).
 
-## 4. `request/` (JS saja): katalog dan observasi
+## 4. `request/` (JS only): catalog and observation
 
-| Modul | Tugas | Tes |
+| Module | Task | Tests |
 |---|---|---|
-| `engines/js/src/request/target.js` | `"/a?x=1"` atau URL absolut -> path dan query | `engines/js/test/request-target.test.js` |
-| `engines/js/src/request/body.js` | query/form/JSON -> pasangan (nama, nilai); `[*]`, `$`, dekode `unquote_plus` | `engines/js/test/request-body.test.js` |
-| `engines/js/src/request/observe.js` | rekaman paramlog / entri HAR -> observasi | `engines/js/test/request-observe.test.js`, `engines/js/test/catalog.test.js` |
-| `engines/js/src/request/segment.js` | satu segmen `{a}.{b}` -> pencocok linear | `engines/js/test/request-segment.test.js` |
-| `engines/js/src/request/template.js` | template path -> skor dan tangkapan; peringkat unik/ambigu | `engines/js/test/request-template.test.js` |
-| `engines/js/src/request/refs.js` | `$ref` lokal (OpenAPI 3 dan Swagger 2) | `engines/js/test/request-refs.test.js` |
-| `engines/js/src/request/openapi.js` | dokumen -> katalog; `servers`/`basePath`, `securitySchemes`, validasi bentuk | `engines/js/test/request-openapi.test.js` |
-| `engines/js/src/request/schema.js` | apakah `items[*].sku` ada di skema body (allOf, oneOf, rekursi, kedalaman) | `engines/js/test/request-schema.test.js` |
-| `engines/js/src/request/catalog.js` | observasi -> documented / undocumented / allowed / unknown | `engines/js/test/request-catalog.test.js`, `engines/js/test/catalog.test.js` |
+| `engines/js/src/request/target.js` | `"/a?x=1"` or an absolute URL -> path and query | `engines/js/test/request-target.test.js` |
+| `engines/js/src/request/body.js` | query/form/JSON -> (name, value) pairs; `[*]`, `$`, `unquote_plus` decoding | `engines/js/test/request-body.test.js` |
+| `engines/js/src/request/observe.js` | paramlog records / HAR entries -> observations | `engines/js/test/request-observe.test.js`, `engines/js/test/catalog.test.js` |
+| `engines/js/src/request/segment.js` | one `{a}.{b}` segment -> linear matcher | `engines/js/test/request-segment.test.js` |
+| `engines/js/src/request/template.js` | path template -> score and captures; unique/ambiguous ranking | `engines/js/test/request-template.test.js` |
+| `engines/js/src/request/refs.js` | local `$ref` (OpenAPI 3 and Swagger 2) | `engines/js/test/request-refs.test.js` |
+| `engines/js/src/request/openapi.js` | document -> catalog; `servers`/`basePath`, `securitySchemes`, shape validation | `engines/js/test/request-openapi.test.js` |
+| `engines/js/src/request/schema.js` | whether `items[*].sku` exists in the body schema (allOf, oneOf, recursion, depth) | `engines/js/test/request-schema.test.js` |
+| `engines/js/src/request/catalog.js` | observation -> documented / undocumented / allowed / unknown | `engines/js/test/request-catalog.test.js`, `engines/js/test/catalog.test.js` |
 
-Fixture: `fixtures/catalog/openapi3.json`, `fixtures/catalog/swagger2.json`, `fixtures/catalog/sample.har.json`,
+Fixtures: `fixtures/catalog/openapi3.json`, `fixtures/catalog/swagger2.json`, `fixtures/catalog/sample.har.json`,
 `fixtures/catalog/paramlog.json`.
 
-Hasil `matchCatalog`: `documented` (ada di spesifikasi), `allowed` (tidak tercatat tetapi skema tidak melarang),
-`undocumented` (tidak ada dan dilarang, atau path/metode/jenis konten tidak ada), `unknown` (tidak bisa dipastikan:
-`$ref` rusak, pola, terlalu dalam, path ambigu, nama "$").
+`matchCatalog` results: `documented` (present in the specification), `allowed` (not listed but the schema does not
+forbid it), `undocumented` (absent and forbidden, or the path/method/content type is absent), `unknown` (cannot be
+determined: broken `$ref`, pattern, too deep, ambiguous path, name "$").
 
-## 5. Kalau X salah, ubah di sini
+## 5. If X is wrong, change it here
 
-| Gejala | Ubah | Jalankan |
+| Symptom | Change | Run |
 |---|---|---|
-| Serangan nyata lolos, atau nilai wajar ditandai | `classes/<kelas>.json` (tambah/ubah aturan); lihat aturan yang menyala dengan `node engines/js/probe/explain.mjs` | alur di bagian 7 |
-| Label akhir beda antara JS dan PHP | cari modul dengan `node engines/js/probe/explain.mjs` (atau `php engines/php/probe/explain.php`) yang menampilkan view dan aturan yang menyala | `npm test`, `composer test` |
-| Satu aturan menyala/tidak menyala beda dari Python `re` | `engines/js/src/py/dialect.js` + `engines/php/src/Py/Dialect.php` (terjemahan) | `python3 -I tools/check_rules.py` |
-| Huruf besar/kecil, `\w`, entitas HTML beda di karakter tertentu | bangun ulang tabel: `python3 -I tools/gen_pydata.py` (Python 3.13 / Unicode 15.1) | `python3 -I tools/check_pytables.py` |
-| `%XX` atau `\xNN` atau komentar `/*! */` salah | `engines/js/src/v3/norm.js` dan `engines/php/src/V3/Norm.php` (kedua-duanya) | `python3 -I tools/check_pytables.py` (norm), `engines/js/test/internals.test.js` |
-| Kunci parameter/nilai tertukar, gerbang redirect salah | `engines/js/src/v3/views.js`, `engines/php/src/V3/Views.php` | `engines/js/test/internals.test.js`, `engines/js/test/regression.test.js` |
-| Pemenang kelas atau ambang salah | `engines/js/src/v3/score.js`, `engines/php/src/V3/Score.php` | `engines/js/test/v3-score.test.js` |
-| Pack ditolak/diterima padahal tidak seharusnya | `engines/js/src/pack/validate.js` + `engines/php/src/Pack/Validator.php`; tambah kasus di `fixtures/bad-packs.json` dulu | `npm test`, `composer test`, `python3 -I tools/check_schema.py` |
-| Hash tidak cocok setelah mengubah fixture/kelas/skema | `node tools/integrity.mjs` (menolak mengunci berkas CRLF, menulis LF di semua OS) | `engines/js/test/pack-load.test.js`, `engines/js/test/tools-integrity.test.js` |
-| Hash tidak cocok di checkout Windows (`core.autocrlf`) | `.gitattributes` (`eol=lf`); pesan galat kedua mesin menyebut CRLF bila itu penyebabnya | `fixtures/bad-packs.json` (kasus "CRLF"), `engines/js/test/pack-bad.test.js` |
-| `regression.test.js` gagal setelah mengubah aturan | perubahan disengaja: `node tools/record-regression.mjs`, baca selisih yang dicetak, lalu `node tools/integrity.mjs` | `npm test`, `composer test` |
-| Engine melambat pada masukan jahat | cari aturan lewat `python3 -I tools/check_perf.py`; bila di norm/views, lihat `engines/js/test/engine-linear.test.js` dan `engines/php/test/linear.php` | sama |
-| Katalog menyebut parameter yang terdokumentasi sebagai `undocumented` | `engines/js/src/request/openapi.js` (parameter, `servers`, keamanan) atau `engines/js/src/request/catalog.js` (pencocokan) | `engines/js/test/request-openapi.test.js` |
-| Field body salah diklasifikasi (documented/allowed/undocumented) | `engines/js/src/request/schema.js` | `engines/js/test/request-schema.test.js` |
-| Path tidak cocok dengan template yang benar | `engines/js/src/request/template.js` atau `engines/js/src/request/segment.js` | `engines/js/test/request-template.test.js`, `engines/js/test/request-segment.test.js` |
-| Query/form/JSON menghasilkan nama atau nilai yang salah | `engines/js/src/request/body.js` atau `engines/js/src/request/target.js` | `engines/js/test/request-body.test.js`, `engines/js/test/request-target.test.js` |
-| Peta ini sendiri tidak lengkap | `docs/ARCHITECTURE.md` | `python3 -I tools/check_layout.py` |
+| A real attack passes, or a benign value is flagged | `classes/<class>.json` (add/change a rule); inspect the rules that fired with `node engines/js/probe/explain.mjs` | the workflow in section 7 |
+| The final label differs between JS and PHP | find the module with `node engines/js/probe/explain.mjs` (or `php engines/php/probe/explain.php`) that shows the views and the rules that fired | `npm test`, `composer test` |
+| One rule fires or does not fire differently from Python `re` | `engines/js/src/py/dialect.js` + `engines/php/src/Py/Dialect.php` (translation) | `python3 -I tools/check_rules.py` |
+| Case mapping, `\w`, or HTML entities differ on a specific character | rebuild the tables: `python3 -I tools/gen_pydata.py` (Python 3.13 / Unicode 15.1) | `python3 -I tools/check_pytables.py` |
+| `%XX`, `\xNN`, or `/*! */` comments are wrong | `engines/js/src/v3/norm.js` and `engines/php/src/V3/Norm.php` (both) | `python3 -I tools/check_pytables.py` (norm), `engines/js/test/internals.test.js` |
+| Parameter name/value swapped, redirect gate wrong | `engines/js/src/v3/views.js`, `engines/php/src/V3/Views.php` | `engines/js/test/internals.test.js`, `engines/js/test/regression.test.js` |
+| Wrong class winner or threshold | `engines/js/src/v3/score.js`, `engines/php/src/V3/Score.php` | `engines/js/test/v3-score.test.js` |
+| Pack rejected/accepted when it should not be | `engines/js/src/pack/validate.js` + `engines/php/src/Pack/Validator.php`; add a case in `fixtures/bad-packs.json` first | `npm test`, `composer test`, `python3 -I tools/check_schema.py` |
+| Hash mismatch after changing a fixture/class/schema | `node tools/integrity.mjs` (writes `pack.json`, the runtime manifest `integrity.json`, and the test manifest `integrity.test.json`; rejects CRLF, writes LF on every OS) | `engines/js/test/pack-load.test.js`, `engines/js/test/tools-integrity.test.js` |
+| Hash mismatch on a Windows checkout (`core.autocrlf`) | `.gitattributes` (`eol=lf`); both engines mention CRLF in the error when that is the cause | `fixtures/bad-packs.json` ("CRLF" case), `engines/js/test/pack-bad.test.js` |
+| `regression.test.js` fails after a rule change | deliberate change: `node tools/record-regression.mjs`, read the printed diff, then `node tools/integrity.mjs` | `npm test`, `composer test` |
+| Engine slows down on malicious input | find the rule with `python3 -I tools/check_perf.py`; if it is in norm/views, see `engines/js/test/engine-linear.test.js` and `engines/php/test/linear.php` | same |
+| The catalog reports a documented parameter as `undocumented` | `engines/js/src/request/openapi.js` (parameters, `servers`, security) or `engines/js/src/request/catalog.js` (matching) | `engines/js/test/request-openapi.test.js` |
+| Body field misclassified (documented/allowed/undocumented) | `engines/js/src/request/schema.js` | `engines/js/test/request-schema.test.js` |
+| Path does not match the correct template | `engines/js/src/request/template.js` or `engines/js/src/request/segment.js` | `engines/js/test/request-template.test.js`, `engines/js/test/request-segment.test.js` |
+| Query/form/JSON produces the wrong name or value | `engines/js/src/request/body.js` or `engines/js/src/request/target.js` | `engines/js/test/request-body.test.js`, `engines/js/test/request-target.test.js` |
+| This map itself is incomplete | `docs/ARCHITECTURE.md` | `python3 -I tools/check_layout.py` |
 
-## 6. Alat
+## 6. Tools
 
-Wajib (Node, tanpa Python):
+Required (Node, no Python):
 
-| Alat | Fungsi |
+| Tool | Purpose |
 |---|---|
-| `tools/integrity.mjs` | menghitung ulang hash kelas di `pack.json` dan `integrity.json`; `--check` untuk CI; menolak CRLF, menulis LF |
-| `tools/vectors.mjs` | membaca dan menggabungkan vektor aturan per kelas (`fixtures/vectors/common.json` + `fixtures/vectors/<kelas>.json` dalam urutan `pack.json`); dipakai tes JS, `record-regression.mjs`, dan `integrity.mjs` (berkas vektor ikut dikunci) | detik |
-| `tools/record-regression.mjs` | merekam jawaban mesin JS ke `fixtures/regression.json` (korpus beku + sampel `fixtures/vectors/<kelas>.json`, sampai tiap aturan menyala >= 3 kali) dan mencetak jawaban yang berubah; `--check` untuk CI |
+| `tools/js-test.mjs` | run all `engines/js/test/*.test.js`; called by `npm test` |
+| `tools/integrity.mjs` | recompute class hashes in `pack.json`, the runtime manifest `integrity.json`, and the test manifest `integrity.test.json`; `--check` for CI; rejects CRLF, writes LF |
+| `tools/vectors.mjs` | read and merge per-class rule vectors (`fixtures/vectors/common.json` + `fixtures/vectors/<class>.json` in `pack.json` order); used by the JS tests, `record-regression.mjs`, and `integrity.mjs` (vector files are locked in `integrity.test.json`) |
+| `tools/record-regression.mjs` | record JS engine answers into `fixtures/regression.json` (frozen corpus + samples from `fixtures/vectors/<class>.json`, until every rule fires >= 3 times) and print changed answers; `--check` for CI |
 
-Opsional (Python, pengembang; memeriksa lapisan dialek, bukan isi aturan):
+Optional (Python, developers; checks the dialect layer, not the rule contents):
 
-| Alat | Membuktikan | Lama |
+| Tool | Proves | Time |
 |---|---|---|
-| `tools/check_rules.py` | tiap aturan paket sendirian = `rx.search` Python pada teks polanya sendiri (string dari `tools/rulegen.py`), JS dan PHP; pola dibaca lewat `tools/packrules.py` | menit |
-| `tools/check_dialect.py` | 83 konstruksi `re` x ~12.000 string: tiap konstruksi menjawab sama dengan Python atau ditolak mesin, tidak pernah beda diam-diam; konstruksi yang PCRE/V8 baca lain (`(?i)`, `\\Z`, `{,n}`, ...) wajib ditolak | detik |
-| `tools/check_pytables.py` | tabel dan dialek, `lower`, `strip`, `unquote`, `unescape`, `norm` (vs `tools/engine_norm.py`), `\w \d \s . $ \b` untuk semua titik kode (`--quick` untuk cepat) | menit |
-| `tools/check_perf.py` | tidak ada aturan yang lebih lambat dari linear pada bentuk yang dicoba (tiga aturan yang dulu kuadratik, `sqli.union`, `cmdi.ps_enc`, `traversal.rfi_script_url`, sudah ditulis ulang linear); `--self-test` menjaga determinisme dan batching; `--large` 131 KB sampai 1 MB | menit |
-| `tools/check_schema.py` | skema JSON sejalan dengan mesin dan `fixtures/bad-packs.json` | detik |
-| `tools/check_layout.py` | peta di dokumen ini lengkap; setiap rujukan "Proven by" menunjuk berkas yang ada | detik |
-| `tools/gen_pydata.py` | pembangkit tabel `\w \d \s`, lower, entitas (bukan pemeriksa) | detik |
+| `tools/check_rules.py` | each pack rule on its own = Python `rx.search` on its own pattern text (strings from `tools/rulegen.py`), JS and PHP; patterns are read through `tools/packrules.py` | minutes |
+| `tools/check_dialect.py` | 83 `re` constructs x ~12,000 strings: each construct answers like Python or is rejected at load, never silently different | seconds |
+| `tools/check_pytables.py` | tables and dialect, `lower`, `strip`, `unquote`, `unescape`, `norm` (vs `tools/engine_norm.py`), `\w \d \s . $ \b` for every code point (`--quick` for speed) | minutes |
+| `tools/check_perf.py` | no rule is slower than linear on the shapes tried; `--self-test` keeps determinism and batching; `--large` 131 KB to 1 MB | minutes |
+| `tools/check_schema.py` | JSON schemas agree with the engines and with `fixtures/bad-packs.json` | seconds |
+| `tools/check_layout.py` | the map in this document is complete; every "Proven by" reference points at a file that exists | seconds |
 
-## 7. Alur perubahan
+`tools/gen_pydata.py` is not a checker: it generates the `\w \d \s`, lower, and entity tables.
 
-1. **Tambah atau ubah aturan** (tanpa Python):
-   1. Ubah `classes/<kelas>.json`. Aturan baru ditaruh di akhir daftar kelasnya. Pola dalam dialek Python `re`, tanpa
-      flag, linear (hindari dua `\s*` yang bisa membagi spasi yang sama; pakai `[\s)]*` dan semacamnya).
-   2. Tambah sampel di `fixtures/vectors/<kelas>.json`: `fires[<id>]` (minimal 1, idealnya 3: aturan wajib menyala), dan bila
-      relevan `detect` (serangan nyata harus mencapai ambang dengan kelas itu) serta `benign` (nilai wajar yang tidak boleh
-      ditandai).
-   3. `node tools/integrity.mjs`, lalu `node tools/record-regression.mjs` (baca selisihnya: tiap jawaban lama yang berubah
-      harus memang dimaksudkan), lalu `node tools/integrity.mjs` lagi.
-   4. `npm test` dan `composer test` (keduanya tanpa Python). Ukur dampak pada data nyata: `node shadow/eval-rules.mjs
-      --split dev` untuk analisis, `--split test` untuk angka yang dilaporkan (FPR harus tetap ~0).
-2. **Ubah modul `v3/` atau `py/`**: ubah JS dan PHP bersama; `npm test`, `composer test`, dan bila ada Python
-   `tools/check_pytables.py --quick` dan `tools/check_rules.py`.
-3. **Ubah pemuat paket**: tambah kasus di `fixtures/bad-packs.json` dulu (dengan anotasi `schema`), lalu ubah dua mesin;
-   `npm test`, `composer test`, `tools/check_schema.py`.
-4. **Ubah `request/`**: tulis tes yang gagal di berkas tes modul itu dulu; tidak ada referensi Python yang mengoreksi Anda.
+Probes (`engines/js/probe/`, `engines/php/probe/`; JSON input via stdin): `explain` shows the rules that fired for all
+classes, `batch` compares the answers of the two engines, `rules` and `pyprobe` are used by `tools/check_*.py`.
 
-## 8. Yang tidak dijamin
+## 7. Change workflow
 
-- `request/` tidak dibandingkan dengan apa pun selain tesnya. Cakupan skema: `$ref` lokal, `allOf`, `oneOf`/`anyOf`, `items`,
-  `properties`, `additionalProperties`, `patternProperties` (hasil `unknown`); tidak ada `not`, `if/then/else`, `discriminator`,
-  `$ref` ke berkas lain, `multipart/form-data`, gaya query `form`/`explode` untuk objek, `name[]` gaya PHP.
-- Kedalaman nama bidang di atas 64 (`schema.js`: `MAX_DEPTH`) dijawab `unknown/depth`.
-- Tabel Python dibuat dari 3.13 / Unicode 15.1; Python lain dengan Unicode berbeda membuat `check_pytables.py` berhenti dengan status 3.
-- Tiga aturan yang diwarisi kuadratik dari v3 (`sqli.union`, `cmdi.ps_enc`, `traversal.rfi_script_url`) sudah ditulis ulang linear dengan jawaban sama persis (token tidak melewati titik awal berikutnya + satu cabang untuk titik awal berikutnya yang gagal; bukan batas jarak pindai, yang mengubah semantik dan bisa dihindari dengan padding). Angka di `docs/COVERAGE.md`.
-- Jawaban terekam (`fixtures/regression.json`) menjamin JS = PHP dan tidak ada perubahan tak sengaja; ia tidak menjamin aturan benar. Kebenaran tiap aturan dijaga `fixtures/vectors/<kelas>.json` dan diukur pada data nyata (`shadow/eval-rules.mjs`). Angka biaya dan batas ukuran per nilai yang disarankan ada di README ("Batas yang diketahui") dan `docs/COVERAGE.md` bagian 5.
+1. **Add or change a rule** (no Python):
+   1. Edit `classes/<class>.json`. New rules go at the end of their class list. Patterns are in the Python `re` dialect,
+      without flags, linear (avoid two `\s*` that can split the same whitespace; use `[\s)]*` and the like).
+   2. Add samples in `fixtures/vectors/<class>.json`: `fires[<id>]` (at least 1, ideally 3: the rule must fire), and when
+      relevant `detect` (a real attack must reach the threshold with that class) and `benign` (benign values that must not
+      be flagged).
+   3. `node tools/integrity.mjs`, then `node tools/record-regression.mjs` (read the diff: every changed old answer must be
+      intended), then `node tools/integrity.mjs` again.
+   4. `npm test` and `composer test` (both without Python). Measure the impact on real data with
+      `node ../shadow/eval-rules.mjs --split dev` (analysis) or `--split test` (reported numbers; FPR must stay ~0);
+      that script lives in the research repo, not in this package.
+2. **Change a `v3/` or `py/` module**: change JS and PHP together; `npm test`, `composer test`, and if Python is available
+   `tools/check_pytables.py --quick` and `tools/check_rules.py`.
+3. **Change the pack loader**: add cases in `fixtures/bad-packs.json` first (with the `schema` annotation), then change the
+   two engines; `npm test`, `composer test`, `tools/check_schema.py`.
+4. **Change `request/`**: write the failing test in that module's test file first; there is no Python reference to correct
+   you.
+
+## 8. What is not guaranteed
+
+- `request/` is not compared with anything except its tests. Schema coverage: local `$ref`, `allOf`, `oneOf`/`anyOf`,
+  `items`, `properties`, `additionalProperties`, `patternProperties` (`unknown` result); no `not`, `if/then/else`,
+  `discriminator`, `$ref` to another file, `multipart/form-data`, `form`/`explode` query style for objects, PHP-style
+  `name[]`.
+- Field-name depth above 64 (`schema.js`: `MAX_DEPTH`) is answered `unknown/depth`.
+- The Python tables are generated from 3.13 / Unicode 15.1; another Python with a different Unicode version makes
+  `check_pytables.py` exit with status 3.
+- Recorded answers (`fixtures/regression.json`) guarantee JS = PHP and no accidental change; they do not guarantee the
+  rules are correct. Each rule's correctness is guarded by `fixtures/vectors/<class>.json`. Cost and size limits per value:
+  README ("Known limitations") and `docs/COVERAGE.md`.
