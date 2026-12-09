@@ -54,7 +54,7 @@ The initial mode is `shadow`: everything is recorded, nothing is blocked. Open `
 
 The service provider registers automatically and the firewall applies to every request. For selected routes only, set `WAFFLE_GLOBAL=false` and use `Route::middleware('waffle')`.
 
-Pin a version with `composer require rhyru9/waffle:^0.4`. After an update and on every deploy, run `php artisan waffle:cache`; without it the first request loads and compiles the rules (~160 ms).
+Pin a version with `composer require rhyru9/waffle:^0.5`. After an update and on every deploy, run `php artisan waffle:cache`; without it the first request loads and compiles the rules (~160 ms).
 
 <!-- temporary: remove once the malware flag is cleared -->
 > Composer 2.10+ refuses versions flagged by malware scanners. Waffle ships attack signatures as detection data. See [SECURITY.md](SECURITY.md) if installation is refused.
@@ -125,7 +125,7 @@ Other commands (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-passw
 ## Known limitations
 
 - **Signature-based.** Parameter tampering without an injection pattern (e.g. `price=100` → `price=1`) is not detected. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out of 8,039 normal requests. Through the Laravel adapter (path, cookies and User-Agent also inspected; `password` excluded by default), over all 12,490 attacks including those without parameters: detection 31.7%, block 20.8%, 0 false positives out of 18,021 normal requests.
-- **Multipart:** only the filename is inspected, not the contents.
+- **Uploaded files:** the injection rules read only the file name, not the contents. The Laravel adapter's upload guard checks file contents for what a server could execute (PHP code, PHP in images, zip contents), not for injection payloads.
 - **Size:** values up to 128 KB are scanned whole (`limits.max_value_bytes`, 512 KB per-request budget in `limits.max_scan_bytes`). Larger values are scanned in chunks but count as not fully scanned and are blocked in enforce mode (`limits.oversize_action`, default `block`).
 - **Raw bodies:** a body PHP does not parse is inspected as `_raw` when its content is text (valid UTF-8, no NUL byte), whatever its Content-Type. Binary bodies (images, zip, PDF) are not inspected.
 - **Hash ≠ authenticity.** Hashes prove the files match each other, not that the pack is genuine. If authenticity matters, record the sha256 of `integrity.json` (the runtime manifest) in your release pipeline and compare it before loading. `integrity.test.json` exists only in the repository.

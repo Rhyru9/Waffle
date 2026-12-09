@@ -54,7 +54,7 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 
 Service provider 会自动注册，防火墙对所有请求生效。若只想用于部分路由，设置 `WAFFLE_GLOBAL=false` 并使用 `Route::middleware('waffle')`。
 
-锁定版本：`composer require rhyru9/waffle:^0.4`。更新后以及每次部署时都要运行 `php artisan waffle:cache`；否则第一个请求会加载并编译规则（约 160 ms）。
+锁定版本：`composer require rhyru9/waffle:^0.5`。更新后以及每次部署时都要运行 `php artisan waffle:cache`；否则第一个请求会加载并编译规则（约 160 ms）。
 
 <!-- 临时：malware 标记撤销后删除 -->
 > Composer 2.10+ 会拒绝被 malware 扫描器标记的版本。Waffle 将攻击特征作为检测数据随包发布。若安装被拒绝，请参阅 [SECURITY.md](SECURITY.md)。
@@ -125,7 +125,7 @@ WAFFLE_PASSWORD_HASH='$2y$12$...'
 ## 已知限制
 
 - **基于特征。** 没有注入特征的参数篡改（例如把 `price=100` 改成 `price=1`）不会被检测到。在 CSIC 2010（test split，9,713 个带参数攻击）上：检测召回率 28.0%，拦截召回率 27.0%，8,039 个正常请求 0 误报。通过 Laravel 适配器（同时检查路径、cookie 和 User-Agent；默认排除 `password`），在全部 12,490 个攻击（包括无参数攻击）上：检测 31.7%，拦截 20.8%，18,021 个正常请求 0 误报。
-- **Multipart：** 只检查文件名，不检查文件内容。
+- **上传文件：** 注入规则只读取文件名，不读取内容。Laravel 适配器的上传防护会检查文件内容中服务器可能执行的部分（PHP 代码、图片中的 PHP、zip 内容），但不检查注入载荷。
 - **大小：** 不超过 128 KB 的值整体扫描（`limits.max_value_bytes`，每个请求预算 512 KB，见 `limits.max_scan_bytes`）。更大的值按块扫描，但视为未完整扫描，在 enforce 模式下被拦截（`limits.oversize_action`，默认 `block`）。
 - **原始 body：** PHP 未解析的 body，只要内容是文本（合法 UTF-8 且无 NUL 字节），无论 Content-Type 如何都作为 `_raw` 检查。二进制 body（图片、zip、PDF）不检查。
 - **哈希 ≠ 真实性。** 哈希只保证文件之间相互匹配，不保证规则包是正版。若真实性重要，请在发布流水线中记录 `integrity.json`（运行时清单）的 sha256，并在加载前比对。`integrity.test.json` 只存在于仓库中。

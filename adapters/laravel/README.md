@@ -16,7 +16,7 @@ php artisan migrate
 php artisan waffle:cache        # verifikasi + kompilasi aturan; jalankan juga di setiap deploy
 ```
 
-Kunci versi dengan `composer require rhyru9/waffle:^0.4`.
+Kunci versi dengan `composer require rhyru9/waffle:^0.5`.
 
 <!-- sementara: hapus setelah flag malware dicabut -->
 > Composer 2.10+ menolak versi yang ditandai scanner malware. Waffle memuat signature serangan sebagai data deteksi.
@@ -210,7 +210,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
   deteksi 28,0%, recall blok 27,0%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
   injeksi belum terdeteksi. Lewat adapter ini (path, cookie, User-Agent ikut diperiksa; `password` dikecualikan
   bawaan), dari seluruh 12.490 serangan: deteksi 31,7%, blok 20,8%, 0 false positive dari 18.021 request normal.
-- Body multipart: hanya nama file yang diperiksa, bukan isi file. Body biner (`application/octet-stream`, `image/*`, ...)
+- Body multipart: aturan injeksi hanya membaca nama file; guard upload memeriksa isi untuk kode yang bisa dijalankan dan arsip (`upload` di bagian Konfigurasi), bukan untuk payload injeksi. Body biner (`application/octet-stream`, `image/*`, ...)
   tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
 - `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies` hanya melewati
   cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
