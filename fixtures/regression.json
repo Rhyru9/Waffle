@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.4.0","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":592}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.4.0","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":593}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4554,6 +4554,7 @@
 {"param":"url","value":"http://[0:0:0:0:0:0:0:1]/","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
 {"param":"url","value":"http://[0:0:0:0:0:ffff:7f00:1]/","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
 {"param":"url","value":"http://localhost.localdomain/","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
+{"param":"url","value":"http://customer1.app.localhost.my.company.127.0.0.1.nip.io/","origin":"vector","expect":{"class":"ssrf","score":3,"families":["ssrf_loopback"]},"scores":{"ssrf":[3,["ssrf.ssrf_loopback"]]}},
 {"param":"url","value":"http://10.0.0.1/","origin":"vector","expect":null,"scores":{"ssrf":[2,["ssrf.ssrf_private"]]}},
 {"param":"url","value":"http://192.168.0.1/","origin":"vector","expect":null,"scores":{"ssrf":[2,["ssrf.ssrf_private"]]}},
 {"param":"url","value":"http://kubernetes.default.svc/","origin":"vector","expect":null,"scores":{"ssrf":[2,["ssrf.ssrf_private"]]}},

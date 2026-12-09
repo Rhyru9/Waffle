@@ -35,7 +35,7 @@
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "a504425d030f39a1a93f2e67387802b7ff763d18bfa22739eb4cfa44e96d580a"
+      "sha256": "35f205983a456fd6ee9fb615ea23373a5a3f99e36c9411b6cac85c01181d9803"
     },
     {
       "id": "xxe",
