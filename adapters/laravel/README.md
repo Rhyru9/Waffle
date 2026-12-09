@@ -90,6 +90,7 @@ dapat diubah lewat `php artisan vendor:publish --tag=waffle-lang`, lalu sunting 
 | Mesin gagal pada nilai jahat | dicatat | 403 (fail-closed, `on_error`) |
 | Nilai > 128 KB atau di luar anggaran | dipindai per potongan, dicatat `oversize` | sesuai `limits.oversize_action` (bawaan 403) |
 | Upload file yang bisa dijalankan server | dicatat `upload`, "→ block" | 403, berapa pun `block_threshold` |
+| Parameter redirect ke host lain | dicatat `redirect`, "→ block" | 403 (`redirect.action`: `block` bawaan, `flag`, `off`) |
 
 Reputasi = jumlah skor temuan, meluruh setengah setiap 10 menit (`reputation.half_life`). Satu temuan kecil tidak
 berarti apa-apa; serangan beruntun cepat menumpuk. Respons 403 tidak menyebut aturan yang cocok, hanya nomor insiden.
@@ -111,6 +112,12 @@ Upload diperiksa terpisah dari skor (`upload`): ekstensi yang bisa dijalankan (`
 berisi kode PHP atau stub Phar, dan field nama file dari uploader bertahap (`resumableFilename`, `qqfilename`, ...).
 Atur daftar lewat `upload.block_extensions`, batasi ke daftar putih lewat `upload.allow_extensions`, kecualikan route
 lewat `upload.except_paths`, atau matikan dengan `WAFFLE_UPLOAD_GUARD=false`. Validasi tipe file di aplikasi tetap wajib.
+
+Parameter redirect (`next`, `redirect_to`, `return_url`, `continue`, ...) yang menunjuk ke host lain diperiksa
+terpisah: URL dibaca seperti peramban membacanya (`//evil`, `/\evil`, `/%09/evil`, `https://app@evil`, `http:evil`).
+Host request dan host `APP_URL` selalu diizinkan; host lain lewat `redirect.allowed_hosts` (`*.example.com` =
+subdomain). `url`, `callback`, dan `redirect_uri` (OAuth) sengaja tidak diperiksa; ubah daftarnya lewat
+`redirect.params`. Pilih `WAFFLE_REDIRECT_GUARD=flag` untuk hanya mencatat, atau `off`.
 
 ## IP asli klien (origin IP)
 

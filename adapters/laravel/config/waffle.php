@@ -119,6 +119,26 @@ return [
     ],
 
     /*
+    | Open redirect ke host lain: parameter redirect (next, return_to, redirect_url, continue, ...) yang berisi URL
+    | absolut atau protocol-relative ke host selain host aplikasi. URL dibaca seperti peramban membacanya, termasuk
+    | https://app.example@evil.example, /\evil.example, /%09/evil.example dan http:evil.example.
+    | Host yang selalu diizinkan: host request ini dan host APP_URL.
+    */
+    'redirect' => [
+        // off | flag (dicatat, skor 3) | block (403 pada enforce, berapa pun block_threshold)
+        'action' => env('WAFFLE_REDIRECT_GUARD', 'block'),
+        // Host lain yang boleh dituju: 'partner.example', '*.example.com' (subdomain saja; tulis juga 'example.com'
+        // bila domain induknya boleh).
+        'allowed_hosts' => [],
+        // Nama parameter yang diperiksa (tanpa _ dan -, huruf besar-kecil sama). null = daftar bawaan
+        // Support\RedirectGuard::PARAMS. url, uri, target, callback dan redirect_uri sengaja tidak termasuk: nilainya
+        // sering sah menunjuk ke luar (formulir tautan, webhook, OAuth).
+        'params' => null,
+        // Route yang memang meneruskan ke luar (mis. pelacak klik): pola Str::is. Pemeriksaan lain tetap berjalan.
+        'except_paths' => [],
+    ],
+
+    /*
     | Bila mesin gagal (galat PCRE pada nilai jahat), request tidak boleh dianggap aman diam-diam:
     | penyerang bisa sengaja memicu galat untuk melewati inspeksi. block = fail-closed (disarankan), allow = fail-open.
     */

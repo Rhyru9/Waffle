@@ -6,7 +6,7 @@ declare(strict_types=1);
 // reputation and bans of one case never leak into another.
 // Covers the bypasses that once passed with HTTP 200 (oversize padding, max_params, max_depth, raw XML/text bodies,
 // JSON sent as form or octet-stream, XML in UTF-16, payload in key names, password[$ne], nested redirect fields,
-// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), executable uploads, the benign requests that must stay allowed, and the panel
+// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), executable uploads, redirects to other hosts, the benign requests that must stay allowed, and the panel
 // settings (atomic save, .env not frozen, refresh across long-lived workers, Retry-After from the panel value).
 // Run: php adapters/laravel/test/firewall.php (needs `composer install`, which installs laravel/framework).
 
@@ -138,7 +138,12 @@ $check('payload di nama kunci JSON', $raw('application/json', json_encode([$sqli
 $check('password[$ne] terdeteksi (tidak dilewati except.params)', $req('POST', ['username' => 'admin', 'password' => ['$ne' => '1']], $ip()), ['action' => 'flag']);
 $check('username[$ne] dari JSON terdeteksi', $raw('application/json', json_encode(['username' => ['$ne' => 1]])), ['action' => 'flag']);
 
+// Mesin aturan membaca nama daun data.next sebagai kunci redirect (RedirectGuard dimatikan agar yang diuji mesinnya).
+config(['waffle.redirect.action' => 'off']);
+app(Settings::class)->flush();
 $check('redirect bersarang data.next terdeteksi', $req('POST', ['data' => ['next' => '//evil.com']], $ip()), ['action' => 'flag']);
+config(['waffle.redirect.action' => 'block']);
+app(Settings::class)->flush();
 
 // --- cookie
 $check('cookie palsu bernama x_session', $req('GET', [], $ip(), null, ['x_session' => $sqli]), $blocked);
@@ -209,6 +214,51 @@ config(['waffle.upload.except_paths' => [], 'waffle.upload.enabled' => false]);
 app(Settings::class)->flush();
 $check('upload: enabled false', $upload(['f' => $file('shell.php')]), $allowed);
 config(['waffle.upload.enabled' => true]);
+app(Settings::class)->flush();
+
+// --- redirect ke host lain: diblokir pada parameter redirect, kecuali host aplikasi dan allowed_hosts
+$query = fn (string $qs) => Request::create('/probe?'.$qs, 'GET', [], [], [], $ip());
+foreach ([
+    'next=https://evil.example/', 'next=HTTPS://EVIL.EXAMPLE', 'next=//evil.example', 'next=/%5Cevil.example', 'next=%5C%5Cevil.example',
+    'next=/%09/evil.example', 'next=%2F%0D%0A%2Fevil.example', 'next=%20%20//evil.example', 'next=https:evil.example', 'next=http:/evil.example',
+    'next=https:///evil.example', 'next=https://localhost@evil.example', 'next=https://evil.example%5C@localhost', 'next=https://evil.example%2F@localhost/', 'next=https://localhost.evil.example',
+    'next=https://evil.example.:443/', 'next=https://ev%69l.example', 'next=https://evil%E3%80%82example', 'redirect_to=https://evil.example',
+    'returnUrl=https://evil.example', 'return-to=https://evil.example', 'continue=https://evil.example', 'back=https://evil.example',
+] as $qs) {
+    $check("redirect ditolak: $qs", $query($qs), $blocked);
+}
+$check('redirect ditolak: return_url bersarang di JSON', $raw('application/json', json_encode(['data' => ['return_url' => 'https://evil.example']])), $blocked);
+$check('redirect ditolak: block_threshold 20', (function () use ($query) {
+    config(['waffle.block_threshold' => 20]);
+    app(Settings::class)->flush();
+
+    return $query('next=https://evil.example');
+})(), $blocked);
+config(['waffle.block_threshold' => 4, 'app.url' => 'https://shop.example']);
+app(Settings::class)->flush();
+foreach ([
+    'next=/dashboard', 'next=/orders?id=5', 'next=dashboard', 'next=https://localhost/orders', 'next=//localhost/x', 'next=https://LOCALHOST:8443/x',
+    'next=https://shop.example/cart', 'next=https://evil.example%252F@localhost/', 'next=mailto:a@b.example', 'next=%23top',
+    'url=https://evil.example', 'redirect_uri=https://client.example/callback', 'callback=https://hooks.example/x', 'q=https://evil.example',
+] as $qs) {
+    $check("redirect lewat: $qs", $query($qs), ['status' => 200]);
+}
+config(['waffle.redirect.allowed_hosts' => ['*.partner.example', 'docs.example']]);
+app(Settings::class)->flush();
+$check('redirect lewat: subdomain allowed_hosts', $query('next=https://a.b.partner.example/x'), $allowed);
+$check('redirect lewat: host allowed_hosts', $query('next=https://DOCS.example./x'), $allowed);
+$check('redirect ditolak: domain induk wildcard', $query('next=https://partner.example/'), $blocked);
+$check('redirect ditolak: akhiran mirip wildcard', $query('next=https://evilpartner.example/'), $blocked);
+config(['waffle.redirect.allowed_hosts' => [], 'waffle.redirect.action' => 'flag']);
+app(Settings::class)->flush();
+$check('redirect: action flag mencatat tanpa memblokir', $query('next=https://evil.example'), ['status' => 200, 'action' => 'flag']);
+config(['waffle.redirect.action' => 'block', 'waffle.redirect.except_paths' => ['probe']]);
+app(Settings::class)->flush();
+$check('redirect: except_paths', $query('next=https://evil.example'), $allowed);
+config(['waffle.redirect.except_paths' => [], 'waffle.redirect.action' => 'off']);
+app(Settings::class)->flush();
+$check('redirect: action off', $query('next=https://evil.example'), $allowed);
+config(['waffle.redirect.action' => 'block', 'app.url' => null]);
 app(Settings::class)->flush();
 
 // --- IP klien

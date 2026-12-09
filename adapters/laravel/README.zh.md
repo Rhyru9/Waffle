@@ -84,6 +84,7 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 | 引擎在恶意值上失败 | 记录 | 403（fail-closed，`on_error`） |
 | 值 > 128 KB 或超出预算 | 分块扫描，记录为 `oversize` | 按 `limits.oversize_action` 处理（默认 403） |
 | 上传服务器可执行的文件 | 记录为 `upload`，“→ block” | 403，与 `block_threshold` 无关 |
+| 重定向参数指向其他主机 | 记录为 `redirect`，“→ block” | 403（`redirect.action`：默认 `block`，可选 `flag`、`off`） |
 
 信誉 = 命中分数之和，每 10 分钟减半（`reputation.half_life`）。一次小的命中意义不大；短时间内连续攻击会快速累积。
 403 响应不会透露匹配的规则，只给出事件编号。
@@ -101,6 +102,11 @@ php artisan vendor:publish --tag=waffle-config
 `shell.php.`）、`.htaccess`/`.user.ini`/`web.config`、含 PHP 代码的文件、含 PHP 代码或 Phar 存根的图片，以及分块上传器的
 文件名字段（`resumableFilename`、`qqfilename` 等）。用 `upload.block_extensions` 修改列表，用 `upload.allow_extensions`
 限定白名单，用 `upload.except_paths` 排除路由，或用 `WAFFLE_UPLOAD_GUARD=false` 关闭。应用内的文件类型校验仍然必需。
+
+指向其他主机的重定向参数（`next`、`redirect_to`、`return_url`、`continue` 等）单独检查，URL 按浏览器的方式解析
+（`//evil`、`/\evil`、`/%09/evil`、`https://app@evil`、`http:evil`）。请求的主机和 `APP_URL` 的主机始终允许；其他主机
+加入 `redirect.allowed_hosts`（`*.example.com` = 子域名）。`url`、`callback` 和 `redirect_uri`（OAuth）有意不检查；
+用 `redirect.params` 修改列表。设置 `WAFFLE_REDIRECT_GUARD=flag` 仅记录，或 `off` 关闭。
 
 ## 真实客户端 IP（origin IP）
 
