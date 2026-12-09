@@ -1,9 +1,13 @@
+<sub>[Waffle](../../README.md) › Panduan Laravel</sub>
+
 # Waffle untuk Laravel
 
 **Bahasa Indonesia** · [English](README.en.md) · [中文](README.zh.md) · [Русский](README.ru.md)
 
+**Di halaman ini:** [Pasang](#pasang) · [Peluncuran](#alur-yang-disarankan) · [Panel](#panel) · [Keputusan](#cara-memutuskan) · [Konfigurasi](#konfigurasi) · [IP klien](#ip-asli-klien-origin-ip) · [Redis](#redis) · [Ban](#ban) · [Perintah](#perintah) · [Catatan](#catatan-perilaku)
+
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
-header terpilih, segmen path) dengan 267 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
+header terpilih, segmen path) dengan 335 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
 menyediakan panel analytics di `/waf`.
 
 Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ 64-bit dengan `mbstring`.
@@ -19,8 +23,8 @@ php artisan waffle:cache        # verifikasi + kompilasi aturan; jalankan juga d
 Kunci versi dengan `composer require rhyru9/waffle:^0.5`.
 
 <!-- sementara: hapus setelah flag malware dicabut -->
-> Composer 2.10+ menolak versi yang ditandai scanner malware. Waffle memuat signature serangan sebagai data deteksi.
-> Lihat [SECURITY.md](../../SECURITY.md) bila instalasi ditolak.
+> [!NOTE]
+> Bila Composer menolak instalasi karena tanda dari pemindai malware, lihat [SECURITY.md](../../SECURITY.md#flagged-by-malware-scanners).
 
 Package discovery mendaftarkan service provider dan memasang firewall ke semua request. Mode awal adalah **shadow**:
 semua dicatat, tidak ada yang diblokir.
@@ -204,19 +208,17 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 - `waffle_bans`, `waffle_settings`.
 - State cepat (reputasi, status ban, rate limit, penghitung): Redis atau cache Laravel, lihat bagian Redis.
 
-## Batas yang diketahui
+## Catatan perilaku
 
-- Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall
-  deteksi 28,0%, recall blok 27,0%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
-  injeksi belum terdeteksi. Lewat adapter ini (path, cookie, User-Agent ikut diperiksa; `password` dikecualikan
-  bawaan), dari seluruh 12.490 serangan: deteksi 31,7%, blok 20,8%, 0 false positive dari 18.021 request normal.
-- Body multipart: aturan injeksi hanya membaca nama file; guard upload memeriksa isi untuk kode yang bisa dijalankan dan arsip (`upload` di bagian Konfigurasi), bukan untuk payload injeksi. Body biner (`application/octet-stream`, `image/*`, ...)
-  tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
-- `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies` hanya melewati
-  cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
-- Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`, `user[pass]`, `api_key`, `otp`,
-  `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.
-- Dengan cache `database` atau `file`, penghitung request di dasbor dicuplik (satu dari sepuluh request menulis) dan
-  jumlahnya perkiraan; jumlah yang ditandai dan diblokir tetap tepat. Redis menghitung setiap request.
-- Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
-  bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.
+- **Body multipart.** Aturan injeksi hanya membaca nama file; penjaga upload memeriksa isi untuk kode yang bisa
+  dijalankan dan arsip (`upload` di [Konfigurasi](#konfigurasi)). Body biner (`application/octet-stream`, `image/*`,
+  ...) tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
+- **Pengecualian.** `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies`
+  hanya melewati cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
+- **Field sensitif.** Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`,
+  `user[pass]`, `api_key`, `otp`, `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.
+- **Penghitung request.** Dengan cache `database` atau `file`, penghitung request di dasbor dicuplik (satu dari sepuluh
+  request menulis) dan jumlahnya perkiraan; jumlah yang ditandai dan diblokir tetap tepat. Redis menghitung setiap request.
+- **Rate limit.** Rate limit bawaan dihitung per IP; batas per akun atau per endpoint menjadi tugas aplikasi.
+
+Akurasi terukur dan batas ukuran: [docs/COVERAGE.md](../../docs/COVERAGE.md).

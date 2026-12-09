@@ -1,8 +1,12 @@
+<sub>[Waffle](../../README.zh.md) › Laravel 指南</sub>
+
 # 适用于 Laravel 的 Waffle
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · **中文** · [Русский](README.ru.md)
 
-运行在 Laravel 应用内部的应用防火墙（WAF）：用 267 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
+**本页内容：** [安装](#安装) · [上线流程](#推荐的落地流程) · [面板](#面板) · [判定方式](#判定方式) · [配置](#配置) · [Redis](#redis) · [封禁](#封禁) · [命令](#命令) · [行为说明](#行为说明)
+
+运行在 Laravel 应用内部的应用防火墙（WAF）：用 335 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
 选定 header、路径段），拦截攻击，按阶梯封禁 IP，并在 `/waf` 提供分析面板。
 
 无需 Python、Node 或外部服务。支持 Laravel 11、12、13；PHP 8.2+（64 位）并启用 `mbstring`。
@@ -18,8 +22,8 @@ php artisan waffle:cache        # verify + compile the rules; also run this on e
 用 `composer require rhyru9/waffle:^0.5` 锁定版本。
 
 <!-- 临时：malware 标记撑销后删除 -->
-> Composer 2.10+ 会拒绝被 malware 扫描器标记的版本。Waffle 将攻击特征作为检测数据随包发布。
-> 若安装被拒绝，请参阅 [SECURITY.md](../../SECURITY.md)。
+> [!NOTE]
+> 如果 Composer 因恶意软件扫描器的标记而拒绝安装，请参阅 [SECURITY.md](../../SECURITY.md#flagged-by-malware-scanners)。
 
 Package discovery 会注册 service provider，并把防火墙挂到所有请求上。初始模式是 **shadow**：全部记录，不拦截任何请求。
 
@@ -186,13 +190,12 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 - `waffle_bans`、`waffle_settings`。
 - 快速状态（信誉、封禁状态、限流、计数器）：Redis 或 Laravel cache，见 Redis 一节。
 
-## 已知限制
+## 行为说明
 
-- 只检测注入特征。在 CSIC 2010（test split，9,713 个带参数攻击）上，检测召回率 28.0%，
-  拦截召回率 27.0%，8,039 个正常请求 0 误报；没有注入特征的参数篡改无法检出。通过本适配器（同时检查路径、
-  cookie 和 User-Agent；默认排除 `password`），在全部 12,490 个攻击上：检测 31.7%，拦截 20.8%，18,021 个正常请求 0 误报。
-- multipart body：注入规则只读取文件名；上传防护会检查内容中的可执行代码和压缩包（见“配置”中的 `upload`），但不检查注入载荷。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
-- `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
-- 名称像密码、令牌或银行卡数据的参数（`new_password`、`user[pass]`、`api_key`、`otp`、`cvv` 等）仍会检查，但在事件中保存为 `[redacted]`。
-- 使用 `database` 或 `file` 缓存时，仪表盘的请求计数采用抽样（每十个请求写一次），数值为估计；标记和拦截计数保持精确。Redis 统计每个请求。
-- 应用层防火墙不能替代输入校验、参数化查询或身份认证。内置限流较粗（按 IP）；按账号/端点的限流仍由应用负责。
+- **multipart body。** 注入规则只读取文件名；上传防护会检查内容中的可执行代码和压缩包（见[配置](#配置)中的 `upload`）。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
+- **排除项。** `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
+- **敏感字段。** 名称像密码、令牌或银行卡数据的参数（`new_password`、`user[pass]`、`api_key`、`otp`、`cvv` 等）仍会检查，但在事件中保存为 `[redacted]`。
+- **请求计数。** 使用 `database` 或 `file` 缓存时，仪表盘的请求计数采用抽样（每十个请求写一次），数值为估计；标记和拦截计数保持精确。Redis 统计每个请求。
+- **限流。** 内置限流按 IP 计算；按账号或端点的限流由应用负责。
+
+实测准确率与大小限制：[docs/COVERAGE.md](../../docs/COVERAGE.md)。

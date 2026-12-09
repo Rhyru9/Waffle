@@ -1,96 +1,208 @@
-# Waffle
+<div align="center">
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo-light.png">
-    <img src="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo.png" alt="Waffle" width="360">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo-light.png">
+  <img src="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo.png" alt="Waffle" width="320">
+</picture>
 
-**Parameter-level WAF for PHP and JavaScript.** Waffle inspects every request parameter (query, form, JSON, cookies, selected headers, path segments) and returns an attack class, a score, and the rule families that fired. The PHP and JS engines run the same rules.
+### Application firewall for Laravel and PHP
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#installation)
-[![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#standalone-use)
-[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
+Waffle inspects every request parameter inside your application, blocks injection attacks, dangerous uploads and open redirects,<br>
+and shows each decision in a built-in dashboard. No proxy, no external service.
+
+[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle?label=packagist&color=0f766e)](https://packagist.org/packages/rhyru9/waffle)
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](#quick-start)
+[![Laravel](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)](#quick-start)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Installation](#installation) · [Standalone use](#standalone-use) · [Panel](#panel) · [Limitations](#known-limitations) · [Documentation](#documentation)
+[Quick start](#quick-start) · [Features](#features) · [How it works](#how-it-works) · [Dashboard](#dashboard) · [Documentation](#documentation)
 
-[Bahasa Indonesia](README.md) · **English** · [中文](README.zh.md) · [Русский](README.ru.md)
+**English** · [Bahasa Indonesia](README.md) · [中文](README.zh.md) · [Русский](README.ru.md)
+
+</div>
 
 ---
 
-## What is this
+## Features
 
-A detection and blocking layer **inside the application**, not a network appliance. It runs in Laravel (middleware, IP reputation, bans, `/waf` panel) or as a library called from PHP and Node. No external service, Python, or CDN is required.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-Detected classes: SQLi, XSS, command/code injection, path traversal, SSRF, XXE, deserialization, NoSQL/LDAP/XPath injection, SSTI, CRLF, JNDI, open redirect, prototype pollution, CSV injection, recon, malicious uploads, GraphQL, and fuzzing (format string, overflow). The full list is in `classes/`.
+**335 detection rules**<br>
+21 attack classes, from SQL injection and XSS to SSRF, SSTI and Log4Shell. Evasion variants included.
 
-- **Two engines, one answer.** Both are tested against the same regression corpus. A changed answer shows up as a diff that must be re-recorded deliberately.
-- **Hash-locked rules.** `pack.json` and `integrity.json` lock the rules; a file that has changed is rejected at load time.
-- **Fail-closed.** An engine error on a malicious value is never treated as "no match"; the Laravel adapter blocks it.
+</td>
+<td width="33%" valign="top">
 
-> Waffle is not a replacement for input validation, parameterized queries, authentication, or access control.
+**Shadow first, then enforce**<br>
+Record what would be blocked, review it in the dashboard, and switch on blocking when you are confident.
 
-## Installation
+</td>
+<td width="33%" valign="top">
 
-Prerequisites: PHP 8.2+ with `mbstring`, Laravel 11/12/13, Composer.
+**Built-in dashboard**<br>
+Events with per-parameter findings, bans and settings at `/waf`, in four languages.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Upload and redirect guards**<br>
+Stops executable files, PHP hidden in images, zip slip, base64 files and redirects to other hosts.
+
+</td>
+<td width="33%" valign="top">
+
+**IP reputation and bans**<br>
+Escalating bans, optional rate limit, and the real client IP behind Cloudflare, load balancers and proxies.
+
+</td>
+<td width="33%" valign="top">
+
+**One rule pack, two engines**<br>
+Identical answers in PHP and JavaScript. Hash-locked rules, and an engine error never counts as "no match".
+
+</td>
+</tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    R([Request]) --> M{{Waffle middleware}}
+    M -->|banned or rate-limited| X[403 / 429]
+    M --> E[Read every parameter<br>query · body · JSON · cookies · headers · path]
+    E --> S[Score each value<br>against 335 rules]
+    E --> G[Upload and<br>redirect guards]
+    S --> D{Decision}
+    G --> D
+    D -->|below threshold| A([Your application])
+    D -->|attack| B[403 + incident ID]
+    D -.->|every finding| P[(Dashboard<br>/waf)]
+```
+
+Each value gets a score per attack class. A score at or above `block_threshold` (4 by default) blocks the request in `enforce` mode, and the visitor sees a block page with an incident ID instead of the matched rule. Repeated attacks raise the client's reputation until the IP is banned: 10 minutes, then 1 hour, 1 day and 7 days.
+
+> [!TIP]
+> Waffle adds a layer of defense in depth. Keep validating input, using parameterized queries and checking authorization in your application.
+
+## Quick start
+
+Requires PHP 8.2+ (64-bit, `mbstring`) and Laravel 11, 12 or 13.
+
+**1. Install**
 
 ```sh
-composer require rhyru9/waffle
+composer require rhyru9/waffle:^0.5
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
-php artisan waffle:cache   # verify hashes + compile rules
+php artisan waffle:cache   # verify and compile the rules; run on every deploy
 ```
 
-`.env`:
+**2. Start in shadow mode**
 
+```dotenv
+WAFFLE_MODE=shadow                     # off | shadow | enforce
+WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1   # see "Behind a proxy or CDN"
 ```
-WAFFLE_MODE=shadow                    # off | shadow | enforce
-WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
-```
 
-The initial mode is `shadow`: everything is recorded, nothing is blocked. Open `/waf`, and once you have enough data switch to `enforce` (from the panel or `.env`) and run `php artisan config:cache`.
+The firewall now runs on every request. It records everything and blocks nothing.
 
-The service provider registers automatically and the firewall applies to every request. For selected routes only, set `WAFFLE_GLOBAL=false` and use `Route::middleware('waffle')`.
+**3. Review, then enforce**
 
-Pin a version with `composer require rhyru9/waffle:^0.5`. After an update and on every deploy, run `php artisan waffle:cache`; without it the first request loads and compiles the rules (~160 ms).
+Open `/waf`, review the **Would block** events for a week or two, then switch to `enforce` from the dashboard or `.env` and run `php artisan config:cache`.
 
-<!-- temporary: remove once the malware flag is cleared -->
-> Composer 2.10+ refuses versions flagged by malware scanners. Waffle ships attack signatures as detection data. See [SECURITY.md](SECURITY.md) if installation is refused.
+<details>
+<summary><b>Behind a proxy or CDN</b></summary>
+<br>
 
-### Behind a proxy
+Forwarding headers are trusted only when the direct connection comes from `WAFFLE_TRUSTED_PROXIES`. A wrong value means bans hit the proxy instead of the client.
 
-Forwarding headers are only trusted when the direct connection comes from `WAFFLE_TRUSTED_PROXIES`. A wrong value means bans hit the proxy IP, or the client IP can be spoofed.
+| Deployment | `WAFFLE_TRUSTED_PROXIES` |
+|---|---|
+| PHP-FPM directly, no proxy | empty |
+| nginx or Caddy on the same machine | `127.0.0.1,::1` |
+| Docker, Kubernetes, private load balancer | `private` |
+| Behind Cloudflare | `cloudflare` (add `,private` if a local proxy sits behind it) |
 
-| Deployment                       | Value                                                       |
-| -------------------------------- | ----------------------------------------------------------- |
-| PHP-FPM directly, no proxy       | empty                                                       |
-| nginx/Caddy on the same machine  | `127.0.0.1,::1`                                             |
-| Docker / Kubernetes / private LB | `private`                                                   |
-| Behind Cloudflare                | `cloudflare` (+ `,private` if a local proxy sits behind it) |
+With several application servers, use Redis (`WAFFLE_STORE=redis`).
 
-For several application servers use Redis (`WAFFLE_STORE=redis`). Details are in [adapters/laravel/README.md](adapters/laravel/README.md).
+</details>
 
-## Standalone use
+<details>
+<summary><b>Protect selected routes only</b></summary>
+<br>
 
-PHP:
+Set `WAFFLE_GLOBAL=false` and add the middleware where you need it:
 
 ```php
-<?php
-require __DIR__ . '/vendor/autoload.php';
+Route::middleware('waffle')->group(function () {
+    // ...
+});
+```
 
+</details>
+
+<details>
+<summary><b>Composer refuses the installation</b></summary>
+<br>
+
+Waffle ships attack signatures as detection data, which some malware scanners flag. See [SECURITY.md](SECURITY.md#flagged-by-malware-scanners) for how to inspect and allow the package.
+
+</details>
+
+## Dashboard
+
+The dashboard at `/waf` shows activity over time, attack classes and top sources, every event with the parameter that triggered it, manual bans, and the settings you can change without a deploy. It is available in English, Indonesian, Chinese and Russian.
+
+Outside the `local` environment it stays closed until you enable Basic auth:
+
+```dotenv
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'   # php artisan waffle:hash-password
+```
+
+The dashboard then requires HTTPS and throttles failed logins. Production checklist: [AUTH.md](adapters/laravel/AUTH.en.md).
+
+## What it detects
+
+| Group | Classes |
+|---|---|
+| **Injection** | SQL · NoSQL · LDAP · XPath · OS command · code · server-side template (SSTI) · CRLF and header |
+| **Server-side** | SSRF · XXE · path traversal and file inclusion · Log4Shell (JNDI) · insecure deserialization |
+| **Client-side** | XSS · open redirect · prototype pollution · CSV and formula injection |
+| **Abuse and probing** | malicious uploads · GraphQL batching · reconnaissance probes · fuzzing |
+
+The rules live in [`classes/`](classes), one file per class.
+
+## Use without Laravel
+
+<details>
+<summary><b>PHP</b></summary>
+<br>
+
+```php
 use Waffle\Inspector;
 
-$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');
+$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');   // once per process
 
 $hit = $engine->inspect('q', "' OR 1=1 -- ");
 // null, or ['class' => 'sqli', 'score' => 8, 'families' => ['boolean', 'quote']]
 ```
 
-`load()` verifies integrity and compiles all patterns. Call it once per process. Requires PCRE2 ≥ 10.23. Also available: `classify($value)` (no parameter name) and `scoreClasses($param, $value)` (score per class).
+Also available: `classify($value)` without a parameter name, and `scoreClasses($param, $value)` for the score of every class.
 
-Node ≥ 20 (ESM). The JS engine is not published to npm; use it from a checkout:
+</details>
+
+<details>
+<summary><b>JavaScript (Node 20+)</b></summary>
+<br>
+
+The JS engine is not on npm yet; use it from a checkout:
 
 ```js
 import { loadPack, inspect } from './engines/js/src/index.js';
@@ -100,49 +212,31 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 // null, or { class: 'sqli', score: 8, families: ['boolean', 'quote'] }
 ```
 
-## Panel
-
-The panel lives at `/waf` (change it via `panel.path`): summary, events with per-parameter findings, manual bans, and mode/threshold settings. By default it is only open in the `local` environment. For production, enable Basic auth:
-
-```
-WAFFLE_AUTH=true
-WAFFLE_USER=admin
-WAFFLE_PASSWORD_HASH='$2y$12$...'
-```
-
-Create the hash with `php artisan waffle:hash-password`. The panel requires HTTPS outside `local`/`testing` and throttles failed logins. After changing `.env`, run `php artisan config:cache`. Production checklist: [adapters/laravel/AUTH.md](adapters/laravel/AUTH.md).
+</details>
 
 ## Artisan commands
 
-| Command         | Purpose                                                                |
-| --------------- | ---------------------------------------------------------------------- |
-| `waffle:cache`  | Verify and compile the rules (`--clear` removes the cache).            |
-| `waffle:status` | Mode, thresholds, active bans, state driver, proxies.                  |
-| `waffle:doctor` | PHP/PCRE/JIT checks and compile all rules, for support reports.       |
-
-Other commands (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-password`) and the full configuration are in [adapters/laravel/README.md](adapters/laravel/README.md).
-
-## Known limitations
-
-- **Signature-based.** Parameter tampering without an injection pattern (e.g. `price=100` → `price=1`) is not detected. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out of 8,039 normal requests. Through the Laravel adapter (path, cookies and User-Agent also inspected; `password` excluded by default), over all 12,490 attacks including those without parameters: detection 31.7%, block 20.8%, 0 false positives out of 18,021 normal requests.
-- **Uploaded files:** the injection rules read only the file name, not the contents. The Laravel adapter's upload guard checks file contents for what a server could execute (PHP code, PHP in images, zip contents), not for injection payloads.
-- **Size:** values up to 128 KB are scanned whole (`limits.max_value_bytes`, 512 KB per-request budget in `limits.max_scan_bytes`). Larger values are scanned in chunks but count as not fully scanned and are blocked in enforce mode (`limits.oversize_action`, default `block`).
-- **Raw bodies:** a body PHP does not parse is inspected as `_raw` when its content is text (valid UTF-8, no NUL byte), whatever its Content-Type. Binary bodies (images, zip, PDF) are not inspected.
-- **Hash ≠ authenticity.** Hashes prove the files match each other, not that the pack is genuine. If authenticity matters, record the sha256 of `integrity.json` (the runtime manifest) in your release pipeline and compare it before loading. `integrity.test.json` exists only in the repository.
-- **CRLF.** A Windows checkout with `core.autocrlf=true` changes the bytes and the pack is rejected. `.gitattributes` requests `eol=lf`.
-- **PCRE limit.** Values around 1 million characters can hit `pcre.backtrack_limit`; PHP throws `RuntimeException` instead of returning "no match". Catch it and block or quarantine.
-- **Windows.** Requires 64-bit PHP and PCRE2 ≥ 10.23. If you see `pola gagal dikompilasi`, run `php artisan waffle:doctor`.
-
-Full limits and performance numbers: [docs/COVERAGE.md](docs/COVERAGE.md).
+| Command | What it does |
+|---|---|
+| `waffle:cache` | Verify and compile the rules (`--clear` removes the cache) |
+| `waffle:status` | Mode, thresholds, active bans, storage and proxies |
+| `waffle:doctor` | Check PHP, PCRE and every rule, for support reports |
+| `waffle:ban` · `waffle:unban` | Ban or unban an IP, IPv6 network or CIDR range |
+| `waffle:prune` | Delete old events |
+| `waffle:hash-password` | Create the dashboard password hash |
 
 ## Documentation
 
-- [adapters/laravel/README.md](adapters/laravel/README.md): Laravel setup, shadow → enforce, proxies, Redis, bans, configuration
-- [adapters/laravel/AUTH.md](adapters/laravel/AUTH.md): panel Basic auth and troubleshooting
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): module map
-- [docs/COVERAGE.md](docs/COVERAGE.md): what is tested, limits, performance
-- [docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md): changing rules and running tests (the regression, vector, and catalog corpus and `integrity.test.json` live in the repository only, not in the Composer package)
+| | |
+|---|---|
+| **[Laravel guide](adapters/laravel/README.en.md)** | Rollout, configuration, real client IP, Redis, bans, uploads and redirects |
+| **[Dashboard authentication](adapters/laravel/AUTH.en.md)** | Basic auth, production checklist, troubleshooting |
+| **[All documentation](docs/README.md)** | Architecture, test coverage and accuracy, reputation tuning, rule workflow |
 
-## Security, citation, license
+## Security
 
-Do not open a public issue containing exploit details; use [GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new). Full policy: [SECURITY.md](SECURITY.md). Citation: [CITATION.cff](CITATION.cff). MIT license: [LICENSE](LICENSE); rule attribution in [NOTICE](NOTICE).
+Please report vulnerabilities privately through [GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new), not in a public issue. See [SECURITY.md](SECURITY.md) for the full policy.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Rule attribution is in [NOTICE](NOTICE). To cite Waffle, use [CITATION.cff](CITATION.cff).

@@ -1,3 +1,5 @@
+<sub>[Waffle](../README.en.md) › [Documentation](README.md) › Rule workflow</sub>
+
 # Rule change workflow
 
 One change = one atomic commit. Hashes in `pack.json`, `integrity.json` (runtime), and `integrity.test.json`

@@ -4,7 +4,7 @@ Waffle is a parameter-level detection layer for web applications. It is **not a 
 
 ## Supported versions
 
-Waffle is pre-1.0. Security fixes are provided only for the **latest 0.4.x release** and the **`develop`** branch (the default branch). Older releases do not get backports.
+Waffle is pre-1.0. Security fixes are provided only for the **latest 0.5.x release** and the **`develop`** branch (the default branch). Older releases do not get backports.
 
 ## Reporting a vulnerability
 
@@ -41,7 +41,7 @@ These are targets, not an SLA: acknowledgement within **3 business days**, initi
 - deployment misconfiguration (leaked `APP_KEY`, exposed stores, wrong `WAFFLE_TRUSTED_PROXIES`, panel served over HTTP, writable `bootstrap/cache`), unless Waffle makes the impact worse;
 - social engineering, physical access, volumetric DDoS, and end-of-life PHP/Node versions.
 
-Bypassing a single rule with a single payload is a rule gap, not a vulnerability: Waffle is signature-based (see [Known limitations](README.en.md#known-limitations)). You may report it through the same channel; it is handled as a rule fix with a test vector.
+Bypassing a single rule with a single payload is a rule gap, not a vulnerability: Waffle is signature-based (see [Known limitations](docs/COVERAGE.md#7-known-limitations)). You may report it through the same channel; it is handled as a rule fix with a test vector.
 
 ## Flagged by malware scanners
 

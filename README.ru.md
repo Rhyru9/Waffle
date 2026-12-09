@@ -1,96 +1,208 @@
-# Waffle
+<div align="center">
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo-light.png">
-    <img src="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo.png" alt="Waffle" width="360">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo-light.png">
+  <img src="https://github.com/Rhyru9/Waffle/raw/develop/assets/logo.png" alt="Waffle" width="320">
+</picture>
 
-**WAF уровня параметров для PHP и JavaScript.** Waffle проверяет каждый параметр запроса (строку запроса, форму, JSON, cookie, выбранные заголовки, сегменты пути) и возвращает класс атаки, оценку и сработавшие семейства правил. Движки PHP и JS выполняют одни и те же правила.
+### Файрвол приложений для Laravel и PHP
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2-777BB4.svg)](#установка)
-[![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg)](#автономное-использование)
-[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle.svg)](https://packagist.org/packages/rhyru9/waffle)
+Waffle проверяет каждый параметр запроса внутри вашего приложения, блокирует инъекции, опасные загрузки и открытые редиректы<br>
+и показывает каждое решение во встроенной панели. Без прокси и внешних сервисов.
+
+[![Packagist](https://img.shields.io/packagist/v/rhyru9/waffle?label=packagist&color=0f766e)](https://packagist.org/packages/rhyru9/waffle)
+[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](#быстрый-старт)
+[![Laravel](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)](#быстрый-старт)
 [![CI](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Rhyru9/Waffle/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Установка](#установка) · [Автономное использование](#автономное-использование) · [Панель](#панель) · [Ограничения](#известные-ограничения) · [Документация](#документация)
+[Быстрый старт](#быстрый-старт) · [Возможности](#возможности) · [Как это работает](#как-это-работает) · [Панель](#панель) · [Документация](#документация)
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · [中文](README.zh.md) · **Русский**
 
+</div>
+
 ---
 
-## Что это
+## Возможности
 
-Слой обнаружения и блокировки **внутри приложения**, а не сетевой шлюз. Устанавливается в Laravel (middleware, репутация IP, блокировки, панель `/waf`) или вызывается как библиотека из PHP и Node. Не требует внешних сервисов, Python или CDN.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-Обнаруживаемые классы: SQLi, XSS, command/code injection, path traversal, SSRF, XXE, десериализация, NoSQL/LDAP/XPath injection, SSTI, CRLF, JNDI, open redirect, prototype pollution, CSV injection, recon, опасные загрузки, GraphQL и фаззинг (format string, overflow). Полный список — в каталоге `classes/`.
+**335 правил обнаружения**<br>
+21 класс атак: от SQL-инъекций и XSS до SSRF, SSTI и Log4Shell, включая варианты обхода.
 
-- **Два движка, один ответ.** Оба тестируются на одном и том же регрессионном корпусе. Изменённый ответ виден как расхождение, которое нужно осознанно перезаписать.
-- **Правила под хеш-замком.** `pack.json` и `integrity.json` фиксируют правила; изменённый файл отклоняется при загрузке.
-- **Fail-closed.** Ошибка движка на вредоносном значении не считается «нет совпадения»; адаптер Laravel блокирует запрос.
+</td>
+<td width="33%" valign="top">
 
-> Waffle не заменяет валидацию ввода, параметризованные запросы, аутентификацию или контроль доступа.
+**Сначала shadow, потом enforce**<br>
+Записывайте то, что было бы заблокировано, проверяйте в панели и включайте блокировку, когда уверены.
 
-## Установка
+</td>
+<td width="33%" valign="top">
 
-Требования: PHP 8.2+ с `mbstring`, Laravel 11/12/13, Composer.
+**Встроенная панель**<br>
+События с находками по каждому параметру, блокировки и настройки на `/waf`, на четырёх языках.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Защита загрузок и редиректов**<br>
+Останавливает исполняемые файлы, PHP внутри изображений, zip slip, файлы в base64 и редиректы на другие хосты.
+
+</td>
+<td width="33%" valign="top">
+
+**Репутация IP и блокировки**<br>
+Нарастающие блокировки, необязательный rate limit и реальный IP клиента за Cloudflare, балансировщиками и прокси.
+
+</td>
+<td width="33%" valign="top">
+
+**Один набор правил, два движка**<br>
+Одинаковые ответы в PHP и JavaScript. Правила защищены хешами, а ошибка движка никогда не считается «нет совпадения».
+
+</td>
+</tr>
+</table>
+
+## Как это работает
+
+```mermaid
+flowchart LR
+    R([Запрос]) --> M{{Middleware Waffle}}
+    M -->|заблокирован или превышен лимит| X[403 / 429]
+    M --> E[Читает каждый параметр<br>query · body · JSON · cookie · header · path]
+    E --> S[Оценивает каждое значение<br>по 335 правилам]
+    E --> G[Защита загрузок<br>и редиректов]
+    S --> D{Решение}
+    G --> D
+    D -->|ниже порога| A([Ваше приложение])
+    D -->|атака| B[403 + номер инцидента]
+    D -.->|каждая находка| P[(Панель<br>/waf)]
+```
+
+Каждое значение получает оценку по каждому классу атак. В режиме `enforce` запрос с оценкой не ниже `block_threshold` (по умолчанию 4) блокируется, и посетитель видит страницу блокировки с номером инцидента, а не сработавшее правило. Повторные атаки повышают репутацию клиента, пока его IP не будет заблокирован: на 10 минут, затем на 1 час, 1 день и 7 дней.
+
+> [!TIP]
+> Waffle добавляет ещё один уровень защиты. Продолжайте проверять ввод, использовать параметризованные запросы и проверять права доступа в приложении.
+
+## Быстрый старт
+
+Нужны PHP 8.2+ (64-bit, `mbstring`) и Laravel 11, 12 или 13.
+
+**1. Установка**
 
 ```sh
-composer require rhyru9/waffle
+composer require rhyru9/waffle:^0.5
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
-php artisan waffle:cache   # проверка хешей + компиляция правил
+php artisan waffle:cache   # проверить и скомпилировать правила; запускать при каждом деплое
 ```
 
-`.env`:
+**2. Запуск в режиме shadow**
 
+```dotenv
+WAFFLE_MODE=shadow                     # off | shadow | enforce
+WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1   # см. «За прокси или CDN»
 ```
-WAFFLE_MODE=shadow                    # off | shadow | enforce
-WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
-```
 
-Начальный режим — `shadow`: всё записывается, ничего не блокируется. Откройте `/waf`, а когда данных достаточно, переключитесь на `enforce` (из панели или `.env`) и выполните `php artisan config:cache`.
+Теперь файрвол обрабатывает каждый запрос: всё записывается, ничего не блокируется.
 
-Service provider регистрируется автоматически, и firewall применяется ко всем запросам. Только для выбранных маршрутов задайте `WAFFLE_GLOBAL=false` и используйте `Route::middleware('waffle')`.
+**3. Проверка, затем enforce**
 
-Зафиксировать версию: `composer require rhyru9/waffle:^0.5`. После обновления и при каждом деплое запускайте `php artisan waffle:cache`; без этого первый запрос загружает и компилирует правила (~160 мс).
+Откройте `/waf`, одну-две недели просматривайте события **Would block**, затем переключитесь на `enforce` в панели или в `.env` и выполните `php artisan config:cache`.
 
-<!-- временно: удалить после снятия флага malware -->
-> Composer 2.10+ отклоняет версии, помеченные сканерами malware. Waffle содержит сигнатуры атак как данные для обнаружения. Если установка отклонена, см. [SECURITY.md](SECURITY.md).
+<details>
+<summary><b>За прокси или CDN</b></summary>
+<br>
 
-### За прокси
+Заголовкам пересылки доверяют только тогда, когда прямое соединение приходит из `WAFFLE_TRUSTED_PROXIES`. Неверное значение приводит к тому, что блокировка попадает на прокси, а не на клиента.
 
-Заголовки пересылки принимаются только тогда, когда прямое соединение приходит из `WAFFLE_TRUSTED_PROXIES`. Ошибка означает, что блокировки попадут на IP прокси, или IP клиента можно подделать.
-
-| Размещение | Значение |
-| --- | --- |
+| Развёртывание | `WAFFLE_TRUSTED_PROXIES` |
+|---|---|
 | PHP-FPM напрямую, без прокси | пусто |
-| nginx/Caddy на той же машине | `127.0.0.1,::1` |
-| Docker / Kubernetes / частный LB | `private` |
-| За Cloudflare | `cloudflare` (+ `,private`, если перед ним локальный прокси) |
+| nginx или Caddy на той же машине | `127.0.0.1,::1` |
+| Docker, Kubernetes, частный балансировщик | `private` |
+| За Cloudflare | `cloudflare` (добавьте `,private`, если за ним стоит локальный прокси) |
 
-Для нескольких серверов приложения используйте Redis (`WAFFLE_STORE=redis`). Подробности в [adapters/laravel/README.md](adapters/laravel/README.md).
+При нескольких серверах приложения используйте Redis (`WAFFLE_STORE=redis`).
 
-## Автономное использование
+</details>
 
-PHP:
+<details>
+<summary><b>Защита только выбранных маршрутов</b></summary>
+<br>
+
+Установите `WAFFLE_GLOBAL=false` и добавьте middleware там, где он нужен:
 
 ```php
-<?php
-require __DIR__ . '/vendor/autoload.php';
+Route::middleware('waffle')->group(function () {
+    // ...
+});
+```
 
+</details>
+
+<details>
+<summary><b>Composer отказывается устанавливать пакет</b></summary>
+<br>
+
+Waffle содержит сигнатуры атак как данные для обнаружения, и некоторые антивирусные сканеры его помечают. Как проверить и разрешить пакет, описано в [SECURITY.md](SECURITY.md#flagged-by-malware-scanners).
+
+</details>
+
+## Панель
+
+Панель на `/waf` показывает активность во времени, классы атак и основные источники, каждое событие с параметром, который его вызвал, ручные блокировки и настройки, которые можно менять без деплоя. Доступна на индонезийском, английском, китайском и русском.
+
+Вне окружения `local` панель закрыта, пока вы не включите Basic auth:
+
+```dotenv
+WAFFLE_AUTH=true
+WAFFLE_USER=admin
+WAFFLE_PASSWORD_HASH='$2y$12$...'   # php artisan waffle:hash-password
+```
+
+После этого панель требует HTTPS и ограничивает неудачные попытки входа. Чек-лист для продакшена: [AUTH.md](adapters/laravel/AUTH.ru.md).
+
+## Что обнаруживает
+
+| Группа | Классы |
+|---|---|
+| **Инъекции** | SQL · NoSQL · LDAP · XPath · команды ОС · код · серверные шаблоны (SSTI) · CRLF и заголовки |
+| **Серверная сторона** | SSRF · XXE · path traversal и включение файлов · Log4Shell (JNDI) · небезопасная десериализация |
+| **Клиентская сторона** | XSS · открытый редирект · prototype pollution · CSV- и формульные инъекции |
+| **Злоупотребления и разведка** | опасные загрузки · пакетные запросы GraphQL · разведывательные пробы · фаззинг |
+
+Правила лежат в [`classes/`](classes), по одному файлу на класс.
+
+## Без Laravel
+
+<details>
+<summary><b>PHP</b></summary>
+<br>
+
+```php
 use Waffle\Inspector;
 
-$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');
+$engine = Inspector::load(__DIR__ . '/vendor/rhyru9/waffle');   // один раз на процесс
 
 $hit = $engine->inspect('q', "' OR 1=1 -- ");
 // null или ['class' => 'sqli', 'score' => 8, 'families' => ['boolean', 'quote']]
 ```
 
-`load()` проверяет целостность и компилирует все шаблоны. Вызывайте один раз на процесс. Требуется PCRE2 ≥ 10.23. Также доступны `classify($value)` (без имени параметра) и `scoreClasses($param, $value)` (оценка по классам).
+Также доступны `classify($value)` без имени параметра и `scoreClasses($param, $value)` с оценкой по каждому классу.
 
-Node ≥ 20 (ESM). Движок JS не опубликован в npm; используйте его из checkout:
+</details>
+
+<details>
+<summary><b>JavaScript (Node 20+)</b></summary>
+<br>
+
+JS-движок пока не опубликован в npm; используйте его из клона репозитория:
 
 ```js
 import { loadPack, inspect } from './engines/js/src/index.js';
@@ -100,49 +212,31 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 // null или { class: 'sqli', score: 8, families: ['boolean', 'quote'] }
 ```
 
-## Панель
+</details>
 
-Панель находится в `/waf` (изменяется через `panel.path`): сводка, события с находками по параметрам, ручные блокировки, настройки режима и порога. По умолчанию открыта только в окружении `local`. Для продакшена включите Basic auth:
-
-```
-WAFFLE_AUTH=true
-WAFFLE_USER=admin
-WAFFLE_PASSWORD_HASH='$2y$12$...'
-```
-
-Создайте хеш командой `php artisan waffle:hash-password`. Панель требует HTTPS вне `local`/`testing` и ограничивает неудачные попытки входа. После изменения `.env` выполните `php artisan config:cache`. Чек-лист продакшена: [adapters/laravel/AUTH.md](adapters/laravel/AUTH.md).
-
-## Команды artisan
+## Команды Artisan
 
 | Команда | Назначение |
-| --- | --- |
-| `waffle:cache` | Проверить и скомпилировать правила (`--clear` удаляет кэш). |
-| `waffle:status` | Режим, пороги, активные блокировки, драйвер состояния, прокси. |
-| `waffle:doctor` | Проверка PHP/PCRE/JIT и компиляция всех правил для отчётов поддержки. |
-
-Другие команды (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-password`) и полная конфигурация — в [adapters/laravel/README.md](adapters/laravel/README.md).
-
-## Известные ограничения
-
-- **На основе сигнатур.** Подмена параметров без шаблона инъекции (например, `price=100` → `price=1`) не обнаруживается. На CSIC 2010 (test split, 9 713 атак с параметрами): recall обнаружения 28,0%, recall блокировки 27,0%, 0 ложных срабатываний из 8 039 нормальных запросов. Через адаптер Laravel (проверяются также путь, cookie и User-Agent; `password` исключён по умолчанию), по всем 12 490 атакам, включая атаки без параметров: обнаружение 31,7%, блокировка 20,8%, 0 ложных срабатываний из 18 021 нормального запроса.
-- **Загружаемые файлы:** правила инъекций читают только имя файла, не содержимое. Защита загрузок в адаптере Laravel проверяет содержимое на то, что сервер может выполнить (PHP-код, PHP в изображениях, содержимое zip), а не на полезные нагрузки инъекций.
-- **Размер:** значения до 128 КБ сканируются целиком (`limits.max_value_bytes`, бюджет 512 КБ на запрос в `limits.max_scan_bytes`). Более крупные значения сканируются блоками, но считаются не просканированными целиком и блокируются в режиме enforce (`limits.oversize_action`, по умолчанию `block`).
-- **Сырые тела:** тело, которое PHP не разбирает, проверяется как `_raw`, если его содержимое — текст (корректный UTF-8 без байта NUL), независимо от Content-Type. Бинарные тела (изображения, zip, PDF) не проверяются.
-- **Хеш ≠ подлинность.** Хеши доказывают согласованность файлов, а не подлинность пакета. Если подлинность важна, запишите sha256 `integrity.json` (манифеста рантайма) в релизном конвейере и сравните перед загрузкой. `integrity.test.json` существует только в репозитории.
-- **CRLF.** Копия Windows с `core.autocrlf=true` меняет байты, и пакет отклоняется. `.gitattributes` требует `eol=lf`.
-- **Ограничение PCRE.** Значения около 1 млн символов могут достичь `pcre.backtrack_limit`; PHP выбрасывает `RuntimeException`, а не возвращает «нет совпадения». Перехватите и заблокируйте или изолируйте.
-- **Windows.** Нужен 64-битный PHP и PCRE2 ≥ 10.23. Если появляется `pola gagal dikompilasi`, запустите `php artisan waffle:doctor`.
-
-Полные ограничения и цифры производительности: [docs/COVERAGE.md](docs/COVERAGE.md).
+|---|---|
+| `waffle:cache` | Проверить и скомпилировать правила (`--clear` удаляет кеш) |
+| `waffle:status` | Режим, пороги, активные блокировки, хранилище и прокси |
+| `waffle:doctor` | Проверить PHP, PCRE и каждое правило, для отчётов в поддержку |
+| `waffle:ban` · `waffle:unban` | Заблокировать или разблокировать IP, сеть IPv6 или диапазон CIDR |
+| `waffle:prune` | Удалить старые события |
+| `waffle:hash-password` | Создать хеш пароля для панели |
 
 ## Документация
 
-- [adapters/laravel/README.md](adapters/laravel/README.md): установка в Laravel, shadow → enforce, прокси, Redis, блокировки, конфигурация
-- [adapters/laravel/AUTH.md](adapters/laravel/AUTH.md): Basic auth панели и диагностика
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): карта модулей
-- [docs/COVERAGE.md](docs/COVERAGE.md): что тестируется, ограничения, производительность
-- [docs/RULE-WORKFLOW.md](docs/RULE-WORKFLOW.md): изменение правил и запуск тестов (регрессия, векторы, каталог и `integrity.test.json` находятся только в репозитории, не в пакете Composer)
+| | |
+|---|---|
+| **[Руководство по Laravel](adapters/laravel/README.ru.md)** | Внедрение, настройка, реальный IP клиента, Redis, блокировки, загрузки и редиректы |
+| **[Аутентификация панели](adapters/laravel/AUTH.ru.md)** | Basic auth, чек-лист для продакшена, решение проблем |
+| **[Вся документация](docs/README.md)** | Архитектура, покрытие тестами и точность, настройка репутации, работа с правилами |
 
-## Безопасность, цитирование, лицензия
+## Безопасность
 
-Не открывайте публичный issue с деталями эксплойта; используйте [GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new). Полная политика: [SECURITY.md](SECURITY.md). Цитирование: [CITATION.cff](CITATION.cff). Лицензия MIT: [LICENSE](LICENSE); атрибуция правил в [NOTICE](NOTICE).
+Сообщайте об уязвимостях приватно через [GitHub Security Advisories](https://github.com/Rhyru9/Waffle/security/advisories/new), а не в публичном issue. Полная политика — в [SECURITY.md](SECURITY.md).
+
+## Лицензия
+
+MIT, см. [LICENSE](LICENSE). Атрибуция правил — в [NOTICE](NOTICE). Для цитирования Waffle используйте [CITATION.cff](CITATION.cff).

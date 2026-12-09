@@ -1,3 +1,5 @@
+<sub>[Waffle](../README.en.md) › [Documentation](README.md) › Architecture</sub>
+
 # Architecture: where to fix what
 
 This document is a map. Each module has one job, one or more tests that prove it, and, for the regex dialect layer, one
@@ -182,4 +184,4 @@ bypasses that once passed (size, parameter count and depth, raw bodies, key name
   `check_pytables.py` exit with status 3.
 - Recorded answers (`fixtures/regression.json`) guarantee JS = PHP and no accidental change; they do not guarantee the
   rules are correct. Each rule's correctness is guarded by `fixtures/vectors/<class>.json`. Cost and size limits per value:
-  README ("Known limitations") and `docs/COVERAGE.md`.
+  `docs/COVERAGE.md` ("Measured size limits" and "Known limitations").

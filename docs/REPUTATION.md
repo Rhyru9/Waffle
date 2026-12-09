@@ -1,3 +1,5 @@
+<sub>[Waffle](../README.en.md) › [Documentation](README.md) › Kalibrasi reputasi</sub>
+
 # Kalibrasi reputasi & ban
 
 Dokumen ini menjelaskan model reputasi yang **benar-benar berjalan** di adapter Laravel, angka

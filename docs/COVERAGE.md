@@ -1,7 +1,14 @@
-# What is proven, where, and what is not
+<sub>[Waffle](../README.en.md) › [Documentation](README.md) › Coverage and accuracy</sub>
+
+# Coverage, accuracy and known limitations
 
 This document answers one question: if something in the package shifts, which gate fires, and where does that gate run.
-The module map is in [`ARCHITECTURE.md`](ARCHITECTURE.md); here we only cover the evidence chain and its limits.
+It also records the measured accuracy and the known limitations. The module map is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+**On this page:** [Evidence chain](#1-evidence-chain) · [Where each gate runs](#2-where-each-gate-runs) ·
+[What is guarded](#3-what-is-guarded-and-how-it-is-caught) · [What is not proven](#4-what-is-not-proven) ·
+[Size limits](#5-measured-size-limits) · [Detection per class](#6-per-class-detection-evidence-and-claim-limits) ·
+[Known limitations](#7-known-limitations)
 
 ## 1. Evidence chain
 
@@ -65,7 +72,7 @@ the answers are now the package's answers, not v3's.
 | PHP accepts `(?i)`, `\Z`, `{,n}` | `engines/php/test/dialect.php`, `check_dialect.py` |
 | pack checked out with CRLF | both engines refuse with a "CRLF" message; `tools/integrity.mjs` refuses to lock it |
 
-## 4. What is NOT proven (honest)
+## 4. What is not proven
 
 - **Detection correctness.** Recorded answers prove consistency, not that the rules are correct. Correctness only goes as far as `fixtures/vectors/<class>.json` (hand-written samples) and the CSIC 2010 measurements (2010 data, one e-commerce application; 0% FPR there is not a guarantee for other traffic).
 - **"Does not fire" cases.** The `benign` list (238 values) and normal CSIC traffic are the only negative evidence; benign values nobody imagined can still be flagged (a known example: documentation text containing `../` is flagged as `traversal`).
@@ -122,8 +129,9 @@ which in 4.2 was rejected in 26 ms, ran for more than 200 seconds. The JIT fallb
 the same small price: `cmdi.ps_enc` at 64, 128, and 256 KB in 4.1 was rejected in 1-5 ms; in 4.2 it is answered in 4.1,
 14.9, and 60 seconds.
 
-All PCRE errors in PHP end as `RuntimeException`, never as "no match". A caller that catches them and continues as if
-there were no finding opens a hole: reject or quarantine that request.
+> [!WARNING]
+> All PCRE errors in PHP end as `RuntimeException`, never as "no match". A caller that catches them and continues as if
+> there were no finding opens a hole: reject or quarantine that request.
 
 ## 6. Per-class detection evidence and claim limits
 
@@ -179,3 +187,27 @@ CSIC 2010 (test split, current pack): det 28.02%, blk 27.02%, 0 FP over 8,039 no
 `shadow/eval-rules.mjs`). Through the Laravel adapter (`shadow/eval-adapter.php`: `Firewall::evaluate` on every
 request, path/cookies/User-Agent included, `password` excluded by default), all 12,490 attacks: det 31.71%,
 blk 20.75%, 0 FP over 18,021 normal requests. The path gain is detection only (recon weight 3).
+
+## 7. Known limitations
+
+- **Signature-based.** Parameter tampering without an injection pattern (for example `price=100` → `price=1`) is not
+  detected. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out
+  of 8,039 normal requests. Through the Laravel adapter (path, cookies and User-Agent also inspected; `password`
+  excluded by default), over all 12,490 attacks including those without parameters: detection 31.7%, block 20.8%,
+  0 false positives out of 18,021 normal requests.
+- **Uploaded files.** The injection rules read only the file name, not the contents. The Laravel adapter's upload guard
+  checks contents for what a server could execute (PHP code, PHP in images, zip contents), not for injection payloads.
+- **Size.** Values up to 128 KB are scanned whole (`limits.max_value_bytes`, 512 KB per-request budget in
+  `limits.max_scan_bytes`). Larger values are scanned in chunks but count as not fully scanned and are blocked in
+  enforce mode (`limits.oversize_action`, default `block`).
+- **Raw bodies.** A body PHP does not parse is inspected as `_raw` when its content is text (valid UTF-8, no NUL byte),
+  whatever its Content-Type. Binary bodies (images, zip, PDF) are not inspected.
+- **Hash ≠ authenticity.** Hashes prove the files match each other, not that the pack is genuine. If authenticity
+  matters, record the sha256 of `integrity.json` (the runtime manifest) in your release pipeline and compare it before
+  loading. `integrity.test.json` exists only in the repository.
+- **Line endings.** A Windows checkout with `core.autocrlf=true` changes the bytes and the pack is rejected.
+  `.gitattributes` requests `eol=lf`.
+- **PCRE limit.** Values around 1 million characters can hit `pcre.backtrack_limit`; PHP throws `RuntimeException`
+  instead of returning "no match". Catch it and block or quarantine.
+- **Platform.** Requires 64-bit PHP and PCRE2 ≥ 10.23. If you see `pola gagal dikompilasi`, run
+  `php artisan waffle:doctor`.
