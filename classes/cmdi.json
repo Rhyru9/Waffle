@@ -272,7 +272,7 @@
       "family": "subst_net",
       "weight": 3,
       "view": "x",
-      "pattern": "\\$\\(\\s*(?:sleep\\s+\\d|(?:curl|wget|nslookup|dig|host|ping)\\s+(?:-\\w+\\s+){0,4}[\\w-]+(?:\\.[\\w-]+)+)|[;|&]\\s*`\\s*(?:sleep\\s+\\d|(?:curl|wget|nslookup|dig|ping)\\s+(?:-\\w+\\s+){0,4}[\\w-]+(?:\\.[\\w-]+)+)"
+      "pattern": "(?:\\$\\(|[;|&]\\s*`)\\s*(?:sleep\\s+\\d|(?:curl|wget|nslookup|dig|host|ping)\\s+(?:-[a-z]+\\s+){0,4}[\\w-]+\\.[\\w.-]+)"
     },
     {
       "id": "cmdi.quote_frag",
