@@ -15,7 +15,7 @@ fixtures/vectors/<class>.json                  contract of every rule: fires (ev
         │  rule-vectors.test.js, vectors.php  (CI, JS and PHP)
         ▼
 JS and PHP engines                            Python re dialect translated at load time
-        │  fixtures/regression.json     (CI)      4,668 cases; answers recorded from JS (tools/record-regression.mjs),
+        │  fixtures/regression.json     (CI)      4,951 cases; answers recorded from JS (tools/record-regression.mjs),
         │                                         PHP must match exactly; every rule fires >= 3 times
         │  crossengine.test.js          (CI)      JS == PHP on another corpus
         │  check_rules.py               (CI, Py)  each rule on its own == Python re on its own pattern text
@@ -127,7 +127,7 @@ there were no finding opens a hole: reject or quarantine that request.
 
 ## 6. Per-class detection evidence and claim limits
 
-Measured 2026-12-08 on `round1/batch-a` (267 rules, 21 classes), JS engine, unit = `skeleton` cluster.
+Measured 2026-12-10 on pack 0.5.0 (335 rules, 21 classes), JS engine, unit = `skeleton` cluster.
 `det` = max score >= 3, `blk` = max score >= 4 (thresholds from `pack.json`). `test` is the heldout split
 (measured once, then burned); `dev` is the split rules were built on. Corpus = attack payloads
 (PayloadsAllTheThings, SecLists/Intruder, fuzzdb, CSIC-derived); benign precision is reported separately.
@@ -135,36 +135,36 @@ The corpus is not shipped in this repo; the numbers below are recorded here so t
 
 | class | dev n | dev det | dev blk | test n | test det | test blk | claim |
 |---|---|---|---|---|---|---|---|
-| xss | 3408 | 76.2% | 72.6% | 3477 | 76.3% | 72.6% | claimed (see noise note) |
-| traversal | 6511 | 95.5% | 56.9% | 6616 | 95.2% | 56.0% | claimed |
-| cmdi | 1279 | 96.6% | 90.2% | 1363 | 96.0% | 90.1% | claimed |
-| sqli | 889 | 88.5% | 81.0% | 865 | 88.9% | 81.5% | claimed |
-| recon | 610 | 25.9% | 5.2% | 644 | 22.0% | 4.2% | claimed (blk low by design: probes) |
-| redirect | 105 | 70.5% | 10.5% | 102 | 70.6% | 5.9% | claimed (blk low by design) |
+| xss | 3408 | 76.3% | 72.8% | 3477 | 76.4% | 72.8% | claimed (see noise note) |
+| traversal | 6511 | 95.5% | 57.1% | 6616 | 95.2% | 56.2% | claimed |
+| cmdi | 1279 | 96.6% | 90.7% | 1363 | 96.0% | 90.5% | claimed |
+| sqli | 889 | 89.0% | 81.3% | 865 | 89.0% | 81.6% | claimed |
+| recon | 610 | 26.4% | 5.4% | 644 | 22.5% | 4.2% | claimed (blk low by design: probes) |
+| redirect | 105 | 76.2% | 18.1% | 102 | 73.5% | 15.7% | claimed (blk low by design) |
 | xxe | 52 | 71.2% | 53.8% | 54 | 79.6% | 74.1% | claimed (class_correct low, see note) |
-| codei | 43 | 100% | 9.3% | 31 | 100% | 16.1% | claimed |
+| codei | 43 | 100% | 11.6% | 31 | 100% | 16.1% | claimed |
 | ldapi | 14 | 42.9% | 35.7% | 20 | 30.0% | 20.0% | **not claimed** (n=20 borderline, changed post-measurement) |
 | fuzz | 24 | 83.3% | 4.2% | 18 | 83.3% | 5.6% | not assessable |
 | protopol | 10 | 100% | 20.0% | 16 | 100% | 0.0% | not assessable |
 | nosqli | 12 | 91.7% | 8.3% | 16 | 87.5% | 37.5% | not assessable |
-| xpathi | 5 | 80.0% | 60.0% | 14 | 50.0% | 35.7% | not assessable |
+| xpathi | 5 | 80.0% | 60.0% | 14 | 64.3% | 42.9% | not assessable |
 | graphql | 10 | 30.0% | 20.0% | 12 | 41.7% | 25.0% | not assessable |
-| jndi | 20 | 95.0% | 45.0% | 9 | 100% | 55.6% | not assessable |
+| jndi | 20 | 100% | 50.0% | 9 | 100% | 55.6% | not assessable |
 | ssti | 5 | 100% | 60.0% | 8 | 62.5% | 50.0% | not assessable |
-| crlf | 6 | 100% | 66.7% | 3 | 66.7% | 66.7% | not assessable |
+| crlf | 6 | 100% | 100% | 3 | 100% | 66.7% | not assessable |
 | csvi | 14 | 100% | 28.6% | 3 | 100% | 33.3% | not assessable |
 | upload | 3 | 100% | 100% | 1 | 100% | 0.0% | not assessable |
 | ssrf | 2 | 100% | 0.0% | 0 | - | - | not assessable |
 | deser | 2 | 100% | 50.0% | 0 | - | - | not assessable |
 
 **Claim policy.** Percentages are claimed only for classes with `test n >= 20`:
-xss, traversal, cmdi, sqli, recon, redirect, xxe, codei (aggregate det 86.0%, blk 62.6%).
+xss, traversal, cmdi, sqli, recon, redirect, xxe, codei (aggregate det 86.1%, blk 62.9%).
 The 13 remaining classes are **not assessable** (n < 20; no independent public payload source of
 sufficient size exists — fuzzdb duplicates the existing corpus 56/63, OWASP Benchmark ships no payloads,
 nuclei covers only sqli/xss/cmdi). For those, this package claims no recall number and none should be quoted.
 `class_correct` is informational for every class (it depends on class order and weight sums).
 
-**`xss` noise note.** The raw 76% is depressed by the corpus: 531 of 812 dev misses are bare HTML
+**`xss` noise note** (measured 2026-12-08 on 267 rules and not re-measured since; the raw numbers in the table are current). The raw 76% is depressed by the corpus: 531 of 812 dev misses are bare HTML
 event-handler names (`onAbort`, `onBlur`, `onLoad`) — dictionary entries, not payloads. Excluding values
 with no XSS syntax gives det 90.1% / blk 86.0% (test). The residual misses are mostly fragments
 (`</style>`, `</html>`, comments) and exotic SMIL/CSS vectors.

@@ -15,7 +15,7 @@ php artisan migrate
 php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
 ```
 
-用 `composer require rhyru9/waffle:^0.4` 锁定版本。
+用 `composer require rhyru9/waffle:^0.5` 锁定版本。
 
 <!-- 临时：malware 标记撑销后删除 -->
 > Composer 2.10+ 会拒绝被 malware 扫描器标记的版本。Waffle 将攻击特征作为检测数据随包发布。
@@ -191,7 +191,7 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 - 只检测注入特征。在 CSIC 2010（test split，9,713 个带参数攻击）上，检测召回率 28.0%，
   拦截召回率 27.0%，8,039 个正常请求 0 误报；没有注入特征的参数篡改无法检出。通过本适配器（同时检查路径、
   cookie 和 User-Agent；默认排除 `password`），在全部 12,490 个攻击上：检测 31.7%，拦截 20.8%，18,021 个正常请求 0 误报。
-- multipart body：只检查文件名，不检查文件内容。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
+- multipart body：注入规则只读取文件名；上传防护会检查内容中的可执行代码和压缩包（见“配置”中的 `upload`），但不检查注入载荷。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
 - `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
 - 名称像密码、令牌或银行卡数据的参数（`new_password`、`user[pass]`、`api_key`、`otp`、`cvv` 等）仍会检查，但在事件中保存为 `[redacted]`。
 - 使用 `database` 或 `file` 缓存时，仪表盘的请求计数采用抽样（每十个请求写一次），数值为估计；标记和拦截计数保持精确。Redis 统计每个请求。

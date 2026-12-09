@@ -54,7 +54,7 @@ Mode awal `shadow`: semua dicatat, tidak ada yang diblokir. Buka `/waf`, lalu se
 
 Service provider terdaftar otomatis dan firewall berlaku untuk semua request. Untuk route tertentu saja, set `WAFFLE_GLOBAL=false` dan pakai `Route::middleware('waffle')`.
 
-Kunci versi dengan `composer require rhyru9/waffle:^0.4`. Setelah update dan di setiap deploy, jalankan `php artisan waffle:cache`; tanpa itu request pertama memuat dan mengompilasi aturan (±160 ms).
+Kunci versi dengan `composer require rhyru9/waffle:^0.5`. Setelah update dan di setiap deploy, jalankan `php artisan waffle:cache`; tanpa itu request pertama memuat dan mengompilasi aturan (±160 ms).
 
 <!-- sementara: hapus setelah flag malware dicabut -->
 > Composer 2.10+ menolak versi yang ditandai scanner malware. Waffle memuat signature serangan sebagai data deteksi. Lihat [SECURITY.md](SECURITY.md) bila instalasi ditolak.
@@ -125,7 +125,7 @@ Perintah lain (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-passwo
 ## Batas yang diketahui
 
 - **Berbasis tanda tangan.** Parameter tampering tanpa pola injeksi (mis. `price=100` menjadi `price=1`) tidak terdeteksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall deteksi 28,0%, recall blok 27,0%, 0 false positive dari 8.039 request normal. Lewat adapter Laravel (path, cookie, dan User-Agent ikut diperiksa; `password` dikecualikan bawaan), dari seluruh 12.490 serangan termasuk yang tanpa parameter: deteksi 31,7%, blok 20,8%, 0 false positive dari 18.021 request normal.
-- **Multipart:** hanya nama file yang diperiksa, bukan isinya.
+- **File upload:** aturan injeksi hanya membaca nama file, bukan isinya. Guard upload adapter Laravel memeriksa isi file untuk hal yang bisa dijalankan server (kode PHP, PHP di dalam gambar, isi zip), bukan untuk payload injeksi.
 - **Ukuran:** nilai sampai 128 KB dipindai utuh (`limits.max_value_bytes`, anggaran 512 KB per request di `limits.max_scan_bytes`). Nilai yang lebih besar dipindai per potongan tetapi dianggap tidak terpindai utuh dan diblokir pada enforce (`limits.oversize_action`, bawaan `block`).
 - **Body mentah:** body yang tidak diurai PHP diperiksa sebagai `_raw` bila isinya teks (UTF-8 sah tanpa byte NUL), apa pun Content-Type-nya. Body biner (gambar, zip, PDF) tidak diperiksa.
 - **Hash ≠ keaslian.** Hash menjamin berkas saling cocok, bukan bahwa paket asli. Bila keaslian penting, catat sha256 `integrity.json` (manifest runtime) di pipeline rilis dan bandingkan sebelum memuat. `integrity.test.json` hanya ada di repositori.
