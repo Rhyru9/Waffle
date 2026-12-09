@@ -57,6 +57,10 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 按参数展示的命中详情、手动封禁/解封，以及设置（模式、阈值、信誉、失败策略、例外）。面板中的设置会覆盖
 `config/waffle.php`。
 
+面板时区依次取 `WAFFLE_TIMEZONE`、`APP_TIMEZONE`、`app.timezone`。较新的 Laravel 骨架在 `config/app.php` 中写死
+`'timezone' => 'UTC'`，应用因此忽略 `APP_TIMEZONE`；面板仍会使用它。数据仍按 `app.timezone` 存储。当前使用的时区
+显示在面板页脚。
+
 ## 判定方式
 
 | 步骤 | Shadow | Enforce |

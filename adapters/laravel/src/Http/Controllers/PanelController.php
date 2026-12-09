@@ -13,6 +13,7 @@ use Waffle\Laravel\Engine;
 use Waffle\Laravel\Support\BanList;
 use Waffle\Laravel\State\StateStore;
 use Waffle\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\PanelTime;
 use Waffle\Laravel\Support\Settings;
 use Waffle\Laravel\Support\Stats;
 
@@ -146,22 +147,24 @@ final class PanelController extends Controller
         }
 
         // Linimasa untuk filter aktif: per jam (<= 24 jam) atau per hari, dari waktu event (maks. 20.000 baris).
+        // Kolom ditulis dalam app.timezone; dibaca eksplisit dalam zona itu, lalu batas jam/hari diselaraskan ke zona panel.
+        $storage = new \DateTimeZone(PanelTime::storage());
+        $epoch = fn ($t): int => (new \DateTimeImmutable((string) $t, $storage))->getTimestamp();
         $from = $seconds !== null ? time() - $seconds : null;
         $times = (clone $list)->orderByDesc('id')->limit(20000)->pluck('created_at');
         if ($from === null) {
             $oldest = $times->min();
-            $from = $oldest !== null ? strtotime((string) $oldest) : time() - 7 * 86400;
+            $from = $oldest !== null ? $epoch($oldest) : time() - 7 * 86400;
             $from = max($from, time() - 60 * 86400);
         }
         $span = time() - $from;
         $bucket = $span <= 3600 ? 300 : ($span <= 2 * 86400 ? 3600 : 86400);
-        $tz = new \DateTimeZone((string) config('app.timezone', 'UTC'));
-        $offset = $tz->getOffset(new \DateTimeImmutable('now', $tz));
+        $offset = PanelTime::offset();
         $start = intdiv($from + $offset, $bucket) * $bucket - $offset;
         $nBuckets = max(1, min(120, intdiv(time() - $start, $bucket) + 1));
         $timeline = array_fill(0, $nBuckets, 0);
         foreach ($times as $t) {
-            $i = intdiv(strtotime((string) $t) - $start, $bucket);
+            $i = intdiv($epoch($t) - $start, $bucket);
             if ($i >= 0 && $i < $nBuckets) {
                 $timeline[$i]++;
             }

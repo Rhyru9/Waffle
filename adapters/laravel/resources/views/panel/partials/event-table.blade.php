@@ -24,7 +24,7 @@
     <tbody role="rowgroup">
     @forelse ($events as $e)
       @php
-        $created = \Illuminate\Support\Carbon::parse($e->created_at)->timezone(config('app.timezone'));
+        $created = \Waffle\Laravel\Support\PanelTime::db($e->created_at);
         $spoofed = ($e->ip_source ?? null) === 'spoofed';
         $sev = $e->score >= $blockAt ? 'high' : ($e->score >= max(1, $blockAt - 1) ? 'mid' : '');
       @endphp

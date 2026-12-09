@@ -18,7 +18,7 @@
   $statusNow = array_intersect_key($filters, ['action' => 1, 'would' => 1]);
   $chips = array_diff_key($filters, ['action' => 1, 'would' => 1, 'range' => 1]);
 
-  $tz = config('app.timezone');
+  $tz = \Waffle\Laravel\Support\PanelTime::zone();
   $tl = $timeline;
   $fmtB = $tl['bucket'] >= 86400 ? 'd M' : 'H:i';
   $tlLabels = []; $tlTips = [];

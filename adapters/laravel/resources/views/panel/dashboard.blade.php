@@ -3,7 +3,7 @@
 @section('live', '1')
 @section('content')
 @php
-  $tz = config('app.timezone');
+  $tz = \Waffle\Laravel\Support\PanelTime::zone();
   $is7 = $range === '7d';
   $at = fn ($ts) => \Illuminate\Support\Carbon::createFromTimestamp($ts, $tz);
   $periodText = $ranges[$range];
@@ -19,8 +19,8 @@
   $n = fn ($v) => number_format((int) $v, 0, ',', '.');
 
   // Data grafik (dibaca app.js); tabel di bawah grafik adalah alternatif tekstual.
-  $labels = array_map(fn ($h) => $is7 ? $at($h['hour'])->translatedFormat('d M') : $at($h['hour'])->format('H:00'), $hourly);
-  $tips = array_map(fn ($h) => $at($h['hour'])->translatedFormat($is7 ? 'D d M, H:00' : 'H:00').'–'.$at($h['hour'] + 3600)->format('H:00'), $hourly);
+  $labels = array_map(fn ($h) => $is7 ? $at($h['hour'])->translatedFormat('d M') : $at($h['hour'])->format('H:i'), $hourly);
+  $tips = array_map(fn ($h) => $at($h['hour'])->translatedFormat($is7 ? 'D d M, H:i' : 'H:i').'–'.$at($h['hour'] + 3600)->format('H:i'), $hourly);
   $traffic = ['labels' => $labels, 'tips' => $tips, 'height' => 170, 'xEvery' => $is7 ? 24 : 3,
       'aria' => 'Request per jam, '.$periodText.' terakhir',
       'series' => [['name' => 'Request', 'color' => '--series-1', 'type' => 'area', 'values' => array_column($hourly, 'requests')]]];
@@ -258,7 +258,7 @@
               @if ($activeIps->has($row->ip))<span class="pill ban">di-ban</span>@endif
             </span>
             <span class="n">{{ $n($row->n) }}</span>
-            <span class="bar"><i style="--w:{{ round($row->n / $maxIp * 100, 1) }}%"></i>skor maks <span class="sev {{ $row->top >= ($waffleBlock ?? 4) ? 'high' : 'mid' }}">{{ $row->top }}</span> · {{ \Illuminate\Support\Carbon::parse($row->last)->diffForHumans() }}</span>
+            <span class="bar"><i style="--w:{{ round($row->n / $maxIp * 100, 1) }}%"></i>skor maks <span class="sev {{ $row->top >= ($waffleBlock ?? 4) ? 'high' : 'mid' }}">{{ $row->top }}</span> · {{ \Waffle\Laravel\Support\PanelTime::db($row->last)->diffForHumans() }}</span>
           </li>
         @endforeach
       </ul>

@@ -2,7 +2,7 @@
 @section('title', 'Event #'.$event->id)
 @section('content')
 @php
-  $created = \Illuminate\Support\Carbon::parse($event->created_at)->timezone(config('app.timezone'));
+  $created = \Waffle\Laravel\Support\PanelTime::db($event->created_at);
   $actionLabels = ['flag' => 'dicatat', 'block' => 'diblokir', 'ban' => 'di-ban', 'error' => 'galat mesin', 'oversize' => 'nilai terlalu besar'];
   $wouldLabels = ['block' => 'diblokir', 'ban' => 'di-ban'];
   $wouldVerbs = ['block' => 'memblokir', 'ban' => 'mem-ban'];
@@ -132,7 +132,7 @@
       @endif
       <p class="small">Reputasi saat ini: <b>{{ number_format($reputation, 1) }}</b> poin.</p>
       @if ($ban)
-        <p><span class="pill ban">di-ban</span> {{ $ban['expires_at'] ? 'sampai '.\Illuminate\Support\Carbon::createFromTimestamp($ban['expires_at'], config('app.timezone'))->translatedFormat('d M H:i') : 'permanen' }}</p>
+        <p><span class="pill ban">di-ban</span> {{ $ban['expires_at'] ? 'sampai '.\Waffle\Laravel\Support\PanelTime::ts($ban['expires_at'])->translatedFormat('d M H:i') : 'permanen' }}</p>
         <form method="post" action="{{ route('waffle.unban') }}" onsubmit="return confirm('Cabut ban untuk IP ini?')">
           @csrf
           <input type="hidden" name="ip" value="{{ $event->ip }}">

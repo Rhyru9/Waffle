@@ -4,7 +4,7 @@
 --}}
 @php
   $sourceLabels = ['auto' => 'otomatis', 'manual' => 'manual'];
-  $tz = config('app.timezone');
+  $pt = \Waffle\Laravel\Support\PanelTime::class;
 @endphp
 <div class="table-wrap">
   <table class="tbl stack ident" role="table" @isset($tid) id="{{ $tid }}" @endisset>
@@ -23,8 +23,8 @@
     <tbody role="rowgroup">
     @forelse ($rows as $b)
       @php
-        $start = \Illuminate\Support\Carbon::parse($b->created_at)->timezone($tz);
-        $end = $b->expires_at ? \Illuminate\Support\Carbon::parse($b->expires_at)->timezone($tz) : null;
+        $start = $pt::db($b->created_at);
+        $end = $pt::db($b->expires_at);
       @endphp
       <tr role="row">
         <td role="cell" data-label="IP / jaringan"><a class="mono" href="{{ route('waffle.events', ['ip' => $b->ip]) }}">{{ $b->ip }}</a><button type="button" class="copy" data-copy="{{ $b->ip }}" title="Salin">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">Salin {{ $b->ip }}</span></button></td>
@@ -34,7 +34,7 @@
         <td role="cell" class="muted" data-label="Mulai"><time datetime="{{ $start->toIso8601String() }}">{{ $start->translatedFormat('d M H:i') }}</time></td>
         <td role="cell" class="muted" data-label="Berakhir">
           @if ($b->lifted_at)
-            dicabut {{ \Illuminate\Support\Carbon::parse($b->lifted_at)->timezone($tz)->translatedFormat('d M H:i') }}
+            dicabut {{ $pt::db($b->lifted_at)->translatedFormat('d M H:i') }}
           @elseif ($end)
             <time datetime="{{ $end->toIso8601String() }}">{{ $end->translatedFormat('d M H:i') }}</time>
             @if ($actions)<span class="sub">{{ $end->diffForHumans() }}</span>@endif
