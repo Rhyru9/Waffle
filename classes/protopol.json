@@ -28,6 +28,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\bobject\\s*\\.\\s*prototype\\s*\\.\\s*\\w+\\s*=(?!=)|\\bobject\\s*\\.\\s*prototype\\s*\\["
+    },
+    {
+      "id": "protopol.proto_nested",
+      "family": "proto_nested",
+      "weight": 3,
+      "view": "n",
+      "pattern": "__pro__proto__to__|\\bconstruconstructorctor\\b|\\bprotoprototypetype\\b"
     }
   ]
 }

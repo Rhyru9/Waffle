@@ -314,7 +314,21 @@
       "family": "arg_inject",
       "weight": 3,
       "view": "x",
-      "pattern": "(?:^|\\s)-o\\s*['\"]?proxycommand\\s*=|(?:^|\\s)--(?:upload-pack|receive-pack|use-askpass|exec|checkpoint-action)\\s*="
+      "pattern": "(?:^|\\s)-o\\s*['\"]?proxycommand\\s*=|(?:^|\\s)--(?:upload-pack|receive-pack|use-askpass|exec|checkpoint-action)\\s*=|(?:^|\\s)(?:-o|--output)(?:\\s+|\\s*=\\s*)['\"]?[^\\s'\"]{1,200}\\.(?:php\\d?|phtml|phar|jspx?|aspx?)(?=\\s|$|['\"])"
+    },
+    {
+      "id": "cmdi.self_shell",
+      "family": "self_shell",
+      "weight": 3,
+      "view": "x",
+      "pattern": "(?:^|[;|&\\n`(])[^\\S\\n]*\\$0\\s+-c\\b"
+    },
+    {
+      "id": "cmdi.env_dump",
+      "family": "env_dump",
+      "weight": 3,
+      "view": "x",
+      "pattern": "(?:;|\\|\\|?|&&|&(?=env\\b)|\\n)[^\\S\\n]*(?:/usr/bin/)?(?:env|printenv)[^\\S\\n]*(?:$|[;|&`)#\\n]|>)"
     }
   ]
 }

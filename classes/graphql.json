@@ -21,6 +21,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\b\\w{1,40}\\s*:\\s*__typename\\b[\\s\\S]{0,200}?\\b\\w{1,40}\\s*:\\s*__typename\\b"
+    },
+    {
+      "id": "graphql.gql_alias_calls",
+      "family": "gql_alias_calls",
+      "weight": 2,
+      "view": "n",
+      "pattern": "(?:\\b[a-z_][a-z0-9_]{0,30}\\s*:\\s*[a-z_][a-z0-9_]{0,40}\\s*\\([^(){}]{0,200}\\)\\s*(?:\\{[^{}]{0,200}\\}\\s*)?,?\\s*){10}"
     }
   ]
 }

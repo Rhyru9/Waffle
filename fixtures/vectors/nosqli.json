@@ -84,6 +84,24 @@
     "q",
     "flushall"
    ]
+  ],
+  "nosqli.js_where": [
+   [
+    "q",
+    "1; return this.password == 'x'"
+   ],
+   [
+    "q",
+    "'; return this.pass.match(/^a/); var x='"
+   ],
+   [
+    "q",
+    "function(){return true}"
+   ],
+   [
+    "q",
+    "function() { return this.role == 'admin' }"
+   ]
   ]
  },
  "detect": [
@@ -105,6 +123,22 @@
   [
    "q",
    "module loading time"
+  ],
+  [
+   "q",
+   "please return this item"
+  ],
+  [
+   "q",
+   "Broken; return this.It's not working"
+  ],
+  [
+   "q",
+   "We updated our policy; return this.Thanks"
+  ],
+  [
+   "q",
+   "function(){ return true } is a JS snippet"
   ]
  ]
 }

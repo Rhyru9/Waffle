@@ -104,7 +104,7 @@
       "family": "json_poly",
       "weight": 3,
       "view": "n",
-      "pattern": "\\[\\s*[\"'](?:ch\\.qos\\.logback|org\\.apache|com\\.sun|org\\.springframework|com\\.zaxxer|javax|java|oracle\\.jdbc|org\\.hibernate|com\\.mchange|net\\.sf\\.ehcache|org\\.jboss)\\.[\\w.$]*[\"']\\s*,\\s*[{\\[]|[\"']py/(?:object|reduce|function|type|newobj)[\"']\\s*:"
+      "pattern": "\\[\\s*[\"'](?:ch\\.qos\\.logback|org\\.apache|com\\.sun|org\\.springframework|com\\.zaxxer|javax|java|oracle\\.jdbc|org\\.hibernate|com\\.mchange|net\\.sf\\.ehcache|org\\.jboss)\\.[\\w.$]*[\"']\\s*,\\s*[{\\[]|[\"']py/(?:object|reduce|function|type|newobj)[\"']\\s*:|[\"']__class__[\"']\\s*:\\s*[\"'](?:subprocess|os|posix|nt|builtins|commands)\\."
     },
     {
       "id": "deser.ruby_marshal",

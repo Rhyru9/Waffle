@@ -77,10 +77,6 @@
    [
     "url",
     "http://192.168.0.1/"
-   ],
-   [
-    "url",
-    "http://kubernetes.default.svc/"
    ]
   ],
   "ssrf.ssrf_metadata": [
@@ -107,6 +103,14 @@
    [
     "url",
     "http://instance-data/latest/"
+   ],
+   [
+    "url",
+    "http://kubernetes.default.svc/"
+   ],
+   [
+    "url",
+    "https://kubernetes.default/api/v1/secrets"
    ]
   ],
   "ssrf.ssrf_oast": [
@@ -125,6 +129,54 @@
    [
     "url",
     "http://abc.bxss.me/"
+   ]
+  ],
+  "ssrf.ssrf_svc_port": [
+   [
+    "url",
+    "http://192.168.1.1:22/"
+   ],
+   [
+    "url",
+    "http://127.0.0.1:6379/"
+   ]
+  ],
+  "ssrf.ssrf_unicode_host": [
+   [
+    "url",
+    "http://127\u30020\u30020\u30021/"
+   ],
+   [
+    "url",
+    "http://\u2460\u2461\u2466.\u24ea.\u24ea.\u2460/"
+   ],
+   [
+    "url",
+    "http://\uff11\uff12\uff17.\uff10.\uff10.\uff11/"
+   ],
+   [
+    "url",
+    "http://127\uff610\uff610\uff611/"
+   ],
+   [
+    "url",
+    "http://\u00b9\u00b2\u2077.\u2070.\u2070.\u00b9/admin"
+   ],
+   [
+    "url",
+    "http://\uff4c\uff4f\uff43\uff41\uff4c\uff48\uff4f\uff53\uff54/"
+   ],
+   [
+    "url",
+    "http://\u24db\u24de\u24d2\u24d0\u24db\u24d7\u24de\u24e2\u24e3:8080/"
+   ],
+   [
+    "url",
+    "http://169\u3002254\u3002169\u3002254/latest/"
+   ],
+   [
+    "url",
+    "http://user@\uff11\uff12\uff17.0.0.1/"
    ]
   ]
  },
@@ -218,6 +270,30 @@
   [
    "url",
    "https://example.com/10.0.0.1-release-notes"
+  ],
+  [
+   "url",
+   "https://example.com:8443/path"
+  ],
+  [
+   "url",
+   "http://10.1.2.3:8080/"
+  ],
+  [
+   "q",
+   "\u7b2c\uff11\uff12\uff17\u53f7\u3002"
+  ],
+  [
+   "url",
+   "https://example.jp/\uff11\uff12\uff17\u3002html"
+  ],
+  [
+   "q",
+   "\u2460 open the app \u2461 log in"
+  ],
+  [
+   "url",
+   "https://\u4f8b\u3048.jp/"
   ]
  ]
 }

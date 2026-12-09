@@ -102,6 +102,44 @@
     "q",
     "嘊嘍Set-Cookie:x=1"
    ]
+  ],
+  "crlf.lead_header": [
+   [
+    "q",
+    "%0d%0aContent-Type:text/html"
+   ],
+   [
+    "q",
+    "%0d%0aHost:evil.example"
+   ],
+   [
+    "q",
+    "\r\nX-Injected: 1"
+   ]
+  ],
+  "crlf.mail_inject": [
+   [
+    "email",
+    "a@b.example\r\nCc: x@y.example"
+   ],
+   [
+    "to",
+    "user@mail.example%0aSubject: hi"
+   ]
+  ],
+  "crlf.cr_header": [
+   [
+    "q",
+    "#\rSet-Cookie:x=1"
+   ],
+   [
+    "q",
+    "a\rLocation: http://evil.example"
+   ],
+   [
+    "q",
+    "%0dSet-Cookie:x=1"
+   ]
   ]
  },
  "detect": [
@@ -171,6 +209,26 @@
   [
    "q",
    "Thanks!\nLink: <https://docs.example/a>"
+  ],
+  [
+   "q",
+   "\nNote: see attached"
+  ],
+  [
+   "email",
+   "me@site.example\nThanks for the help"
+  ],
+  [
+   "q",
+   "me@site.example\nSubject: hello"
+  ],
+  [
+   "q",
+   "first\rsecond line"
+  ],
+  [
+   "q",
+   "Line one\r\nSecond line"
   ]
  ]
 }

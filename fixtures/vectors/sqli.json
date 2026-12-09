@@ -756,6 +756,26 @@
     "q",
     "1 AND CHAR(97,100)=CHAR(97,100)"
    ]
+  ],
+  "sqli.quote_eq_quote": [
+   [
+    "q",
+    "'=''or'"
+   ],
+   [
+    "q",
+    "x'=''OR'"
+   ]
+  ],
+  "sqli.taut_func_cmp": [
+   [
+    "q",
+    "1 OR current_user LIKE 'root%'"
+   ],
+   [
+    "q",
+    "1 and database()='shop'"
+   ]
   ]
  },
  "detect": [
@@ -893,6 +913,10 @@
   [
    "q",
    "color 0x1f and 0x2f"
+  ],
+  [
+   "q",
+   "ask the current user or admin"
   ]
  ]
 }
