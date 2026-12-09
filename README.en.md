@@ -54,7 +54,7 @@ The initial mode is `shadow`: everything is recorded, nothing is blocked. Open `
 
 The service provider registers automatically and the firewall applies to every request. For selected routes only, set `WAFFLE_GLOBAL=false` and use `Route::middleware('waffle')`.
 
-Pin a version with `composer require rhyru9/waffle:^0.3`. After an update and on every deploy, run `php artisan waffle:cache`; without it the first request loads and compiles the rules (~160 ms).
+Pin a version with `composer require rhyru9/waffle:^0.4`. After an update and on every deploy, run `php artisan waffle:cache`; without it the first request loads and compiles the rules (~160 ms).
 
 <!-- temporary: remove once the malware flag is cleared -->
 > Composer 2.10+ refuses versions flagged by malware scanners. Waffle ships attack signatures as detection data. See [SECURITY.md](SECURITY.md) if installation is refused.

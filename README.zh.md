@@ -54,7 +54,7 @@ WAFFLE_TRUSTED_PROXIES=127.0.0.1,::1
 
 Service provider 会自动注册，防火墙对所有请求生效。若只想用于部分路由，设置 `WAFFLE_GLOBAL=false` 并使用 `Route::middleware('waffle')`。
 
-锁定版本：`composer require rhyru9/waffle:^0.3`。更新后以及每次部署时都要运行 `php artisan waffle:cache`；否则第一个请求会加载并编译规则（约 160 ms）。
+锁定版本：`composer require rhyru9/waffle:^0.4`。更新后以及每次部署时都要运行 `php artisan waffle:cache`；否则第一个请求会加载并编译规则（约 160 ms）。
 
 <!-- 临时：malware 标记撤销后删除 -->
 > Composer 2.10+ 会拒绝被 malware 扫描器标记的版本。Waffle 将攻击特征作为检测数据随包发布。若安装被拒绝，请参阅 [SECURITY.md](SECURITY.md)。
