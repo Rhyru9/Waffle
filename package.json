@@ -1,6 +1,6 @@
 {
   "name": "@waffle/rules",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Aturan deteksi parameter untuk Waffle (PHP dan JavaScript).",
   "license": "MIT",
