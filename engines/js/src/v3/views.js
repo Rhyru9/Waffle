@@ -5,6 +5,8 @@
 //   s  normSql(value)  SQL/C-like normalisation (core + plain comment strip). Only rules that target a
 //                      language where /*...*/ is a real comment (sqli, codei) may use it. Every other class
 //                      reads n/h/j, which never delete attacker-controlled text (see norm.js).
+//   s2 normSqlMoved(value), or null: s with line comments moved to the end. Not a view of its own: a rule of view s
+//                      also matches when it matches s2 (score.js). Built only when the value has a line comment.
 // Two v3 behaviours are reproduced on purpose (see README "Sama dengan v3"):
 //   * classify_kv(param, value) is classify(param + "\x1f" + value) and score_classes splits that string at the
 //     FIRST "\x1f", so a parameter name containing "\x1f" moves the key/value boundary;
@@ -15,7 +17,7 @@
 import { pyLower } from "../py/lower.js";
 import { pyStrip } from "../py/strip.js";
 import { unescapeHtml } from "../py/html.js";
-import { norm, normSql } from "./norm.js";
+import { norm, sqlViews } from "./norm.js";
 import { unwrap } from "./unwrap.js";
 
 export const SEP = "\x1f";
@@ -38,6 +40,7 @@ export function buildViews(param, value, redirectKey) {
   }
   const k = key === null ? null : norm(key);
   const n = norm(raw);
+  const sql = sqlViews(raw);
   return {
     r: pyLower(raw),
     n,
@@ -45,6 +48,7 @@ export function buildViews(param, value, redirectKey) {
     j: n.includes("${") ? unwrap(n) : n,
     k,
     g: k !== null && redirectKey.test(pyStrip(k)) ? n : null,
-    s: normSql(raw),
+    s: sql.s,
+    s2: sql.s2,
   };
 }

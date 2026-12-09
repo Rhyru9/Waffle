@@ -20,7 +20,7 @@
       "family": "php_serial",
       "weight": 3,
       "view": "n",
-      "pattern": "\\bo:\\d+:\"[\\w\\\\]+\":\\d+:\\{"
+      "pattern": "\\bo:[+ ]?\\d+:\"[\\w\\\\]+\":[+ ]?\\d+:\\{"
     },
     {
       "id": "deser.php_array",
@@ -90,7 +90,7 @@
       "family": "php_custom",
       "weight": 3,
       "view": "n",
-      "pattern": "\\bc:\\d+:\"[\\w\\\\]+\":\\d+:\\{"
+      "pattern": "\\bc:[+ ]?\\d+:\"[\\w\\\\]+\":[+ ]?\\d+:\\{"
     }
   ]
 }

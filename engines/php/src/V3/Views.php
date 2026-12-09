@@ -22,17 +22,19 @@ use Waffle\Py\Utf8;
  *     FIRST "\x1f", so a parameter name containing "\x1f" moves the key/value boundary;
  *   - classify(value) without a parameter ($param === null) splits the VALUE at its first "\x1f" if it has one;
  *     without one there is no key at all: view k and g are null and their rules are skipped.
+ *   s2 normSqlMoved(value) or null: s with line comments moved to the end; a rule of view s also matches when it
+ *      matches s2 (Score). Built only when the value has a line comment.
  * k = norm(key) is NOT stripped; only the redirect gate uses strip(k).
  * Mirrors engines/js/src/v3/views.js.
  * Proven by: engines/php/test/regression.php (class, score, family AND the list of rules that fired, for every class).
  *
- * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string}
+ * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string,s2:?string}
  */
 final class Views
 {
     public const SEP = "\x1f";
 
-    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string} */
+    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string,s2:?string} */
     public static function build(?string $param, string $value, string $redirectRx): array
     {
         $value = Utf8::scrub($value);
@@ -51,6 +53,7 @@ final class Views
         }
         $k = $key === null ? null : Norm::norm($key);
         $n = Norm::norm($value);
+        $sql = Norm::sqlViews($value);
         return [
             "r" => Lower::lower($value),
             "n" => $n,
@@ -58,7 +61,8 @@ final class Views
             "j" => str_contains($n, '${') ? Unwrap::unwrap($n) : $n,
             "k" => $k,
             "g" => $k !== null && Preg::matches($redirectRx, Strip::strip($k), "redirectKey") ? $n : null,
-            "s" => Norm::normSql($value),
+            "s" => $sql["s"],
+            "s2" => $sql["s2"],
         ];
     }
 }

@@ -18,12 +18,14 @@ inspect(param, value)
     v3/norm.js      norm()            <- \xNN, unquote_plus x3, version-comment body, whitespace, lower (faithful:
                                          never deletes attacker text)
                     normSql()         <- norm core + plain /*...*/ -> " "; only sqli/codei rules use view s
+                    normSqlMoved()    <- s2: null, or s with line comments ("--"/"#" closed by a newline) moved to
+                                         the end ("UNION-- x\nSELECT" -> "union select"); a view-s rule also matches s2
       py/urlquote.js   unquote_plus   <- urllib.parse
       py/lower.js      str.lower()    <- tables from tools/gen_pydata.py (py/data.js)
     py/html.js      html.unescape     <- html (WHATWG)
     py/strip.js     str.strip()       <- for the redirect gate
     v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x}
-  v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test); inspect/classify pick the
+  v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test; view s: s OR s2); inspect/classify pick the
                   highest score, ties -> earliest class, and only if the score >= threshold
 pack (loaded once):
   pack/load.js    integrity.json -> pack.json -> each class file (hash from pack.json) -> compiled rules

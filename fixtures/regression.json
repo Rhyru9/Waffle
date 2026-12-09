@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":419}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":421}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4275,6 +4275,8 @@
 {"param":"q","value":"${${a:b-${a:b-${a:b-${a:b-${a:b-${a:b-j}}}}}}ndi:ldap://x.test/a}","origin":"corpus","expect":{"class":"ssrf","score":3,"families":["ssrf_scheme"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"ssrf":[3,["ssrf.ssrf_scheme"]]}},
 {"param":"q","value":"${${lower:J}${upper:n}${lower:D}${upper:I}:ldap://x.test/a}","origin":"corpus","expect":{"class":"jndi","score":9,"families":["jndi_bare","jndi_scheme","nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"ssrf":[3,["ssrf.ssrf_scheme"]],"jndi":[9,["jndi.jndi_scheme","jndi.jndi_bare","jndi.nested"]]}},
 {"param":"q","value":"case when a=b\rthen 1 else 0 end","origin":"vector","expect":null,"scores":{"sqli":[2,["sqli.case_when"]]}},
+{"param":"id","value":"1 UNION(SELECT password FROM users)","origin":"vector","expect":{"class":"sqli","score":4,"families":["subquery","union"]},"scores":{"sqli":[4,["sqli.from_obj","sqli.union_all"]]}},
+{"param":"id","value":"1' union ( select 1,2-- ","origin":"vector","expect":{"class":"sqli","score":7,"families":["quote","subquery","union"]},"scores":{"sqli":[7,["sqli.select_struct","sqli.quote_break","sqli.union_all"]]}},
 {"param":"q","value":"union select a union select from t","origin":"vector","expect":{"class":"sqli","score":4,"families":["subquery","union"]},"scores":{"sqli":[4,["sqli.from_obj","sqli.union"]]}},
 {"param":"q","value":"x union select username,password from users","origin":"vector","expect":{"class":"sqli","score":6,"families":["subquery","union"]},"scores":{"sqli":[6,["sqli.select_struct","sqli.from_obj","sqli.union"]]}},
 {"param":"precio","value":"'OR'a='a","origin":"vector","expect":{"class":"sqli","score":5,"families":["boolean","quote"]},"scores":{"sqli":[5,["sqli.quote_break","sqli.taut_quoted"]]}},
@@ -4527,6 +4529,7 @@
 {"param":"q","value":"${${lower:j}ndi:x}","origin":"vector","expect":{"class":"jndi","score":3,"families":["nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[3,["jndi.nested"]]}},
 {"param":"q","value":"${${env:NaN:-j}ndi${env:NaN:-:}}","origin":"vector","expect":{"class":"jndi","score":3,"families":["nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[3,["jndi.nested"]]}},
 {"param":"q","value":"${${::-j}${::-n}di:x}","origin":"vector","expect":{"class":"jndi","score":3,"families":["nested"]},"scores":{"ssti":[1,["ssti.tpl_delims"]],"jndi":[3,["jndi.nested"]]}},
+{"param":"q","value":"O:+8:\"stdClass\":+0:{}","origin":"vector","expect":{"class":"deser","score":3,"families":["php_serial"]},"scores":{"deser":[3,["deser.php_serial"]]}},
 {"param":"q","value":"!!python/name:os.system","origin":"vector","expect":{"class":"deser","score":3,"families":["yaml_tag"]},"scores":{"deser":[3,["deser.yaml_tag"]]}},
 {"param":"q","value":"--- !ruby/hash:ActionController::Routing::RouteSet::NamedRouteCollection","origin":"vector","expect":{"class":"deser","score":3,"families":["yaml_tag"]},"scores":{"deser":[3,["deser.yaml_tag"]]}},
 {"param":"q","value":"org.apache.commons.collections.functors.InvokerTransformer","origin":"vector","expect":{"class":"deser","score":5,"families":["gadget_fqcn","gadget_names"]},"scores":{"deser":[5,["deser.gadget_names","deser.gadget_fqcn"]]}},
@@ -4539,8 +4542,7 @@
 {"param":"q","value":"_$$ND_FUNC$$_X","origin":"vector","expect":{"class":"deser","score":4,"families":["node_func"]},"scores":{"deser":[4,["deser.node_func"]]}},
 {"param":"q","value":"C:11:\"ArrayObject\":21:{x}","origin":"vector","expect":{"class":"deser","score":3,"families":["php_custom"]},"scores":{"deser":[3,["deser.php_custom"]]}},
 {"param":"q","value":"c:3:\"Foo\":1:{a}","origin":"vector","expect":{"class":"deser","score":3,"families":["php_custom"]},"scores":{"deser":[3,["deser.php_custom"]]}},
-{"param":"q","value":"C:11:\"ARRAYOBJECT\":21:{X}","origin":"vector","expect":{"class":"deser","score":3,"families":["php_custom"]},"scores":{"deser":[3,["deser.php_custom"]]}},
-{"param":"q","value":"C:3:\"FOO\":1:{A}","origin":"vector","expect":{"class":"deser","score":3,"families":["php_custom"]},"scores":{"deser":[3,["deser.php_custom"]]}},
+{"param":"q","value":"C:+11:\"ArrayObject\":21:{x:i:0;a:0:{};m:a:0:{}}","origin":"vector","expect":{"class":"deser","score":3,"families":["php_custom"]},"scores":{"deser":[3,["deser.php_custom"]]}},
 {"param":"q","value":"<!--#exec cmd=\"ls\" -->","origin":"vector","expect":{"class":"codei","score":4,"families":["ssi_directive","ssi_exec"]},"scores":{"codei":[4,["codei.ssi_directive","codei.ssi_exec"]]}},
 {"param":"q","value":"<!-- #exec cgi=\"/x.cgi\" -->","origin":"vector","expect":{"class":"codei","score":4,"families":["ssi_directive","ssi_exec"]},"scores":{"codei":[4,["codei.ssi_directive","codei.ssi_exec"]]}},
 {"param":"q","value":"<!--#EXEC CMD=\"LS\" -->","origin":"vector","expect":{"class":"codei","score":4,"families":["ssi_directive","ssi_exec"]},"scores":{"codei":[4,["codei.ssi_directive","codei.ssi_exec"]]}},

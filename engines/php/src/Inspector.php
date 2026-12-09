@@ -79,6 +79,12 @@ final class Inspector
         return Norm::normSql($value);
     }
 
+    /** The second SQL text (line comments moved to the end), or null when the value has none. */
+    public static function normSqlMoved(string $value): ?string
+    {
+        return Norm::normSqlMoved($value);
+    }
+
     public static function unescapeHtml(string $value): string
     {
         return Html::unescape($value);

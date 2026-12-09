@@ -18,6 +18,10 @@ use Waffle\Py\Utf8;
  *                   where slash-star is a real comment (SQL, C-like code) may use it. The shared `n` view must
  *                   never delete attacker-controlled text: a payload hidden in a comment is invisible to every
  *                   rule that reads a comment-stripped view, while the sink behind the app may still run it.
+ *   sql2 (normSqlMoved): null unless the text has a line comment ("--" or "#" closed by a newline); otherwise the
+ *                   sql text with those comments moved to the end (moveLineComments). A rule of view s matches if it
+ *                   matches s OR this text (Views, Score): additive, so no rule loses a match and ^/$ keep their
+ *                   meaning. "#" is not a comment in OGNL, Ruby or PostgreSQL (XOR), "--" is decrement in PHP.
  * Mirrors engines/js/src/v3/norm.js.
  * Proven by: tools/check_pytables.py (norm/norm_sql jobs vs tools/engine_norm.py) and
  * engines/php/test/regression.php (the answers recorded from the JS engine).
@@ -32,9 +36,22 @@ final class Norm
     /** SQL/C-like normalisation: core + plain comment strip. Identical to the old single norm(). */
     public static function normSql(string $value): string
     {
+        return self::sqlViews($value)["s"];
+    }
+
+    /** The second SQL text (see the header), or null when the value has no line comment closed by a newline. */
+    public static function normSqlMoved(string $value): ?string
+    {
+        return self::sqlViews($value)["s2"];
+    }
+
+    /** @return array{s:string,s2:?string} both SQL texts from one decode (Views builds them together) */
+    public static function sqlViews(string $value): array
+    {
         $value = self::stripVersionComments(self::decode($value));
-        $value = Preg::req(preg_replace("/\/\*.*?\*\//s", " ", $value), "norm:comment");
-        return self::finish($value);
+        $base = Preg::req(preg_replace("/\/\*.*?\*\//s", " ", $value), "norm:comment");
+        $moved = self::moveLineComments($base);
+        return ["s" => self::finish($base), "s2" => $moved === null ? null : self::finish($moved)];
     }
 
     private static function decode(string $value): string
@@ -57,6 +74,45 @@ final class Norm
     private static function finish(string $value): string
     {
         return Lower::lower(Preg::req(preg_replace("/[ \t\r\f\v]+/", " ", $value), "norm:space"));
+    }
+
+    /**
+     * null when $s has no line comment closed by a newline; otherwise $s with each line comment ("--" or "#" up to and
+     * including the next "\n") replaced by " ", followed by the comment texts (without the opener: s keeps "--" and "#" for
+     * the rules that look for them), each after "\n".
+     * A comment without a closing newline stays. Linear (each opener position is remembered). Cuts only at the ASCII
+     * bytes "-", "#", "\n", so byte offsets are safe in UTF-8. Mirrors moveLineComments() in engines/js/src/v3/norm.js
+     * and move_line_comments() in tools/engine_norm.py.
+     */
+    public static function moveLineComments(string $s): ?string
+    {
+        $out = "";
+        $moved = [];
+        $i = 0;
+        $dash = strpos($s, "--");
+        $hash = strpos($s, "#");
+        for (;;) {
+            if ($dash !== false && $dash < $i) {
+                $dash = strpos($s, "--", $i);
+            }
+            if ($hash !== false && $hash < $i) {
+                $hash = strpos($s, "#", $i);
+            }
+            $open = $dash === false ? $hash : ($hash === false ? $dash : min($dash, $hash));
+            if ($open === false) {
+                break;
+            }
+            $body = $open + ($open === $dash ? 2 : 1);
+            $end = strpos($s, "\n", $body);
+            if ($end === false) {
+                break;
+            }
+            $out .= substr($s, $i, $open - $i) . " ";
+            $moved[] = substr($s, $body, $end - $body);
+            $i = $end + 1;
+        }
+        $out .= substr($s, $i);
+        return $moved === [] ? null : $out . "\n" . implode("\n", $moved);
     }
 
     /**
