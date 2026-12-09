@@ -85,6 +85,12 @@ final class Inspector
         return Norm::normSqlMoved($value);
     }
 
+    /** The second shell text of view x for a raw value (normShell(norm(value))), or null when it equals n. */
+    public static function normShell(string $value): ?string
+    {
+        return Norm::normShell(Norm::norm($value));
+    }
+
     public static function unescapeHtml(string $value): string
     {
         return Html::unescape($value);

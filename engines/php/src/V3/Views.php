@@ -24,17 +24,19 @@ use Waffle\Py\Utf8;
  *     without one there is no key at all: view k and g are null and their rules are skipped.
  *   s2 normSqlMoved(value) or null: s with line comments moved to the end; a rule of view s also matches when it
  *      matches s2 (Score). Built only when the value has a line comment.
+ *   x  n, for rules that target a POSIX shell (cmdi). x2 = normShell(n) or null: n without the quotes, backslashes,
+ *      empty expansions and brace lists a shell drops (Norm). A rule of view x also matches when it matches x2 (Score).
  * k = norm(key) is NOT stripped; only the redirect gate uses strip(k).
  * Mirrors engines/js/src/v3/views.js.
  * Proven by: engines/php/test/regression.php (class, score, family AND the list of rules that fired, for every class).
  *
- * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string,s2:?string}
+ * @phpstan-type Views array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string,s2:?string,x:string,x2:?string}
  */
 final class Views
 {
     public const SEP = "\x1f";
 
-    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string,s2:?string} */
+    /** @return array{r:string,n:string,h:string,j:string,k:?string,g:?string,s:string,s2:?string,x:string,x2:?string} */
     public static function build(?string $param, string $value, string $redirectRx): array
     {
         $value = Utf8::scrub($value);
@@ -63,6 +65,8 @@ final class Views
             "g" => $k !== null && Preg::matches($redirectRx, Strip::strip($k), "redirectKey") ? $n : null,
             "s" => $sql["s"],
             "s2" => $sql["s2"],
+            "x" => $n,
+            "x2" => Norm::normShell($n),
         ];
     }
 }

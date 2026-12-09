@@ -49,9 +49,10 @@
               "j",
               "k",
               "g",
-              "s"
+              "s",
+              "x"
             ],
-            "description": "r raw-lower, n normalised (faithful, no comment deletion), h html-decoded, j jndi/lookup-resolved, k key, g redirect-gated value, s SQL/C-like normalised (n + plain comment strip; only sqli/codei)"
+            "description": "r raw-lower, n normalised (faithful, no comment deletion), h html-decoded, j jndi/lookup-resolved, k key, g redirect-gated value, s SQL/C-like normalised (n + plain comment strip; only sqli/codei), x n, also matched on n without the quotes, backslashes, empty expansions and brace lists a POSIX shell drops (only cmdi)"
           },
           "pattern": {
             "type": "string",

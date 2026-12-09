@@ -46,9 +46,10 @@ final class Score
                         continue;
                     }
                 }
-                // View s has a second text when the value has line comments (Views): either one may match.
+                // Views s and x have a second text (Views): either one may match.
                 if (!Preg::matches($rule["rx"], $text, $rule["id"])
-                    && !($rule["view"] === "s" && $views["s2"] !== null && Preg::matches($rule["rx"], $views["s2"], $rule["id"]))) {
+                    && !($rule["view"] === "s" && $views["s2"] !== null && Preg::matches($rule["rx"], $views["s2"], $rule["id"]))
+                    && !($rule["view"] === "x" && $views["x2"] !== null && Preg::matches($rule["rx"], $views["x2"], $rule["id"]))) {
                     continue;
                 }
                 $score += $rule["weight"];

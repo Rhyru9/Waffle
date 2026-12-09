@@ -54,6 +54,43 @@ final class Norm
         return ["s" => self::finish($base), "s2" => $moved === null ? null : self::finish($moved)];
     }
 
+    /**
+     * The second shell text of view x: null, or $n with the characters a POSIX shell drops when it builds a word.
+     * Input is n (decoded, lower-cased); every class is ASCII, so the bytes here, the UTF-16 units in JS and the
+     * code points in Python give the same text. Steps and order: see normShell() in engines/js/src/v3/norm.js and
+     * norm_shell() in tools/engine_norm.py. A rule of view x matches if it matches n OR this text (Views, Score).
+     */
+    public static function normShell(string $n): ?string
+    {
+        if (preg_match('/[\'"\\\\${]/', $n) !== 1) {
+            return null;
+        }
+        $s = Preg::req(preg_replace_callback(
+            '/\$\'((?:[^\'\\\\]|\\\\[\s\S])*)\'/',
+            static fn (array $m): string => Preg::req(preg_replace_callback(
+                '/\\\\(?:([0-7]{1,3})|x([0-9a-f]{1,2}))/',
+                static function (array $e): string {
+                    $c = ($e[1] ?? '') !== '' ? (int) octdec($e[1]) : (int) hexdec($e[2]);
+                    return $c < 128 ? chr($c) : $e[0];
+                },
+                $m[1]
+            ), "shell:ansi-body"),
+            $n
+        ), "shell:ansi");
+        $s = Preg::req(preg_replace('/\$\{[a-z_][a-z0-9_]*:0:0\}/', '', $s), "shell:slice");
+        $s = Preg::req(preg_replace('/\$[@*1-9]|\$\{[@*]\}/', '', $s), "shell:positional");
+        $s = Preg::req(preg_replace('/\$\{ifs\}|\$ifs(?![a-z0-9_])/', ' ', $s), "shell:ifs");
+        $s = Preg::req(preg_replace('/(?<!\\\\)(?:\'\'|"")/', '', $s), "shell:empty-quotes");
+        $s = Preg::req(preg_replace('/(?<=[a-z0-9_])[\'"](?=[a-z0-9_])/', '', $s), "shell:inner-quote");
+        $s = Preg::req(preg_replace('/\\\\(?=[a-z0-9\/])/', '', $s), "shell:backslash");
+        $s = Preg::req(preg_replace_callback(
+            '/\{([a-z][a-z0-9_\/.\-]*),([^{}]*)\}/',
+            static fn (array $m): string => $m[1] . ($m[2] !== '' ? ' ' . str_replace(',', ' ', $m[2]) : ''),
+            $s
+        ), "shell:brace");
+        return $s === $n ? null : $s;
+    }
+
     private static function decode(string $value): string
     {
         $value = Utf8::scrub($value);

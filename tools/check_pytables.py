@@ -39,6 +39,7 @@ sys.path.append(str(WAFFLE / "tools"))
 from engine_norm import norm as py_norm  # noqa: E402
 from engine_norm import norm_sql as py_norm_sql  # noqa: E402
 from engine_norm import norm_sql_moved as py_norm_sql_moved  # noqa: E402
+from engine_norm import norm_shell as py_norm_shell  # noqa: E402
 ENGINES = {
     "js": ["node", str(WAFFLE / "engines/js/probe/pyprobe.mjs")],
     "php": ["php", str(WAFFLE / "engines/php/probe/pyprobe.php")],
@@ -130,6 +131,20 @@ PCT_SAMPLE = [0x00, 0x25, 0x2B, 0x2F, 0x2A, 0x41, 0x61, 0x7F, 0x80, 0x8F, 0x90, 
 def pct(byte: int, rnd: random.Random | None = None) -> str:
     text = f"%{byte:02x}"
     return text.upper() if rnd and rnd.random() < 0.5 else text
+
+
+def shell_cases() -> list[str]:
+    """Strings built from the pieces normShell() rewrites, with non-ASCII and escape neighbours around them."""
+    rnd = random.Random(29)
+    pieces = ["$'", "'", '"', "\\", "\\1", "\\151", "\\x69", "\\x", "\\777", "\\xff", "$", "${", "}", "{", ",", "@", "*", "1",
+              "9", "0", ":0:0", "ifs", "IFS", "$@", "$*", "${@}", "${IFS}", "$IFS", "$IFS$9", "{id,}", "{cat,/etc/passwd}", "i", "d",
+              "a", "_", "/", "-", ".", " ", ";", "\u00e9", "\u20ac", "\U0001f600", "%27", "%5c", "\\'", "''", '""', "\n"]
+    pieces = [p.encode().decode("unicode_escape") if "\\u" in p or "\\U" in p or p == "\\n" else p for p in pieces]
+    cases = ["x;i''d", 'x;i""d', "x;\\i\\d", "x;i$@d", "x;{id,}", "x;$'\\x69\\x64'", "x;$'\\151\\144'", "x;i${IFS:0:0}d",
+             "x;cat${IFS}/etc/passwd", "w'h'o'am'i", "don't stop", "c:\\windows\\system32", "$'unterminated", "{a,{b,c}}"]
+    for _ in range(40000):
+        cases.append("".join(rnd.choice(pieces) for _ in range(rnd.randint(1, 12))))
+    return cases
 
 
 def norm_cases(quick: bool) -> list[str]:
@@ -283,6 +298,8 @@ def main() -> int:
     want_norm = [py_norm(x) for x in norms]
     want_norm_sql = [py_norm_sql(x) for x in norms]
     want_norm_sql_moved = [py_norm_sql_moved(x) for x in norms]
+    shells = norms + shell_cases()
+    want_norm_shell = [py_norm_shell(py_norm(x)) for x in shells]
     every = code_points()
     context = context_strings()
     want_lower = [x.lower() for x in lower]
@@ -322,6 +339,10 @@ def main() -> int:
         if got is None:
             return 2
         failures += compare("norm_sql_moved", name, norms, want_norm_sql_moved, got)
+        got = run_list(name, "norm_shell", shells)
+        if got is None:
+            return 2
+        failures += compare("norm_shell", name, shells, want_norm_shell, got)
         for label, patterns, strings, want in (("match/semua titik kode", SIMPLE, every, want_simple), ("match/konteks batas", CONTEXT, context, want_context)):
             have = run_match(name, patterns, strings)
             if have is None:
