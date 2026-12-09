@@ -197,6 +197,29 @@ if ($response->getStatusCode() !== 429 || $response->headers->get('Retry-After')
     $fail('rate limit: Retry-After dari pengaturan panel', 'HTTP '.$response->getStatusCode().', Retry-After '.var_export($response->headers->get('Retry-After'), true));
 }
 
+// --- zona waktu panel: data ditulis dalam app.timezone (UTC di sini), panel menampilkan waffle.panel.timezone.
+// Skeleton Laravel terbaru mengunci app.timezone = 'UTC', jadi APP_TIMEZONE hanya sampai ke panel lewat opsi ini.
+Illuminate\Support\Facades\Gate::define('viewWaffle', fn ($user = null) => true);
+$settings->setMany(['mode' => 'shadow', 'rate_limit.enabled' => false]);
+$eventId = $db->table('waffle_events')->insertGetId([
+    'created_at' => '2026-01-02 03:04:05', 'ip' => '198.18.9.9', 'method' => 'GET', 'path' => '/tz', 'action' => 'flag',
+    'mode' => 'shadow', 'class' => 'xss', 'score' => 3, 'findings' => '[]',
+]);
+$panelTime = function (?string $zone) use ($kernel, $req, $eventId): string {
+    config(['waffle.panel.timezone' => $zone]);
+    $response = $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '127.0.0.1'], null, [], '/waf/events/'.$eventId));
+
+    return $response->getStatusCode().' '.(string) $response->getContent();
+};
+foreach ([['Asia/Jakarta', '10:04:05', 'Asia/Jakarta (UTC+07:00)'], ['Asia/Kolkata', '08:34:05', 'Asia/Kolkata (UTC+05:30)'],
+          ['Bukan/Zona', '03:04:05', 'UTC (UTC+00:00)'], [null, '03:04:05', 'UTC (UTC+00:00)']] as [$zone, $clock, $label]) {
+    $html = $panelTime($zone);
+    if (! str_starts_with($html, '200 ') || ! str_contains($html, $clock) || ! str_contains($html, $label)) {
+        $fail('panel: zona waktu '.var_export($zone, true), 'HTTP '.substr($html, 0, 3).', jam '.$clock.' '.(str_contains($html, $clock) ? 'ada' : 'tidak ada').', label '.(str_contains($html, $label) ? 'ada' : 'tidak ada'));
+    }
+}
+config(['waffle.panel.timezone' => null]);
+
 if ($failed > 0) {
     exit(1);
 }

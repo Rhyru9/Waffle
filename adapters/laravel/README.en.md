@@ -61,6 +61,10 @@ Contents: 24-hour summary (requests, flagged, blocked, active bans, hourly chart
 with filters, per-parameter finding details, manual ban/lift, and settings (mode, thresholds, reputation, failure
 policy, exclusions). Panel settings override `config/waffle.php`.
 
+The panel time zone follows `WAFFLE_TIMEZONE`, then `APP_TIMEZONE`, then `app.timezone`. Recent Laravel skeletons
+set `'timezone' => 'UTC'` in `config/app.php`, so the app ignores `APP_TIMEZONE`; the panel still uses it. Data is
+still stored in `app.timezone`. The zone in use is shown in the panel footer.
+
 ## How decisions are made
 
 | Step | Shadow | Enforce |

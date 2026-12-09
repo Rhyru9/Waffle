@@ -866,7 +866,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
       @endif
       @yield('content')
     </main>
-    <footer class="footer"><span>Waffle WAF</span><span>Panel pengelola · jangan bagikan tautannya</span></footer>
+    <footer class="footer"><span>Waffle WAF</span><span title="Zona waktu panel (waffle.panel.timezone)">@include('waffle::panel.partials.icon', ['n' => 'clock']){{ \Waffle\Laravel\Support\PanelTime::label() }}</span><span>Panel pengelola · jangan bagikan tautannya</span></footer>
   </div>
 </div>
 <nav class="tabbar" aria-label="Navigasi panel">

@@ -60,6 +60,10 @@ Isi: ringkasan 24 jam (request, ditandai, diblokir, ban aktif, grafik per jam, k
 event dengan filter, detail temuan per parameter, ban/cabut ban manual, dan pengaturan (mode, ambang, reputasi,
 kebijakan kegagalan, pengecualian). Pengaturan di panel menimpa `config/waffle.php`.
 
+Zona waktu panel mengikuti `WAFFLE_TIMEZONE`, lalu `APP_TIMEZONE`, lalu `app.timezone`. Skeleton Laravel terbaru
+menulis `'timezone' => 'UTC'` di `config/app.php`, sehingga `APP_TIMEZONE` diabaikan aplikasi; panel tetap
+memakainya. Data tetap disimpan dalam `app.timezone`. Zona yang dipakai tampil di footer panel.
+
 ## Cara memutuskan
 
 | Langkah | Shadow | Enforce |

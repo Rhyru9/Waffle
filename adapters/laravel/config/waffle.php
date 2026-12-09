@@ -135,6 +135,10 @@ return [
         'enabled' => true,
         'path' => 'waf',
         'middleware' => ['web'],
+        // Zona waktu tampilan panel. Kosong = APP_TIMEZONE, lalu app.timezone. Data tetap disimpan dalam app.timezone;
+        // opsi ini berguna karena skeleton Laravel terbaru menulis 'timezone' => 'UTC' di config/app.php sehingga
+        // APP_TIMEZONE di .env tidak dipakai aplikasi.
+        'timezone' => env('WAFFLE_TIMEZONE', env('APP_TIMEZONE')),
         // Akses diatur oleh Gate 'viewWaffle' (bawaan: hanya environment local).
         // Untuk produksi tanpa tabel user, aktifkan auth Basic berbasis .env di bawah.
         'auth' => [
