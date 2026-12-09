@@ -11,6 +11,16 @@
     "%0d%0aSet-COoKie: A=b"
    ]
   ],
+  "crlf.set_cookie": [
+   [
+    "q",
+    "%0d%0aSet-Cookie:mycookie=myvalue"
+   ],
+   [
+    "q",
+    "foo%0A%20Set-Cookie%20:%20a=b"
+   ]
+  ],
   "crlf.crlf_lo": [
    [
     "q",
@@ -113,6 +123,10 @@
   [
    "q",
    "X-Forwarded-For adalah header proxy"
+  ],
+  [
+   "q",
+   "Halo admin,\nset-cookie saya hilang setelah login"
   ]
  ]
 }

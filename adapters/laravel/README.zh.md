@@ -159,7 +159,7 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 ## 已知限制
 
 - 只检测注入特征。在 CSIC 2010（test split，9,713 个带参数攻击）上，检测召回率 28.0%，
-  拦截召回率 21.2%，8,039 个正常请求 0 误报；没有注入特征的参数篡改无法检出。
+  拦截召回率 27.0%，8,039 个正常请求 0 误报；没有注入特征的参数篡改无法检出。
 - multipart body：只检查文件名，不检查文件内容。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
 - `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
 - 应用层防火墙不能替代输入校验、参数化查询或身份认证。内置限流较粗（按 IP）；按账号/端点的限流仍由应用负责。

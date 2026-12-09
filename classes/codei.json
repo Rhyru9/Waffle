@@ -58,6 +58,13 @@
       "pattern": "<!--\\s*#\\s*exec\\s+(?:cmd|cgi)\\s*="
     },
     {
+      "id": "codei.ssi_include",
+      "family": "ssi_include",
+      "weight": 1,
+      "view": "s",
+      "pattern": "<!--\\s*#\\s*include\\s+(?:file|virtual)\\s*="
+    },
+    {
       "id": "codei.php_func",
       "family": "php_func",
       "weight": 3,

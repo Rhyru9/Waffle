@@ -168,7 +168,7 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 
 ## Known limits
 
-- Only detects injection signatures. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 21.2%, 0 false positives out of 8,039 normal requests; parameter tampering without an injection signature is not detected.
+- Only detects injection signatures. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out of 8,039 normal requests; parameter tampering without an injection signature is not detected.
 - Multipart bodies: only the file name is inspected, not the file contents. Binary bodies (`application/octet-stream`,
   `image/*`, ...) are not inspected; text bodies (XML, `text/plain`, JSON under any Content-Type) are inspected as `_raw`.
 - `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips only cookies

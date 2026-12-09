@@ -124,7 +124,7 @@ Other commands (`waffle:ban`, `waffle:unban`, `waffle:prune`, `waffle:hash-passw
 
 ## Known limitations
 
-- **Signature-based.** Parameter tampering without an injection pattern (e.g. `price=100` → `price=1`) is not detected. On CSIC 2010: 25% recall on parameterized attacks, 0 false positives.
+- **Signature-based.** Parameter tampering without an injection pattern (e.g. `price=100` → `price=1`) is not detected. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out of 8,039 normal requests.
 - **Multipart:** only the filename is inspected, not the contents.
 - **Size:** values up to 128 KB are scanned whole (`limits.max_value_bytes`, 512 KB per-request budget in `limits.max_scan_bytes`). Larger values are scanned in chunks but count as not fully scanned and are blocked in enforce mode (`limits.oversize_action`, default `block`).
 - **Raw bodies:** a body PHP does not parse is inspected as `_raw` when its content is text (valid UTF-8, no NUL byte), whatever its Content-Type. Binary bodies (images, zip, PDF) are not inspected.

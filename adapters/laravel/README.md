@@ -170,7 +170,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 ## Batas yang diketahui
 
 - Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall
-  deteksi 28,0%, recall blok 21,2%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
+  deteksi 28,0%, recall blok 27,0%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
   injeksi belum terdeteksi.
 - Body multipart: hanya nama file yang diperiksa, bukan isi file. Body biner (`application/octet-stream`, `image/*`, ...)
   tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.

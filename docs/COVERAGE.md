@@ -173,4 +173,4 @@ labelled `xxe` are actually XSS-in-XML, and XXE payloads embedding absolute path
 
 **Precision (own benign corpus, 965 clusters).** `accidental` context: 419 clusters, 0 blocked.
 `legit_syntax_field`: 546 clusters, 16 blocked (handled via `except.params`, see `EXCEPT-PARAMS.md`).
-CSIC 2010 (test split, current pack): det 28.02%, blk 21.18%, 0 FP over 8,039 normal requests.
+CSIC 2010 (test split, current pack): det 28.02%, blk 27.02%, 0 FP over 8,039 normal requests.

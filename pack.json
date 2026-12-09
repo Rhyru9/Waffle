@@ -60,7 +60,7 @@
     {
       "id": "crlf",
       "file": "classes/crlf.json",
-      "sha256": "574f1a3c455d46f66ffeeb6c004536d8fbefac815358e0c47a6b8158ab14ee8e"
+      "sha256": "985975b9a584153f605f03e5e65bbe218c40176fe98670bc6092b96f9e0ea765"
     },
     {
       "id": "jndi",
@@ -75,7 +75,7 @@
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "024c2fee7fd9556427e939580feacbf56200dd5b2f0941acc8e1538ce06719fb"
+      "sha256": "f50997a8baa95e0c027c23b438e3bc6a83ae44fb5cc312d50b0bb9820c855a48"
     },
     {
       "id": "upload",

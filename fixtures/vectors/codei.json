@@ -81,6 +81,16 @@
     "<!-- #exec cgi=\"/x.cgi\" -->"
    ]
   ],
+  "codei.ssi_include": [
+   [
+    "q",
+    "<!--#include file=\"/etc/passwd\" -->"
+   ],
+   [
+    "q",
+    "<!-- #include virtual=\"/cgi-bin/x.cgi\" -->"
+   ]
+  ],
   "codei.php_func": [
    [
     "q",
@@ -244,6 +254,14 @@
   [
    "q",
    "please execute the plan"
+  ],
+  [
+   "q",
+   "<!-- komentar HTML biasa -->"
+  ],
+  [
+   "q",
+   "#include <stdio.h> di bahasa C"
   ]
  ]
 }
