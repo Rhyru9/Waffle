@@ -70,7 +70,7 @@ policy, exclusions). Panel settings override `config/waffle.php`.
 | Score ≥ `block_threshold` (4) | recorded, "→ block" | 403 + incident number |
 | IP reputation ≥ `reputation.ban_threshold` (15) | recorded, "→ ban" | ban 10 min → 1 h → 1 day → 7 days |
 | Engine fails on a malicious value | recorded | 403 (fail-closed, `on_error`) |
-| Value > 8 KB | recorded (+1 reputation), still inspected | follows `limits.oversize_action` |
+| Value > 128 KB or past the budget | scanned in chunks, recorded as `oversize` | follows `limits.oversize_action` (default 403) |
 
 Reputation = the sum of finding scores, halving every 10 minutes (`reputation.half_life`). One small finding means
 nothing; a fast burst of attacks accumulates. A 403 response does not reveal the matching rule, only an incident number.
@@ -96,7 +96,12 @@ the direct connection (`REMOTE_ADDR`) comes from `client_ip.trusted_proxies`:
 | Docker, Kubernetes, private load balancer | `private` |
 | Behind Cloudflare | `cloudflare` (add `,private` if there is a local proxy behind it) |
 
-- Header order: `CF-Connecting-IP`, `True-Client-IP`, `X-Forwarded-For`, `Forwarded` (RFC 7239), `X-Real-IP`.
+- Header order: `CF-Connecting-IP`, `True-Client-IP`, `X-Forwarded-For`, `Forwarded` (RFC 7239).
+- `CF-Connecting-IP` and `True-Client-IP` are trusted only when the hop that delivered them is a public trusted proxy
+  (e.g. the `cloudflare` preset). Behind a local nginx alone they are ignored: nginx passes on whatever the client sent.
+- `X-Real-IP` is not read by default: nginx with `proxy_pass` and no `proxy_set_header` passes on the client's value,
+  and a spoofed address from `except.ips` skips the firewall. Send `X-Forwarded-For`; add `x-real-ip` to
+  `client_ip.headers` only if the proxy overwrites it.
 - `X-Forwarded-For` is read from the right: the rightmost entry that is not a trusted proxy is the client. Entries to
   the left are written by the client itself and are ignored. A malformed entry stops the read (no guessing further
   left).
@@ -163,7 +168,10 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 
 ## Known limits
 
-- Only detects injection signatures. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 21.2%, 0 false positives out of 8,039 normal requests; parameter tampering without an injection signature is not detected.
-- Multipart bodies: only the file name is inspected, not the file contents.
+- Only detects injection signatures. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out of 8,039 normal requests; parameter tampering without an injection signature is not detected.
+- Multipart bodies: only the file name is inspected, not the file contents. Binary bodies (`application/octet-stream`,
+  `image/*`, ...) are not inspected; text bodies (XML, `text/plain`, JSON under any Content-Type) are inspected as `_raw`.
+- `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips only cookies
+  whose content is Laravel-encrypted; other cookies with a matching name are still inspected.
 - An application firewall does not replace input validation, parameterized queries, or authentication. The built-in
   rate limit is coarse (per IP); per-account/per-endpoint limits remain the application's job.

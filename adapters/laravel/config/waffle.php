@@ -40,8 +40,13 @@ return [
     */
     'client_ip' => [
         'trusted_proxies' => array_filter(explode(',', (string) env('WAFFLE_TRUSTED_PROXIES', '127.0.0.1,::1'))),
-        // Urutan dicoba; yang pertama ada dan sah dipakai. Header satu nilai (CF-Connecting-IP) hanya dipasang CDN-nya.
-        'headers' => ['cf-connecting-ip', 'true-client-ip', 'x-forwarded-for', 'forwarded', 'x-real-ip'],
+        // Urutan dicoba; yang pertama ada dan sah dipakai. Header CDN satu nilai (CF-Connecting-IP, True-Client-IP)
+        // hanya dipercaya bila hop yang menyerahkannya adalah proxy tepercaya PUBLIK (mis. preset cloudflare); dari
+        // nginx lokal saja header itu diabaikan, karena nginx meneruskan nilai kiriman klien apa adanya.
+        // X-Real-IP tidak ada di bawaan: header satu nilai yang tidak bisa diverifikasi. nginx dengan proxy_pass tanpa
+        // proxy_set_header meneruskan nilai kiriman klien, dan IP palsu dari except.ips melewati firewall sepenuhnya.
+        // Tambahkan hanya bila proxy Anda MENIMPANYA (proxy_set_header X-Real-IP $remote_addr) dan tidak mengirim XFF.
+        'headers' => ['cf-connecting-ip', 'true-client-ip', 'x-forwarded-for', 'forwarded'],
         // IPv6: reputasi dan ban per jaringan /64 (satu pelanggan = satu /64; berganti alamat di dalamnya gratis).
         'ipv6_prefix' => 64,
     ],
@@ -68,18 +73,26 @@ return [
     // Lokasi yang diperiksa.
     'inspect' => [
         'query' => true,
-        'body' => true,      // form dan JSON (diratakan: user.name, items.0.id)
+        'body' => true,      // form dan JSON (diratakan: user.name, items.0.id); body lain non-biner (XML, teks) sebagai "_raw"
         'cookies' => true,
         'path' => true,      // segmen path, setelah decode
         'headers' => ['user-agent', 'referer', 'x-forwarded-host', 'x-original-url', 'x-rewrite-url'],
     ],
 
     'limits' => [
-        'max_value_bytes' => 8192,      // ambang "oversize": nilai lebih besar ditandai (+1 reputasi) tetapi TETAP diperiksa
-        'max_inspect_bytes' => 262144,  // di atas ini hanya awal+akhir (max_value_bytes) yang diperiksa, bukan seluruh nilai
-        'oversize_action' => 'flag',    // skip | flag (catat, +1 reputasi, tetap diperiksa) | block (hanya pada enforce)
-        'max_params' => 1000,           // parameter sisanya tidak diperiksa dan request ditandai
-        'max_depth' => 64,              // kedalaman JSON yang diratakan
+        // Nilai sampai ukuran ini dipindai UTUH (mesin linear: ±20 ms per 128 KB). Nilai lebih besar dipindai per
+        // potongan 8 KB untuk deteksi, tetapi dianggap tidak terpindai utuh (oversize): potongan tidak melihat payload
+        // yang bagian-bagiannya dipisah padding panjang.
+        'max_value_bytes' => 131072,
+        // Anggaran pindai per request untuk bagian nilai di atas 8 KB (8 KB pertama tiap nilai selalu dipindai dan
+        // tidak dihitung). Nilai yang tidak muat di anggaran dianggap oversize.
+        'max_scan_bytes' => 524288,
+        // Nilai yang tidak terpindai utuh: skip | flag (catat, +1 reputasi) | block (hanya pada enforce).
+        // Bawaan block: selain itu padding panjang cukup untuk meloloskan payload. Data shadow menunjukkan request sah
+        // yang sebesar itu; naikkan max_value_bytes/max_scan_bytes atau kecualikan route-nya sebelum enforce.
+        'oversize_action' => 'block',
+        'max_params' => 1000,        // parameter sisanya digabung menjadi satu nilai "_rest" (tetap diperiksa), request ditandai
+        'max_depth' => 64,           // kedalaman JSON yang diratakan; subtree yang lebih dalam diperiksa utuh sebagai JSON
     ],
 
     /*
@@ -91,8 +104,10 @@ return [
     'except' => [
         'ips' => [],                       // tidak pernah diperiksa atau di-ban (CIDR dan preset didukung)
         'paths' => [],                     // pola Str::is, mis. 'webhooks/*'
+        // Hanya nilai skalar yang dilewati: password[$ne]=1 (array) tetap diperiksa.
         'params' => ['password', 'password_confirmation', 'current_password', '_token', '_method'],
-        'cookies' => ['XSRF-TOKEN', '*_session', 'remember_web_*'], // nilai terenkripsi Laravel
+        // Dilewati hanya bila isinya memang terenkripsi Laravel (iv/value/mac); nama yang cocok saja tidak cukup.
+        'cookies' => ['XSRF-TOKEN', '*_session', 'remember_web_*'],
     ],
 
     'storage' => [

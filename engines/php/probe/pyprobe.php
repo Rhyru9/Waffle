@@ -31,6 +31,9 @@ if (isset($job["norm"])) {
 if (isset($job["norm_sql"])) {
     $out["norm_sql"] = array_map(static fn (string $s): string => Inspector::normSql($s), $job["norm_sql"]);
 }
+if (isset($job["norm_sql_moved"])) {
+    $out["norm_sql_moved"] = array_map(static fn (string $s): ?string => Inspector::normSqlMoved($s), $job["norm_sql_moved"]);
+}
 if (isset($job["match"])) {
     $out["match"] = [];
     foreach ($job["match"]["patterns"] as $pattern) {

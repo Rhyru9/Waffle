@@ -8,7 +8,10 @@ use Illuminate\Support\Str;
 /**
  * Mengubah request menjadi daftar (lokasi, nama, nilai) yang diperiksa satu per satu.
  * Struktur bersarang (q[a][b], JSON) diratakan menjadi nama bertitik: user.address.city, items.0.id.
- * Kunci JSON ikut diperiksa karena nama parameter masuk view mesin (mis. "__proto__", "$where").
+ * Kunci operator ("$ne", "$where") ditulis dalam kurung, user[$ne], seperti nama PHP aslinya: aturan nosqli
+ * (view k) mencocokkan "[$op" dan tidak melihat "user.$ne". Nama parameter masuk view mesin hanya sebagai kunci
+ * (gerbang aturan); kunci yang tidak berbentuk nama (mis. JSON utuh yang dikirim sebagai form, payload di nama)
+ * juga diperiksa sebagai nilai, karena aplikasi yang membaca body mentah melihatnya sebagai data.
  */
 final class Extractor
 {
@@ -16,6 +19,12 @@ final class Extractor
 
     /** @var list<array{location:string,name:string,value:string}> */
     private array $items = [];
+
+    /** Nilai di atas max_params: tidak dibuang, digabung menjadi satu nilai "_rest" yang tetap diperiksa. */
+    private array $overflow = [];
+
+    /** Bentuk nama yang wajar untuk sebuah kunci; selain ini kuncinya juga diperiksa sebagai nilai. */
+    private const PLAIN_KEY = '/^[\p{L}\p{N}_\-.:@$ ]{0,64}$/u';
 
     /** @param array<string,mixed> $settings */
     public function __construct(private array $settings)
@@ -26,6 +35,7 @@ final class Extractor
     public function extract(Request $request): array
     {
         $this->items = [];
+        $this->overflow = [];
         $this->truncated = false;
         $inspect = $this->settings['inspect'] ?? [];
         $skipParams = array_map('strtolower', $this->settings['except']['params'] ?? []);
@@ -43,15 +53,23 @@ final class Extractor
         }
         if ($inspect['body'] ?? true) {
             $body = $request->isJson() ? $this->json($request) : $request->request->all();
+            if ($body === [] && ! $request->isJson() && ($raw = $this->rawBody($request)) !== null) {
+                // XML, text/plain, GraphQL, dll.: tidak diurai PHP menjadi parameter, tetapi aplikasi tetap membacanya
+                // (getContent()). Tanpa ini XXE di body application/xml lewat begitu saja.
+                $body = ['_raw' => $raw];
+            }
             $this->walk('body', '', $body, $skipParams, 0);
             $this->walk('file', '', $request->files->all(), $skipParams, 0);
         }
         if ($inspect['cookies'] ?? true) {
             $skipCookies = $this->settings['except']['cookies'] ?? [];
             foreach ($request->cookies->all() as $name => $value) {
-                if (! Str::is($skipCookies, (string) $name)) {
-                    $this->walk('cookie', (string) $name, $value, [], 0);
+                // Pola nama saja tidak cukup: klien bebas menamai cookie "x_session". Yang dilewati hanya cookie yang
+                // namanya cocok DAN isinya memang terenkripsi Laravel (payload iv/value/mac), yang tidak bisa dipalsukan.
+                if (Str::is($skipCookies, (string) $name) && self::encrypted($value)) {
+                    continue;
                 }
+                $this->walk('cookie', (string) $name, $value, [], 0);
             }
         }
         foreach ($inspect['headers'] ?? [] as $header) {
@@ -61,7 +79,85 @@ final class Extractor
             }
         }
 
+        if ($this->overflow !== []) {
+            $this->items[] = ['location' => 'request', 'name' => '_rest', 'value' => implode("\n", $this->overflow)];
+        }
+
         return $this->items;
+    }
+
+    /**
+     * Body mentah yang tidak diurai PHP. Biner atau teks ditentukan dari ISINYA, bukan Content-Type: klien memilih
+     * Content-Type sendiri, dan $request->json()/getContent() tetap membaca JSON yang dikirim sebagai
+     * application/octet-stream. Teks = UTF-8 sah tanpa byte NUL; gambar, zip, PDF, protobuf praktis tidak pernah begitu.
+     */
+    private function rawBody(Request $request): ?string
+    {
+        $content = $request->getContent();
+        if ($content === '') {
+            return null;
+        }
+        if (! str_contains($content, "\0") && mb_check_encoding($content, 'UTF-8')) {
+            return $content;
+        }
+
+        // XML UTF-16/32 (dengan BOM atau byte NUL berselang) dibaca libxml seperti biasa; tanpa ini XXE cukup dikirim
+        // dalam UTF-16 untuk lolos sebagai "biner".
+        return self::utf16($content);
+    }
+
+    /**
+     * Teks UTF-16/UTF-32 sebagai UTF-8, atau null bila nilainya bukan itu. Dikenali dari BOM, atau dari byte NUL yang
+     * berselang (teks ASCII dalam UTF-16 tanpa BOM). Biner biasa (PNG, zip) tidak punya pola itu.
+     */
+    public static function utf16(string $value): ?string
+    {
+        if (strlen($value) < 4 || ! str_contains($value, "\0")) {
+            return null;
+        }
+        $encoding = match (true) {
+            str_starts_with($value, "\xFF\xFE\0\0") => 'UTF-32LE',
+            str_starts_with($value, "\0\0\xFE\xFF") => 'UTF-32BE',
+            str_starts_with($value, "\xFF\xFE") => 'UTF-16LE',
+            str_starts_with($value, "\xFE\xFF") => 'UTF-16BE',
+            default => null,
+        };
+        if ($encoding === null) {
+            $sample = substr($value, 0, 4096);
+            $pairs = intdiv(strlen($sample), 2);
+            $odd = $even = 0;
+            for ($i = 0; $i + 1 < strlen($sample); $i += 2) {
+                $even += $sample[$i] === "\0" ? 1 : 0;
+                $odd += $sample[$i + 1] === "\0" ? 1 : 0;
+            }
+            $encoding = match (true) {
+                $odd >= $pairs * 0.6 && $even < $pairs * 0.1 => 'UTF-16LE',
+                $even >= $pairs * 0.6 && $odd < $pairs * 0.1 => 'UTF-16BE',
+                default => null,
+            };
+        }
+        if ($encoding === null) {
+            return null;
+        }
+        if (str_starts_with($encoding, 'UTF-16') && strlen($value) % 2 !== 0) {
+            // TrimStrings Laravel (trim() PHP) membuang byte NUL di ujung: kembalikan byte tinggi yang hilang.
+            $value = $encoding === 'UTF-16LE' ? $value."\0" : "\0".$value;
+        }
+        $text = @mb_convert_encoding($value, 'UTF-8', $encoding);
+
+        return is_string($text) && mb_check_encoding($text, 'UTF-8') ? ltrim($text, "\u{FEFF}") : null;
+    }
+
+    /** Cookie terenkripsi Laravel: base64 dari JSON {iv, value, mac[, tag]}. */
+    private static function encrypted(mixed $value): bool
+    {
+        if (! is_string($value) || strlen($value) < 64) {
+            return false;
+        }
+        $json = json_decode((string) base64_decode($value, true), true);
+
+        return is_array($json) && isset($json['iv'], $json['value'], $json['mac'])
+            && is_string($json['iv']) && is_string($json['value']) && is_string($json['mac']);
     }
 
     /** @return array<string,mixed> */
@@ -84,14 +180,27 @@ final class Extractor
     private function walk(string $location, string $prefix, mixed $value, array $skip, int $depth): void
     {
         if (is_array($value)) {
-            if ($depth >= (int) ($this->settings['limits']['max_depth'] ?? 8)) {
+            if ($depth >= (int) ($this->settings['limits']['max_depth'] ?? 64)) {
+                // Lebih dalam dari max_depth: tidak diratakan lagi, tetapi seluruh sisa subtree tetap diperiksa
+                // sebagai satu nilai JSON. Dulu sisa ini dibuang begitu saja (payload di kedalaman 9 lolos).
                 $this->truncated = true;
+                $this->push($location, $prefix, (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR));
 
                 return;
             }
             foreach ($value as $key => $child) {
-                $name = $prefix === '' ? (string) $key : $prefix.'.'.$key;
-                if (in_array(strtolower((string) $key), $skip, true)) {
+                $key = (string) $key;
+                $name = match (true) {
+                    $prefix === '' => $key,
+                    str_starts_with($key, '$') => $prefix.'['.$key.']', // operator: user[$ne], bukan user.$ne
+                    default => $prefix.'.'.$key,
+                };
+                if (preg_match(self::PLAIN_KEY, $key) !== 1) {
+                    $this->push($location, $name.'#key', $key);
+                }
+                // Pengecualian (password, _token, ...) hanya untuk nilai skalar. password[$ne]=1 bukan kata sandi,
+                // itu operator NoSQL; dulu seluruh subtree di bawah kunci yang dikecualikan ikut dilewati.
+                if (! is_array($child) && in_array(strtolower($key), $skip, true)) {
                     continue;
                 }
                 $this->walk($location, $name, $child, $skip, $depth + 1);
@@ -117,11 +226,17 @@ final class Extractor
 
     private function push(string $location, string $name, string $value): void
     {
-        if (count($this->items) >= (int) ($this->settings['limits']['max_params'] ?? 200)) {
+        if (count($this->items) >= (int) ($this->settings['limits']['max_params'] ?? 1000)) {
+            // Di atas max_params: digabung ke "_rest" (satu nilai, diperiksa dalam anggaran pindai), bukan dibuang.
             $this->truncated = true;
+            $this->overflow[] = $value;
 
             return;
         }
         $this->items[] = ['location' => $location, 'name' => $name, 'value' => $value];
+        if (($text = self::utf16($value)) !== null) {
+            // Nilai parameter dalam UTF-16 (mis. XML untuk simplexml_load_string): periksa juga bentuk teksnya.
+            $this->items[] = ['location' => $location, 'name' => $name.'#utf16', 'value' => $text];
+        }
     }
 }

@@ -124,9 +124,10 @@ WAFFLE_PASSWORD_HASH='$2y$12$...'
 
 ## 已知限制
 
-- **基于特征。** 没有注入特征的参数篡改（例如把 `price=100` 改成 `price=1`）不会被检测到。在 CSIC 2010 上：带参数攻击的召回率为 25%，误报为 0。
+- **基于特征。** 没有注入特征的参数篡改（例如把 `price=100` 改成 `price=1`）不会被检测到。在 CSIC 2010（test split，9,713 个带参数攻击）上：检测召回率 28.0%，拦截召回率 27.0%，8,039 个正常请求 0 误报。
 - **Multipart：** 只检查文件名，不检查文件内容。
-- **大小：** 大于 8 KB 的值不会被完整检查（标记并 +1 点信誉）。
+- **大小：** 不超过 128 KB 的值整体扫描（`limits.max_value_bytes`，每个请求预算 512 KB，见 `limits.max_scan_bytes`）。更大的值按块扫描，但视为未完整扫描，在 enforce 模式下被拦截（`limits.oversize_action`，默认 `block`）。
+- **原始 body：** PHP 未解析的 body，只要内容是文本（合法 UTF-8 且无 NUL 字节），无论 Content-Type 如何都作为 `_raw` 检查。二进制 body（图片、zip、PDF）不检查。
 - **哈希 ≠ 真实性。** 哈希只保证文件之间相互匹配，不保证规则包是正版。若真实性重要，请在发布流水线中记录 `integrity.json`（运行时清单）的 sha256，并在加载前比对。`integrity.test.json` 只存在于仓库中。
 - **CRLF。** Windows 上 `core.autocrlf=true` 的检出会改变字节，规则包会被拒绝。`.gitattributes` 要求 `eol=lf`。
 - **PCRE 限制。** 约 100 万字符的值可能触发 `pcre.backtrack_limit`；PHP 会抛出 `RuntimeException`，而不是返回“不匹配”。请捕获并拦截或隔离。

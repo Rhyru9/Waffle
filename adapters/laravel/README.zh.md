@@ -66,7 +66,7 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 | 分数 ≥ `block_threshold`（4） | 记录，"→ block" | 403 + 事件编号 |
 | IP 信誉 ≥ `reputation.ban_threshold`（15） | 记录，"→ ban" | 封禁 10 分钟 → 1 小时 → 1 天 → 7 天 |
 | 引擎在恶意值上失败 | 记录 | 403（fail-closed，`on_error`） |
-| 值 > 8 KB | 记录（+1 信誉），仍会检查 | 按 `limits.oversize_action` 处理 |
+| 值 > 128 KB 或超出预算 | 分块扫描，记录为 `oversize` | 按 `limits.oversize_action` 处理（默认 403） |
 
 信誉 = 命中分数之和，每 10 分钟减半（`reputation.half_life`）。一次小的命中意义不大；短时间内连续攻击会快速累积。
 403 响应不会透露匹配的规则，只给出事件编号。
@@ -92,7 +92,9 @@ Waffle 自行判定 IP，不依赖 Laravel 的 `TrustProxies`。只有当直接�
 | Docker、Kubernetes、私有负载均衡 | `private` |
 | Cloudflare 之后 | `cloudflare`（若其后还有本地代理，追加 `,private`） |
 
-- Header 顺序：`CF-Connecting-IP`、`True-Client-IP`、`X-Forwarded-For`、`Forwarded`（RFC 7239）、`X-Real-IP`。
+- Header 顺序：`CF-Connecting-IP`、`True-Client-IP`、`X-Forwarded-For`、`Forwarded`（RFC 7239）。
+- 仅当交付它们的一跳是受信任的公网代理（如 `cloudflare` 预设）时，才信任 `CF-Connecting-IP` 和 `True-Client-IP`。只在本地 nginx 之后时会忽略它们：nginx 会原样转发客户端发送的值。
+- 默认不读取 `X-Real-IP`：使用 `proxy_pass` 但没有 `proxy_set_header` 的 nginx 会透传客户端的值，伪造 `except.ips` 中的地址即可绕过防火墙。请发送 `X-Forwarded-For`；仅当代理会覆盖它时，才把 `x-real-ip` 加入 `client_ip.headers`。
 - `X-Forwarded-For` 从右向左读取：最右侧且不是受信代理的条目就是客户端。左侧条目由客户端自己写入，会被忽略。
   遇到格式错误的条目会停止读取（不继续向左猜测）。
 - 来自不受信客户端的转发 header 会被忽略，事件在面板中标记为 `spoof`。攻击者无法指定别人的 IP 被封禁，也无法靠
@@ -157,6 +159,7 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 ## 已知限制
 
 - 只检测注入特征。在 CSIC 2010（test split，9,713 个带参数攻击）上，检测召回率 28.0%，
-  拦截召回率 21.2%，8,039 个正常请求 0 误报；没有注入特征的参数篡改无法检出。
-- multipart body：只检查文件名，不检查文件内容。
+  拦截召回率 27.0%，8,039 个正常请求 0 误报；没有注入特征的参数篡改无法检出。
+- multipart body：只检查文件名，不检查文件内容。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
+- `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
 - 应用层防火墙不能替代输入校验、参数化查询或身份认证。内置限流较粗（按 IP）；按账号/端点的限流仍由应用负责。

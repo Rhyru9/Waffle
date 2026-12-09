@@ -20,8 +20,37 @@
     " next ",
     "QUERY INTROSPECTIONQUERY { __SCHEMA { TYPES { NAME } } }"
    ]
+  ],
+  "graphql.gql_alias_batch": [
+   [
+    "q",
+    "a:__typename b:__typename"
+   ],
+   [
+    "q",
+    "x:__typename y:__typename"
+   ],
+   [
+    "q",
+    "a:__typename b:__typename c:__typename"
+   ]
   ]
  },
- "detect": [],
- "benign": []
+ "detect": [
+  [
+   "q",
+   "a:__typename b:__typename",
+   "graphql"
+  ]
+ ],
+ "benign": [
+  [
+   "q",
+   "query { user { __typename } }"
+  ],
+  [
+   "q",
+   "query { a: user { id } }"
+  ]
+ ]
 }

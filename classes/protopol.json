@@ -14,6 +14,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "[\"']__proto__[\"']\\s*:|[\\[.]__proto__[\\]\\.=]|__proto__\\s*[\\[.]|\\bconstructor\\b[\\s\"'.:{}\\[\\]]{0,6}\\bprototype\\b"
+    },
+    {
+      "id": "protopol.proto_accessor",
+      "family": "proto_key",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\b__(?:define|lookup)(?:getter|setter)__\\b|\\bconstructor\\s*(?:\\.|\\[\\s*['\"]?)\\s*constructor\\b"
     }
   ]
 }

@@ -21,6 +21,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "^\\s*(?:javascript|vbscript):|^\\s*data:(?!image/(?:png|jpe?g|gif|webp|bmp)(?:;|,))"
+    },
+    {
+      "id": "redirect.redir_scheme_lax",
+      "family": "redir_scheme",
+      "weight": 3,
+      "view": "g",
+      "pattern": "^\\s*https?:/(?!/)|^\\s*https?:[^/\\s\\\\]"
     }
   ]
 }

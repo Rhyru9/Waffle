@@ -25,7 +25,8 @@ export function scoreClasses(param, value, pack) {
       const text = views[rule.view];
       if (text == null) continue;
       if (rule.keyRx && !keyMatches(rule)) continue;
-      if (!rule.rx.test(text)) continue;
+      // View s has a second text when the value has line comments (views.js): either one may match.
+      if (!rule.rx.test(text) && !(rule.view === "s" && views.s2 !== null && rule.rx.test(views.s2))) continue;
       score += rule.weight;
       rules.push(rule.id);
       families.add(rule.family);

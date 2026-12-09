@@ -25,6 +25,10 @@
    [
     "q",
     "O:8\\x3a\\x22stdClass\\x22\\x3a0\\x3a{}"
+   ],
+   [
+    "q",
+    "O:+8:\"stdClass\":+0:{}"
    ]
   ],
   "deser.php_array": [
@@ -125,6 +129,10 @@
    [
     "q",
     "c:3:\"Foo\":1:{a}"
+   ],
+   [
+    "q",
+    "C:+11:\"ArrayObject\":21:{x:i:0;a:0:{};m:a:0:{}}"
    ]
   ]
  },
@@ -152,6 +160,10 @@
   [
    "q",
    "tag: yaml tips"
+  ],
+  [
+   "q",
+   "skor O:+8 lawan C:+11 di babak kedua"
   ]
  ]
 }

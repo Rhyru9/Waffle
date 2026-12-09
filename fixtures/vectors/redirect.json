@@ -38,12 +38,31 @@
     "next",
     "vbscript:msgbox(1)"
    ]
+  ],
+  "redirect.redir_scheme_lax": [
+   [
+    "url",
+    "https:evil.com"
+   ],
+   [
+    "url",
+    "http:/evil.com"
+   ],
+   [
+    "next",
+    "https:evil.example"
+   ]
   ]
  },
  "detect": [
   [
    "next",
    "//evil.test",
+   "redirect"
+  ],
+  [
+   "url",
+   "https:evil.com",
    "redirect"
   ]
  ],
@@ -59,6 +78,14 @@
   [
    "next",
    "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+  ],
+  [
+   "url",
+   "https://good.example/path"
+  ],
+  [
+   "url",
+   "/relative/path"
   ]
  ]
 }

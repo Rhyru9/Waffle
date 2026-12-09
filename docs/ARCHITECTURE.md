@@ -18,12 +18,14 @@ inspect(param, value)
     v3/norm.js      norm()            <- \xNN, unquote_plus x3, version-comment body, whitespace, lower (faithful:
                                          never deletes attacker text)
                     normSql()         <- norm core + plain /*...*/ -> " "; only sqli/codei rules use view s
+                    normSqlMoved()    <- s2: null, or s with line comments ("--"/"#" closed by a newline) moved to
+                                         the end ("UNION-- x\nSELECT" -> "union select"); a view-s rule also matches s2
       py/urlquote.js   unquote_plus   <- urllib.parse
       py/lower.js      str.lower()    <- tables from tools/gen_pydata.py (py/data.js)
     py/html.js      html.unescape     <- html (WHATWG)
     py/strip.js     str.strip()       <- for the redirect gate
     v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x}
-  v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test); inspect/classify pick the
+  v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test; view s: s OR s2); inspect/classify pick the
                   highest score, ties -> earliest class, and only if the score >= threshold
 pack (loaded once):
   pack/load.js    integrity.json -> pack.json -> each class file (hash from pack.json) -> compiled rules
@@ -138,6 +140,13 @@ Optional (Python, developers; checks the dialect layer, not the rule contents):
 
 Probes (`engines/js/probe/`, `engines/php/probe/`; JSON input via stdin): `explain` shows the rules that fired for all
 classes, `batch` compares the answers of the two engines, `rules` and `pyprobe` are used by `tools/check_*.py`.
+`php engines/php/probe/evasion.php` (no stdin) is a report, not a test: common evasions per class, scored with the
+adapter's default thresholds, listing what is only flagged (score 3 < `block_threshold` 4) or passes.
+
+The Laravel adapter is tested end to end by `adapters/laravel/test/firewall.php` (part of `composer test`; needs
+`laravel/framework` from require-dev): real requests through a minimal Laravel app in enforce mode, covering the
+bypasses that once passed (size, parameter count and depth, raw bodies, key names, `password[$ne]`, spoofed
+`CF-Connecting-IP`, look-alike session cookies), benign requests that must stay allowed, and the panel settings.
 
 ## 7. Change workflow
 

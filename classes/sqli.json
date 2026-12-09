@@ -132,7 +132,7 @@
       "family": "union",
       "weight": 3,
       "view": "s",
-      "pattern": "\\bunion\\s+(?:all|distinct)\\s+select\\b"
+      "pattern": "\\bunion(?:\\s+(?:all|distinct)\\s+|\\s*\\(\\s*)select\\b"
     },
     {
       "id": "sqli.sysvar",

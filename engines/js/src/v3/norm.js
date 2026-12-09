@@ -7,6 +7,12 @@
 //                    /*...*/ is a real comment (SQL, C-like code) may use it. The shared `n` view must never
 //                    delete attacker-controlled text: a payload hidden in /*...*/ is invisible to every rule
 //                    that reads a comment-stripped view, while the sink behind the app may still execute it.
+//   sql2  (normSqlMoved): null unless the text has a line comment ("--" or "#" closed by a newline); otherwise the
+//                    same text with each such comment replaced by " " and its text appended at the
+//                    end. "1 UNION-- x\nSELECT" reads "1 union select" here. A rule of view s matches if it matches s
+//                    OR this second text (views.js, score.js): purely additive, so no rule loses a match and anchors
+//                    (^, $) keep their meaning in both. "#" is not a comment in OGNL, Ruby or PostgreSQL (XOR), "--"
+//                    is decrement in PHP; the first text keeps all of that.
 // Proven by: tools/check_pytables.py (norm/norm_sql jobs vs tools/engine_norm.py) and test/regression.test.js
 // (recorded answers; the PHP twin must give the same).
 import { pyDigitRunEnd } from "../py/dialect.js";
@@ -19,7 +25,19 @@ export function norm(value) {
 
 // SQL/C-like normalisation: core + plain comment strip. Identical to the old single norm().
 export function normSql(value) {
-  return finish(stripComments(stripVersionComments(decode(value))));
+  return sqlViews(value).s;
+}
+
+// The second SQL text (see the header), or null when the value has no line comment closed by a newline.
+export function normSqlMoved(value) {
+  return sqlViews(value).s2;
+}
+
+// Both SQL texts from one decode: views.js builds s and s2 together.
+export function sqlViews(value) {
+  const base = stripComments(stripVersionComments(decode(value)));
+  const moved = moveLineComments(base);
+  return { s: finish(base), s2: moved === null ? null : finish(moved) };
 }
 
 function decode(value) {
@@ -51,6 +69,34 @@ export function stripVersionComments(s) {
     i = close + 2;
   }
   return out + s.slice(i);
+}
+
+// null when s has no line comment closed by a newline; otherwise s with each line comment ("--" or "#" up to and
+// including the next "\n") replaced by " ", followed by the comment texts (without the opener: s keeps
+// "--" and "#" for the rules that look for them), each after "\n". A comment
+// without a closing newline stays as it is. Linear: the next position of each opener is remembered, never searched
+// again from the start. Same as move_line_comments() in tools/engine_norm.py and Norm::moveLineComments() in PHP (all
+// three cut only at ASCII "-", "#", "\n").
+export function moveLineComments(s) {
+  let out = "";
+  const moved = [];
+  let i = 0;
+  let dash = s.indexOf("--");
+  let hash = s.indexOf("#");
+  for (;;) {
+    if (dash !== -1 && dash < i) dash = s.indexOf("--", i);
+    if (hash !== -1 && hash < i) hash = s.indexOf("#", i);
+    const open = dash === -1 ? hash : hash === -1 ? dash : Math.min(dash, hash);
+    if (open === -1) break;
+    const body = open + (open === dash ? 2 : 1);
+    const end = s.indexOf("\n", body);
+    if (end === -1) break;
+    out += `${s.slice(i, open)} `;
+    moved.push(s.slice(body, end));
+    i = end + 1;
+  }
+  out += s.slice(i);
+  return moved.length === 0 ? null : `${out}\n${moved.join("\n")}`;
 }
 
 // Same result as Python re.sub(r"/\*.*?\*/", " ", v, flags=re.S).

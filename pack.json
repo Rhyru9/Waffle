@@ -10,7 +10,7 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "0cbeb304c105922d8dc9d0146984e2340411b59b745ede0849d2f86d59e78ee1"
+      "sha256": "47e2db4e6b26a917ae8f1f4919189d5d7ae6f4f5445e99bcb0c52097c5d60048"
     },
     {
       "id": "cmdi",
@@ -30,12 +30,12 @@
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "bab0e185d8312ee49232d9aa98cc2d50ea2d03ece4329800d0af7e290c60920e"
+      "sha256": "e06009ccf5365d7764d225f6875ffc17fa9cb2bcd60c55a8344e7ec0fa370b05"
     },
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "847dc1c1f1ba1c87f53206031d399f83b4e8c1ae1a69f1c107d47f56cc8f003f"
+      "sha256": "9bad2f6c28ddac8168a96c636eeeafb7386afd5e6ba39b0a7b9dbddbfb657c07"
     },
     {
       "id": "xxe",
@@ -60,7 +60,7 @@
     {
       "id": "crlf",
       "file": "classes/crlf.json",
-      "sha256": "574f1a3c455d46f66ffeeb6c004536d8fbefac815358e0c47a6b8158ab14ee8e"
+      "sha256": "985975b9a584153f605f03e5e65bbe218c40176fe98670bc6092b96f9e0ea765"
     },
     {
       "id": "jndi",
@@ -70,27 +70,27 @@
     {
       "id": "deser",
       "file": "classes/deser.json",
-      "sha256": "965f25b0de3d75858a4fef86c7fa320e7df82681881799aee123d5f9cc65fb45"
+      "sha256": "87527fc2770c2393dcbe8bcde1062acf1f819ad38e8f1c45eb892a3b27d2cf8f"
     },
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "024c2fee7fd9556427e939580feacbf56200dd5b2f0941acc8e1538ce06719fb"
+      "sha256": "f50997a8baa95e0c027c23b438e3bc6a83ae44fb5cc312d50b0bb9820c855a48"
     },
     {
       "id": "upload",
       "file": "classes/upload.json",
-      "sha256": "5b0b92d90276e16fb066675026f5d321e9843a559c522b30d5e739bfc15a5352"
+      "sha256": "d32699200834c19689fad72106119237fd2a9edc0b552572ea7d4c980438785d"
     },
     {
       "id": "protopol",
       "file": "classes/protopol.json",
-      "sha256": "0a7934883267c5ba9471151aa445384f1eba87a267ac87e0c55f60cbc8476458"
+      "sha256": "54168185c19b72455efdfb3dc55fa56710fa4ea5f6d9471f6b615f03ac937e89"
     },
     {
       "id": "graphql",
       "file": "classes/graphql.json",
-      "sha256": "1642a3e1675d52c130cc5ba5ad28687e07c4aa1c4ae2fc5d1df7d73de49e4121"
+      "sha256": "01a4e9ac0d492b40eb2c9e4fb38f92ed69cbb4220d2c96a2842718081cd16867"
     },
     {
       "id": "csvi",
@@ -105,7 +105,7 @@
     {
       "id": "redirect",
       "file": "classes/redirect.json",
-      "sha256": "5e1624bdc78a17412025eae4eee431e3bf97410981cfe4dacc01145e536f279f"
+      "sha256": "d70d22894b2f0f72cd501a4b03fc83602055edff36841f46e04a5d87a3369ff7"
     },
     {
       "id": "recon",

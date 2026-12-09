@@ -49,6 +49,14 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\.(?:php\\d?|phtml|phar|pht|phps|jspx?|aspx?|ashx|cer);(?:[.\\s]|$)"
+    },
+    {
+      "id": "upload.config_name",
+      "key": "(?:^|\\.)(?:file|files|filename|upload|attachment|attach|document|doc|photo|image|img|avatar|media|blob|name|data)$",
+      "family": "upload_ext",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|[/\\\\])(?:\\.user\\.ini|web\\.config)(?:\\x00|;|\\s|$)"
     }
   ]
 }

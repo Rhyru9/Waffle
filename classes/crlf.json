@@ -9,6 +9,13 @@
       "pattern": "\\n\\s{0,40}(?:set-cookie|transfer-encoding|content-length)\\s{0,40}:"
     },
     {
+      "id": "crlf.set_cookie",
+      "family": "set_cookie",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}set-cookie\\s{0,40}:"
+    },
+    {
       "id": "crlf.crlf_lo",
       "family": "crlf_lo",
       "weight": 2,
