@@ -11,6 +11,7 @@ use Waffle\Laravel\Support\ClientIp;
 use Waffle\Laravel\Support\Extractor;
 use Waffle\Laravel\Support\IpRanges;
 use Waffle\Laravel\Support\Settings;
+use Waffle\Laravel\Support\RedirectGuard;
 use Waffle\Laravel\Support\Stats;
 use Waffle\Laravel\Support\UploadGuard;
 
@@ -21,6 +22,7 @@ use Waffle\Laravel\Support\UploadGuard;
  *   2. melewati rate limit?                 -> 429 (enforce) + poin reputasi
  *   3. periksa tiap parameter dengan mesin  -> temuan (skor >= detect_threshold)
  *      dan setiap file upload (UploadGuard)   -> temuan upload, selalu memblokir pada enforce
+ *      dan parameter redirect ke host lain (RedirectGuard) -> temuan redirect (redirect.action)
  *   4. skor tertinggi >= block_threshold    -> 403 (enforce)
  *   5. poin ke reputasi subjek (skor bila >= block_threshold, selain itu flag_points) -> ban bertingkat bila >= ban_threshold (enforce)
  * Pada shadow, langkah 1, 2, 4 dan 5 hanya dicatat sebagai "would".
@@ -139,6 +141,26 @@ final class Firewall
                 }
             }
         }
+        // Redirect ke host lain (RedirectGuard): action block memblokir pada enforce berapa pun block_threshold,
+        // action flag hanya mencatat (skor 3).
+        $redirectHit = null;
+        $redirect = $s['redirect'] ?? [];
+        $redirectAction = $redirect['action'] ?? 'block';
+        if ($redirectAction === 'block' || $redirectAction === 'flag') {
+            $guard = new RedirectGuard($redirect, $this->ownHosts($request));
+            if (! $guard->excludes($request->path())) {
+                foreach ($guard->inspect($request) as $hit) {
+                    $f = $this->finding($hit, 'redirect', $redirectAction === 'block' ? self::UPLOAD_SCORE : 3, ['redirect.offsite_host'], $snippet);
+                    $findings[] = $f;
+                    if ($redirectAction === 'block') {
+                        $redirectHit ??= $f;
+                    }
+                    if ($top === null || $f['score'] > $top['score']) {
+                        $top = $f;
+                    }
+                }
+            }
+        }
         if ($extractor->truncated) {
             $findings[] = ['location' => 'request', 'param' => '', 'class' => 'limit', 'score' => 0, 'rules' => ['max_params/max_depth'], 'bytes' => 0, 'value' => ''];
         }
@@ -150,6 +172,7 @@ final class Firewall
         $score = $top['score'] ?? 0;
         $wouldBlock = $score >= $block
             || $uploadHit !== null
+            || $redirectHit !== null
             || ($error && ($s['on_error'] ?? 'block') === 'block')
             || ($oversize && $oversizeAction === 'block')
             || $limited
@@ -158,6 +181,7 @@ final class Firewall
             $ban !== null => 'ip di-ban: '.$ban['reason'],
             $score >= $block => "{$top['class']} skor {$score} pada {$top['location']}:{$top['param']}",
             $uploadHit !== null => "upload {$uploadHit['rules'][0]} pada {$uploadHit['location']}:{$uploadHit['param']}",
+            $redirectHit !== null => "redirect ke host lain pada {$redirectHit['location']}:{$redirectHit['param']}",
             $error => 'mesin gagal memeriksa nilai (fail-closed)',
             $oversize && $oversizeAction === 'block' => 'nilai melebihi batas ukuran',
             $limited => 'melewati rate limit',
@@ -223,7 +247,19 @@ final class Firewall
         return preg_match($this->engine->pack()['redirectRx'], $leaf) === 1 ? $leaf : null;
     }
 
-    /** Skor temuan upload: setara aturan berbobot 4 (dicatat dan menambah reputasi seperti serangan yang memblokir). */
+    /** Host aplikasi untuk RedirectGuard: host request ini dan host APP_URL. */
+    private function ownHosts(Request $request): array
+    {
+        $hosts = [$request->getHost()];
+        $app = (string) config('app.url', '');
+        if ($app !== '' && ($host = parse_url($app, PHP_URL_HOST))) {
+            $hosts[] = $host;
+        }
+
+        return $hosts;
+    }
+
+    /** Skor temuan upload dan redirect yang memblokir: setara aturan berbobot 4 (dicatat dan menambah reputasi seperti serangan yang memblokir). */
     private const UPLOAD_SCORE = 4;
 
     /** Ukuran yang selalu dipindai utuh tanpa memakan anggaran (batas lama per nilai). */

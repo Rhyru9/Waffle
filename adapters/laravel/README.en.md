@@ -90,6 +90,7 @@ change the wording, run `php artisan vendor:publish --tag=waffle-lang` and edit 
 | Engine fails on a malicious value | recorded | 403 (fail-closed, `on_error`) |
 | Value > 128 KB or past the budget | scanned in chunks, recorded as `oversize` | follows `limits.oversize_action` (default 403) |
 | Upload of a file the server can execute | recorded as `upload`, "→ block" | 403, whatever `block_threshold` is |
+| Redirect parameter pointing to another host | recorded as `redirect`, "→ block" | 403 (`redirect.action`: `block` by default, `flag`, `off`) |
 
 Reputation = the sum of finding scores, halving every 10 minutes (`reputation.half_life`). One small finding means
 nothing; a fast burst of attacks accumulates. A 403 response does not reveal the matching rule, only an incident number.
@@ -105,10 +106,18 @@ The most frequently changed: `mode`, `block_threshold`, `client_ip.trusted_proxi
 
 Uploads are checked separately from the score (`upload`): executable extensions (`shell.php`, also `shell.php.jpg`,
 `shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, files containing PHP code,
-images carrying PHP code or a Phar stub, and file-name fields from chunked uploaders (`resumableFilename`,
-`qqfilename`, ...). Change the list with `upload.block_extensions`, restrict to an allowlist with
+images carrying PHP code or a Phar stub, zip archive contents, also when other data precedes the archive (zip slip, symlinks, executable files;
+archives with more than `upload.archive_max_entries` entries, 20,000 by default, are blocked whole; `upload.inspect_archives`), files sent as `data:` URIs or base64, file-name fields from chunked uploaders
+(`resumableFilename`, `qqfilename`, ...) and, when the request carries a file, `name`, `path`, `key`, `ext`, ... fields
+used to name it. Change the list with `upload.block_extensions`, restrict to an allowlist with
 `upload.allow_extensions`, exempt routes with `upload.except_paths`, or turn it off with `WAFFLE_UPLOAD_GUARD=false`.
 Validating file types in the application is still required.
+
+Redirect parameters (`next`, `redirect_to`, `return_url`, `continue`, ...) that point to another host are checked
+separately, reading the URL the way a browser does (`//evil`, `/\evil`, `/%09/evil`, `https://app@evil`,
+`http:evil`). The request's host and the `APP_URL` host are always allowed; add others in `redirect.allowed_hosts`
+(`*.example.com` = subdomains). `url`, `callback` and `redirect_uri` (OAuth) are deliberately not checked; change the
+list in `redirect.params`. Set `WAFFLE_REDIRECT_GUARD=flag` to record only, or `off`.
 
 ## Real client IP (origin IP)
 

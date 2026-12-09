@@ -98,8 +98,10 @@ return [
     /*
     | Upload berbahaya: file yang bisa dijalankan server (shell.php, shell.php.jpg, shell.asp;.jpg, .htaccess, gambar
     | berisi kode PHP atau stub Phar). Temuan selalu memblokir pada enforce, berapa pun block_threshold.
-    | Diperiksa: nama file asli dari klien, isi file (MIME hasil deteksi isi, dan penanda kode di dalam gambar), serta
-    | field nama file dari uploader bertahap (resumableFilename, qqfilename, flowFilename, filename, ...).
+    | Diperiksa: nama file asli dari klien, isi file (MIME hasil deteksi isi, tag PHP di awal, penanda kode di dalam
+    | gambar, isi arsip zip), field nama file dari uploader bertahap (resumableFilename, qqfilename, filename, ...),
+    | file yang dikirim sebagai data: URI atau base64 di form/JSON, dan bila request membawa file: field yang biasa
+    | menamai atau menaruh file (name, path, key, save_as, ext, ...) dengan daftar ekstensi yang lebih sempit.
     | Validasi tipe file di aplikasi tetap wajib (aturan validasi mimes/extensions); ini lapisan kedua.
     */
     'upload' => [
@@ -112,9 +114,34 @@ return [
         'allow_extensions' => null,
         // Periksa isi file: MIME PHP, dan kode PHP atau stub Phar di dalam gambar (polyglot).
         'inspect_content' => true,
+        // Isi arsip zip (dikenali dari isinya): entri ../ atau path absolut (zip slip), symlink, .htaccess, dan file yang
+        // bisa dijalankan (php, phtml, phar, asp(x), jsp(x), shtml, cgi). Butuh ext-zip; tanpa itu dilewati.
+        'inspect_archives' => true,
+        // Arsip dengan entri lebih banyak dari ini diblokir utuh (memeriksa sebagian meloloskan entri di ujungnya).
+        'archive_max_entries' => 20000,
         // Bagian awal file yang dipindai untuk polyglot; file yang lebih besar juga dipindai 1 MB terakhirnya.
         'scan_bytes' => 8388608,
         // Route yang memang menerima file kode (mis. alat developer): pola Str::is. Pemeriksaan lain tetap berjalan.
+        'except_paths' => [],
+    ],
+
+    /*
+    | Open redirect ke host lain: parameter redirect (next, return_to, redirect_url, continue, ...) yang berisi URL
+    | absolut atau protocol-relative ke host selain host aplikasi. URL dibaca seperti peramban membacanya, termasuk
+    | https://app.example@evil.example, /\evil.example, /%09/evil.example dan http:evil.example.
+    | Host yang selalu diizinkan: host request ini dan host APP_URL.
+    */
+    'redirect' => [
+        // off | flag (dicatat, skor 3) | block (403 pada enforce, berapa pun block_threshold)
+        'action' => env('WAFFLE_REDIRECT_GUARD', 'block'),
+        // Host lain yang boleh dituju: 'partner.example', '*.example.com' (subdomain saja; tulis juga 'example.com'
+        // bila domain induknya boleh).
+        'allowed_hosts' => [],
+        // Nama parameter yang diperiksa (tanpa _ dan -, huruf besar-kecil sama). null = daftar bawaan
+        // Support\RedirectGuard::PARAMS. url, uri, target, callback dan redirect_uri sengaja tidak termasuk: nilainya
+        // sering sah menunjuk ke luar (formulir tautan, webhook, OAuth).
+        'params' => null,
+        // Route yang memang meneruskan ke luar (mis. pelacak klik): pola Str::is. Pemeriksaan lain tetap berjalan.
         'except_paths' => [],
     ],
 

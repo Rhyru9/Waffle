@@ -6,7 +6,7 @@ declare(strict_types=1);
 // reputation and bans of one case never leak into another.
 // Covers the bypasses that once passed with HTTP 200 (oversize padding, max_params, max_depth, raw XML/text bodies,
 // JSON sent as form or octet-stream, XML in UTF-16, payload in key names, password[$ne], nested redirect fields,
-// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), executable uploads, the benign requests that must stay allowed, and the panel
+// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), executable uploads, redirects to other hosts, the benign requests that must stay allowed, and the panel
 // settings (atomic save, .env not frozen, refresh across long-lived workers, Retry-After from the panel value).
 // Run: php adapters/laravel/test/firewall.php (needs `composer install`, which installs laravel/framework).
 
@@ -138,7 +138,12 @@ $check('payload di nama kunci JSON', $raw('application/json', json_encode([$sqli
 $check('password[$ne] terdeteksi (tidak dilewati except.params)', $req('POST', ['username' => 'admin', 'password' => ['$ne' => '1']], $ip()), ['action' => 'flag']);
 $check('username[$ne] dari JSON terdeteksi', $raw('application/json', json_encode(['username' => ['$ne' => 1]])), ['action' => 'flag']);
 
+// Mesin aturan membaca nama daun data.next sebagai kunci redirect (RedirectGuard dimatikan agar yang diuji mesinnya).
+config(['waffle.redirect.action' => 'off']);
+app(Settings::class)->flush();
 $check('redirect bersarang data.next terdeteksi', $req('POST', ['data' => ['next' => '//evil.com']], $ip()), ['action' => 'flag']);
+config(['waffle.redirect.action' => 'block']);
+app(Settings::class)->flush();
 
 // --- cookie
 $check('cookie palsu bernama x_session', $req('GET', [], $ip(), null, ['x_session' => $sqli]), $blocked);
@@ -193,6 +198,95 @@ foreach (['photo.jpg' => $jpeg, 'My.Report.v2.final.pdf' => '%PDF-1.7', 'ASP.NET
 $check('upload lewat: field filename berisi .pdf', $upload([], ['filename' => 'report.pdf']), ['status' => 200, 'action' => 'allow']);
 $check('query ?file=index.php tetap lewat', $req('GET', ['file' => 'index.php'], $ip()), ['status' => 200, 'action' => 'allow']);
 
+// --- upload: isi arsip zip (dikenali dari isinya), nama dari field lain, dan file yang dikirim sebagai base64/data: URI
+$png = "\x89PNG\r\n\x1a\n\0\0\0\rIHDR".random_bytes(512);
+$b64 = fn (string $bytes) => base64_encode($bytes);
+if (class_exists(ZipArchive::class)) {
+    $zipOf = function (array $entries, array $links = []) use ($base): string {
+        $path = tempnam($base, 'zip');
+        $zip = new ZipArchive();
+        $zip->open($path, ZipArchive::OVERWRITE);
+        foreach ($entries as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
+        foreach ($links as $name => $target) {
+            $zip->addFromString($name, $target);
+            $zip->setExternalAttributesName($name, ZipArchive::OPSYS_UNIX, (0120777 << 16));
+        }
+        $zip->close();
+
+        return (string) file_get_contents($path);
+    };
+    foreach ([
+        'zip berisi shell.php' => $zipOf(['site/index.html' => 'x', 'site/shell.php' => '<?php']),
+        'zip slip ../' => $zipOf(['../../public/x.txt' => 'x']),
+        'zip slip ..\\' => $zipOf(['a\\..\\..\\x.txt' => 'x']),
+        'zip path absolut' => $zipOf(['/var/www/x.txt' => 'x']),
+        'zip symlink' => $zipOf(['readme.txt' => 'x'], ['link' => '/etc/passwd']),
+        'zip berisi .htaccess' => $zipOf(['uploads/.htaccess' => 'AddType application/x-httpd-php .jpg']),
+        'zip berisi shell.php.jpg' => $zipOf(['img/shell.php.jpg' => 'x']),
+    ] as $what => $bytes) {
+        $check("upload ditolak: $what", $upload(['f' => $file('archive.zip', $bytes)]), $blocked);
+    }
+    $check('upload ditolak: zip menyamar sebagai photo.jpg', $upload(['f' => $file('photo.jpg', $zipOf(['shell.php' => '<?php']))]), $blocked);
+    $check('upload ditolak: zip base64 di JSON', $raw('application/json', json_encode(['file' => $b64($zipOf(['x/shell.phtml' => 'x']))])), $blocked);
+    foreach ([
+        'zip dokumen' => $zipOf(['docs/readme.txt' => 'x', 'img/a.png' => 'x', 'dir/' => '']),
+        'zip proyek berisi run.pl dan config.inc' => $zipOf(['bin/run.pl' => 'x', 'lib/config.inc' => 'x']),
+        'docx' => $zipOf(['[Content_Types].xml' => '<x/>', 'word/document.xml' => '<w:document/>']),
+    ] as $what => $bytes) {
+        $check("upload lewat: $what", $upload(['f' => $file('archive.zip', $bytes)]), ['status' => 200, 'action' => 'allow']);
+    }
+    // Zip yang didahului data lain, dengan offset disesuaikan (seperti `zip -A`): ZipArchive tetap membukanya.
+    $prefixed = function (string $prefix, string $zip): string {
+        $n = strlen($prefix);
+        $eocd = strrpos($zip, "PK\x05\x06");
+        $cd = unpack('V', $zip, $eocd + 16)[1];
+        $zip = substr_replace($zip, pack('V', $cd + $n), $eocd + 16, 4);
+        for ($at = $cd; ($at = strpos($zip, "PK\x01\x02", $at)) !== false && $at < $eocd; $at += 46) {
+            $zip = substr_replace($zip, pack('V', unpack('V', $zip, $at + 42)[1] + $n), $at + 42, 4);
+        }
+
+        return $prefix.$zip;
+    };
+    $slip = $zipOf(['../../public/shell.php' => '<?php system($_GET[0]); '.str_repeat('/* pad */ ', 400)]);
+    foreach (['1 byte' => "\n", 'JPEG' => $jpeg] as $what => $prefix) {
+        $check("upload ditolak: zip slip didahului $what (theme.zip)", $upload(['f' => $file('theme.zip', $prefixed($prefix, $slip))]), $blocked);
+    }
+    $check('upload ditolak: zip slip berprefiks base64 di JSON', $raw('application/json', json_encode(['file' => $b64($prefixed("\n", $slip))])), $blocked);
+    $check('upload lewat: JPEG dengan "PK\x05\x06" kebetulan di ujung', $upload(['f' => $file('photo.jpg', $jpeg."PK\x05\x06".str_repeat("\0", 18))]), ['status' => 200, 'action' => 'allow']);
+    config(['waffle.upload.archive_max_entries' => 5]);
+    app(Settings::class)->flush();
+    $check('upload ditolak: arsip di atas archive_max_entries', $upload(['f' => $file('archive.zip', $zipOf(['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x', 'e' => 'x', 'f' => 'x']))]), $blocked);
+    $check('upload lewat: arsip tepat archive_max_entries', $upload(['f' => $file('archive.zip', $zipOf(['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x', 'e' => 'x']))]), ['status' => 200, 'action' => 'allow']);
+    config(['waffle.upload.archive_max_entries' => 20000]);
+    app(Settings::class)->flush();
+    config(['waffle.upload.inspect_archives' => false]);
+    app(Settings::class)->flush();
+    $check('upload lewat: inspect_archives false', $upload(['f' => $file('archive.zip', $zipOf(['shell.php' => 'x']))]), $allowed);
+    config(['waffle.upload.inspect_archives' => true]);
+    app(Settings::class)->flush();
+}
+$check('upload ditolak: field name shell.php bersama file', $upload(['f' => $file('a.jpg', $jpeg)], ['name' => 'shell.php']), $blocked);
+$check('upload ditolak: field ext php bersama file', $upload(['f' => $file('a.jpg', $jpeg)], ['ext' => '.PHP']), $blocked);
+$check('upload ditolak: field path bersama file', $upload(['f' => $file('a.jpg', $jpeg)], ['path' => '../public/x.phtml']), $blocked);
+$check('upload ditolak: data URI PHP di JSON', $raw('application/json', json_encode(['avatar' => 'data:application/x-php;base64,'.$b64('<?php system($_GET[0]);')])), $blocked);
+$check('upload ditolak: data URI gambar polyglot', $raw('application/json', json_encode(['avatar' => 'data:image/png;base64,'.$b64($png.'<?php system($_GET[0]);')])), $blocked);
+$check('upload ditolak: base64 polos berisi PHP', $raw('application/json', json_encode(['content' => $b64("<?php\nsystem(\$_GET['c']); // ".str_repeat('x', 60))])), $blocked);
+$check('upload ditolak: data URI + name .php', $raw('application/json', json_encode(['image' => 'data:image/png;base64,'.$b64($png), 'name' => 'avatar.php'])), $blocked);
+$check('upload ditolak: data URI di form', $upload([], ['photo' => 'data:image/gif;base64,'.$b64("GIF89a<?php echo 1; ?>")]), $blocked);
+foreach ([
+    'name Acme.inc bersama file' => [['f' => $file('logo.png', $png)], ['name' => 'Acme.inc']],
+    'name sklep.pl bersama file' => [['f' => $file('logo.png', $png)], ['name' => 'sklep.pl']],
+    'format pdf bersama file' => [['f' => $file('a.pdf', '%PDF-1.4')], ['format' => 'pdf']],
+    'name shell.php tanpa file' => [[], ['name' => 'shell.php']],
+    'ext php tanpa file' => [[], ['ext' => 'php']],
+] as $what => [$files, $params]) {
+    $check("upload lewat: $what", $upload($files, $params), ['status' => 200, 'action' => 'allow']);
+}
+$check('upload lewat: data URI PNG biasa', $raw('application/json', json_encode(['avatar' => 'data:image/png;base64,'.$b64($png)])), ['status' => 200, 'action' => 'allow']);
+$check('upload lewat: token base64 panjang', $raw('application/json', json_encode(['token' => $b64(random_bytes(96)), 'sig' => str_repeat('ab12', 32)])), ['status' => 200, 'action' => 'allow']);
+
 config(['waffle.upload.scan_bytes' => 2048]);
 app(Settings::class)->flush();
 $check('upload: file > scan_bytes, polyglot di 1 MB terakhir', $upload(['avatar' => $file('a.jpg', $jpeg.'<?php system($_GET[0]);')]), $blocked);
@@ -209,6 +303,54 @@ config(['waffle.upload.except_paths' => [], 'waffle.upload.enabled' => false]);
 app(Settings::class)->flush();
 $check('upload: enabled false', $upload(['f' => $file('shell.php')]), $allowed);
 config(['waffle.upload.enabled' => true]);
+app(Settings::class)->flush();
+
+// --- redirect ke host lain: diblokir pada parameter redirect, kecuali host aplikasi dan allowed_hosts
+$query = fn (string $qs) => Request::create('/probe?'.$qs, 'GET', [], [], [], $ip());
+foreach ([
+    'next=https://evil.example/', 'next=HTTPS://EVIL.EXAMPLE', 'next=//evil.example', 'next=/%5Cevil.example', 'next=%5C%5Cevil.example',
+    'next=/%09/evil.example', 'next=%2F%0D%0A%2Fevil.example', 'next=%20%20//evil.example', 'next=https:evil.example', 'next=http:/evil.example',
+    'next=https:///evil.example', 'next=https://localhost@evil.example', 'next=https://evil.example%5C@localhost', 'next=https://evil.example%2F@localhost/', 'next=https://localhost.evil.example',
+    'next=https://evil.example.:443/', 'next=https://ev%69l.example', 'next=https://evil%E3%80%82example', 'redirect_to=https://evil.example',
+    'returnUrl=https://evil.example', 'return-to=https://evil.example', 'continue=https://evil.example', 'back=https://evil.example',
+] as $qs) {
+    $check("redirect ditolak: $qs", $query($qs), $blocked);
+}
+$deep = fn (array $leaf) => array_reduce(range(1, 20), fn ($carry) => ['d' => $carry], $leaf);
+$check('upload ditolak: resumableFilename di kedalaman 21', $raw('application/json', json_encode($deep(['resumableFilename' => 'shell.php']))), $blocked);
+$check('redirect ditolak: next di kedalaman 21', $raw('application/json', json_encode($deep(['next' => 'https://evil.example']))), $blocked);
+$check('redirect ditolak: return_url bersarang di JSON', $raw('application/json', json_encode(['data' => ['return_url' => 'https://evil.example']])), $blocked);
+$check('redirect ditolak: block_threshold 20', (function () use ($query) {
+    config(['waffle.block_threshold' => 20]);
+    app(Settings::class)->flush();
+
+    return $query('next=https://evil.example');
+})(), $blocked);
+config(['waffle.block_threshold' => 4, 'app.url' => 'https://shop.example']);
+app(Settings::class)->flush();
+foreach ([
+    'next=/dashboard', 'next=/orders?id=5', 'next=dashboard', 'next=https://localhost/orders', 'next=//localhost/x', 'next=https://LOCALHOST:8443/x',
+    'next=https://shop.example/cart', 'next=https://evil.example%252F@localhost/', 'next=mailto:a@b.example', 'next=%23top',
+    'url=https://evil.example', 'redirect_uri=https://client.example/callback', 'callback=https://hooks.example/x', 'q=https://evil.example',
+] as $qs) {
+    $check("redirect lewat: $qs", $query($qs), ['status' => 200]);
+}
+config(['waffle.redirect.allowed_hosts' => ['*.partner.example', 'docs.example']]);
+app(Settings::class)->flush();
+$check('redirect lewat: subdomain allowed_hosts', $query('next=https://a.b.partner.example/x'), $allowed);
+$check('redirect lewat: host allowed_hosts', $query('next=https://DOCS.example./x'), $allowed);
+$check('redirect ditolak: domain induk wildcard', $query('next=https://partner.example/'), $blocked);
+$check('redirect ditolak: akhiran mirip wildcard', $query('next=https://evilpartner.example/'), $blocked);
+config(['waffle.redirect.allowed_hosts' => [], 'waffle.redirect.action' => 'flag']);
+app(Settings::class)->flush();
+$check('redirect: action flag mencatat tanpa memblokir', $query('next=https://evil.example'), ['status' => 200, 'action' => 'flag']);
+config(['waffle.redirect.action' => 'block', 'waffle.redirect.except_paths' => ['probe']]);
+app(Settings::class)->flush();
+$check('redirect: except_paths', $query('next=https://evil.example'), $allowed);
+config(['waffle.redirect.except_paths' => [], 'waffle.redirect.action' => 'off']);
+app(Settings::class)->flush();
+$check('redirect: action off', $query('next=https://evil.example'), $allowed);
+config(['waffle.redirect.action' => 'block', 'app.url' => null]);
 app(Settings::class)->flush();
 
 // --- IP klien

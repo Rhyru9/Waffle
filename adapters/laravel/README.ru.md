@@ -92,6 +92,7 @@ cookie этого браузера. Без выбора язык определ�
 | Движок падает на вредоносном значении | записывается | 403 (fail-closed, `on_error`) |
 | Значение > 128 КБ или сверх бюджета | сканируется блоками, записывается как `oversize` | по `limits.oversize_action` (по умолчанию 403) |
 | Загрузка файла, который сервер может выполнить | записывается как `upload`, «→ block» | 403 при любом `block_threshold` |
+| Параметр редиректа на другой хост | записывается как `redirect`, «→ block» | 403 (`redirect.action`: `block` по умолчанию, `flag`, `off`) |
 
 Репутация = сумма оценок находок, уменьшается вдвое каждые 10 минут (`reputation.half_life`). Одна мелкая находка
 ничего не значит; быстрая серия атак накапливается. Ответ 403 не раскрывает сработавшее правило, только номер
@@ -109,10 +110,18 @@ php artisan vendor:publish --tag=waffle-config
 
 Загрузки проверяются отдельно от оценки (`upload`): исполняемые расширения (`shell.php`, а также `shell.php.jpg`,
 `shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, файлы с PHP-кодом,
-изображения с PHP-кодом или заглушкой Phar, а также поля с именем файла у загрузчиков по частям (`resumableFilename`,
-`qqfilename`, ...). Список меняется через `upload.block_extensions`, белый список задаётся в `upload.allow_extensions`,
+изображения с PHP-кодом или заглушкой Phar, содержимое zip-архивов, в том числе с данными перед архивом (zip slip, симлинки, исполняемые файлы;
+архивы, где записей больше `upload.archive_max_entries` (по умолчанию 20 000), блокируются целиком; `upload.inspect_archives`), файлы, переданные как `data:` URI или base64, поля с именем файла у загрузчиков по частям
+(`resumableFilename`, `qqfilename`, ...) и, если запрос несёт файл, поля `name`, `path`, `key`, `ext`, ..., которыми его
+называют. Список меняется через `upload.block_extensions`, белый список задаётся в `upload.allow_extensions`,
 исключения маршрутов в `upload.except_paths`, отключение через `WAFFLE_UPLOAD_GUARD=false`. Проверка типов файлов
 в приложении по-прежнему обязательна.
+
+Параметры редиректа (`next`, `redirect_to`, `return_url`, `continue`, ...), ведущие на другой хост, проверяются
+отдельно; URL читается так же, как его читает браузер (`//evil`, `/\evil`, `/%09/evil`, `https://app@evil`,
+`http:evil`). Хост запроса и хост `APP_URL` разрешены всегда; другие добавляются в `redirect.allowed_hosts`
+(`*.example.com` = поддомены). `url`, `callback` и `redirect_uri` (OAuth) намеренно не проверяются; список меняется
+в `redirect.params`. `WAFFLE_REDIRECT_GUARD=flag` только записывает, `off` отключает.
 
 ## Реальный IP клиента (origin IP)
 
