@@ -171,7 +171,8 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 
 - Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall
   deteksi 28,0%, recall blok 27,0%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
-  injeksi belum terdeteksi.
+  injeksi belum terdeteksi. Lewat adapter ini (path, cookie, User-Agent ikut diperiksa; `password` dikecualikan
+  bawaan), dari seluruh 12.490 serangan: deteksi 31,7%, blok 20,8%, 0 false positive dari 18.021 request normal.
 - Body multipart: hanya nama file yang diperiksa, bukan isi file. Body biner (`application/octet-stream`, `image/*`, ...)
   tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
 - `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies` hanya melewati

@@ -124,7 +124,7 @@ WAFFLE_PASSWORD_HASH='$2y$12$...'
 
 ## 已知限制
 
-- **基于特征。** 没有注入特征的参数篡改（例如把 `price=100` 改成 `price=1`）不会被检测到。在 CSIC 2010（test split，9,713 个带参数攻击）上：检测召回率 28.0%，拦截召回率 27.0%，8,039 个正常请求 0 误报。
+- **基于特征。** 没有注入特征的参数篡改（例如把 `price=100` 改成 `price=1`）不会被检测到。在 CSIC 2010（test split，9,713 个带参数攻击）上：检测召回率 28.0%，拦截召回率 27.0%，8,039 个正常请求 0 误报。通过 Laravel 适配器（同时检查路径、cookie 和 User-Agent；默认排除 `password`），在全部 12,490 个攻击（包括无参数攻击）上：检测 31.7%，拦截 20.8%，18,021 个正常请求 0 误报。
 - **Multipart：** 只检查文件名，不检查文件内容。
 - **大小：** 不超过 128 KB 的值整体扫描（`limits.max_value_bytes`，每个请求预算 512 KB，见 `limits.max_scan_bytes`）。更大的值按块扫描，但视为未完整扫描，在 enforce 模式下被拦截（`limits.oversize_action`，默认 `block`）。
 - **原始 body：** PHP 未解析的 body，只要内容是文本（合法 UTF-8 且无 NUL 字节），无论 Content-Type 如何都作为 `_raw` 检查。二进制 body（图片、zip、PDF）不检查。

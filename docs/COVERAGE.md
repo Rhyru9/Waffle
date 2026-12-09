@@ -22,6 +22,7 @@ JS and PHP engines                            Python re dialect translated at lo
         │  check_dialect.py, check_pytables.py (CI, Py)  regex constructs and Unicode tables == Python, or rejected
         ▼
 real data                                  shadow/eval-rules.mjs: CSIC 2010, dev split for analysis, test split for reported numbers
+                                           shadow/eval-adapter.php: same split, every request through the real Laravel adapter
 ```
 
 What changed from revision 4.x: the pack used to be locked exactly to `deteksi_luas_v3.py` (a copy of
@@ -44,6 +45,7 @@ the answers are now the package's answers, not v3's.
 | `check_layout.py`, `check_schema.py`, `check_perf.py --self-test` | yes | yes |
 | `check_perf.py`, `check_perf.py --large` | no (takes time) | yes |
 | `shadow/eval-rules.mjs` (CSIC recall/FPR) | no (data is not in the package repo) | no |
+| `shadow/eval-adapter.php` (CSIC recall/FPR through `Firewall::evaluate`) | no (data is not in the package repo) | no |
 
 ## 3. What is guarded and how it is caught
 
@@ -173,4 +175,7 @@ labelled `xxe` are actually XSS-in-XML, and XXE payloads embedding absolute path
 
 **Precision (own benign corpus, 965 clusters).** `accidental` context: 419 clusters, 0 blocked.
 `legit_syntax_field`: 546 clusters, 16 blocked (handled via `except.params`, see `EXCEPT-PARAMS.md`).
-CSIC 2010 (test split, current pack): det 28.02%, blk 27.02%, 0 FP over 8,039 normal requests.
+CSIC 2010 (test split, current pack): det 28.02%, blk 27.02%, 0 FP over 8,039 normal requests (parameters only,
+`shadow/eval-rules.mjs`). Through the Laravel adapter (`shadow/eval-adapter.php`: `Firewall::evaluate` on every
+request, path/cookies/User-Agent included, `password` excluded by default), all 12,490 attacks: det 31.71%,
+blk 20.75%, 0 FP over 18,021 normal requests. The path gain is detection only (recon weight 3).

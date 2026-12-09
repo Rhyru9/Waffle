@@ -1,4 +1,4 @@
-{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":427}},"cases":[
+{"meta":{"note":"Jawaban mesin JS (inspect/classify dan scoreClasses per kelas) pada korpus beku. Direkam oleh `node tools/record-regression.mjs`; jangan diubah dengan tangan. Kedua mesin wajib menghasilkan jawaban yang sama persis.","pack":"0.2.1","coverage":{"minFires":3,"unreachable":[]},"origins":{"corpus":4275,"vector":430}},"cases":[
 {"param":"q","value":"${‍²ſ\nx&lt;olf/selectonerror=  onerror=‍m﻿from?[~‍eq*Kand ;〇o\t\\x3c","origin":"corpus","expect":{"class":"xss","score":3,"families":["event"]},"scores":{"xss":[3,["xss.tag_event"]],"xxe":[1,["xxe.entity_ref"]]}},
 {"param":"q","value":"; cat /e\u001etc/passwd힣","origin":"corpus","expect":{"class":"cmdi","score":6,"families":["chain"]},"scores":{"cmdi":[6,["cmdi.chain2","cmdi.chain"]]}},
 {"param":"q","value":"}7\\wés﻿%0a 2-u and%Ᲊor ʰéub","origin":"corpus","expect":null,"scores":{}},
@@ -4674,6 +4674,9 @@
 {"param":"path","value":"/index.php.bak","origin":"vector","expect":{"class":"recon","score":3,"families":["backup"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.backup_file"]]}},
 {"param":"path","value":"/config.php~","origin":"vector","expect":{"class":"recon","score":3,"families":["backup"]},"scores":{"recon":[3,["recon.backup_file"]]}},
 {"param":"path","value":"/wp-config.php.old","origin":"vector","expect":{"class":"recon","score":5,"families":["backup","cms"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[5,["recon.backup_file","recon.cms_probe"]]}},
+{"param":"path","value":"/backups.old","origin":"vector","expect":{"class":"recon","score":3,"families":["backup"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.backup_file"]]}},
+{"param":"path","value":"/config.inc","origin":"vector","expect":{"class":"recon","score":3,"families":["backup"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.backup_file"]]}},
+{"param":"path","value":"/.ssh/id_rsa~","origin":"vector","expect":{"class":"traversal","score":3,"families":["dotfile"]},"scores":{"traversal":[3,["traversal.dotfile"]],"recon":[3,["recon.backup_file"]]}},
 {"param":"path","value":"/backup.zip","origin":"vector","expect":{"class":"recon","score":3,"families":["archive"]},"scores":{"recon":[3,["recon.backup_archive"]]}},
 {"param":"path","value":"/db.sql","origin":"vector","expect":{"class":"recon","score":3,"families":["archive"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.backup_archive"]]}},
 {"param":"path","value":"/database.sqlite","origin":"vector","expect":{"class":"recon","score":3,"families":["archive"]},"scores":{"recon":[3,["recon.backup_archive"]]}},
@@ -4694,7 +4697,7 @@
 {"param":"path","value":"/error_log","origin":"vector","expect":{"class":"recon","score":3,"families":["log"]},"scores":{"traversal":[2,["traversal.log_file"]],"recon":[3,["recon.log_file"]]}},
 {"param":"path","value":"/passwords.txt","origin":"vector","expect":{"class":"recon","score":3,"families":["secret_name"]},"scores":{"recon":[3,["recon.secret_name"]]}},
 {"param":"path","value":"/server.key","origin":"vector","expect":{"class":"recon","score":3,"families":["secret_name"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.secret_name"]]}},
-{"param":"path","value":"/database_credentials.inc","origin":"vector","expect":{"class":"recon","score":3,"families":["secret_name"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.secret_name"]]}},
+{"param":"path","value":"/database_credentials.inc","origin":"vector","expect":{"class":"recon","score":6,"families":["backup","secret_name"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[6,["recon.backup_file","recon.secret_name"]]}},
 {"param":"path","value":"/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapasswords.txt","origin":"vector","expect":{"class":"recon","score":3,"families":["secret_name"]},"scores":{"recon":[3,["recon.secret_name"]]}},
 {"param":"path","value":"/passwordsbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.txt","origin":"vector","expect":{"class":"recon","score":3,"families":["secret_name"]},"scores":{"recon":[3,["recon.secret_name"]]}},
 {"param":"path","value":"/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.pem","origin":"vector","expect":{"class":"recon","score":3,"families":["secret_name"]},"scores":{"traversal":[1,["traversal.conf_ext"]],"recon":[3,["recon.secret_name"]]}},
