@@ -16,7 +16,7 @@ php artisan migrate
 php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
 ```
 
-Зафиксируйте версию: `composer require rhyru9/waffle:^0.3`.
+Зафиксируйте версию: `composer require rhyru9/waffle:^0.4`.
 
 <!-- временно: удалить после снятия флага malware -->
 > Composer 2.10+ отклоняет версии, помеченные сканерами malware. Waffle содержит сигнатуры атак как данные для

@@ -15,7 +15,7 @@ php artisan migrate
 php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
 ```
 
-用 `composer require rhyru9/waffle:^0.3` 锁定版本。
+用 `composer require rhyru9/waffle:^0.4` 锁定版本。
 
 <!-- 临时：malware 标记撑销后删除 -->
 > Composer 2.10+ 会拒绝被 malware 扫描器标记的版本。Waffle 将攻击特征作为检测数据随包发布。
