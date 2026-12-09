@@ -138,6 +138,13 @@ Optional (Python, developers; checks the dialect layer, not the rule contents):
 
 Probes (`engines/js/probe/`, `engines/php/probe/`; JSON input via stdin): `explain` shows the rules that fired for all
 classes, `batch` compares the answers of the two engines, `rules` and `pyprobe` are used by `tools/check_*.py`.
+`php engines/php/probe/evasion.php` (no stdin) is a report, not a test: common evasions per class, scored with the
+adapter's default thresholds, listing what is only flagged (score 3 < `block_threshold` 4) or passes.
+
+The Laravel adapter is tested end to end by `adapters/laravel/test/firewall.php` (part of `composer test`; needs
+`laravel/framework` from require-dev): real requests through a minimal Laravel app in enforce mode, covering the
+bypasses that once passed (size, parameter count and depth, raw bodies, key names, `password[$ne]`, spoofed
+`CF-Connecting-IP`, look-alike session cookies), benign requests that must stay allowed, and the panel settings.
 
 ## 7. Change workflow
 

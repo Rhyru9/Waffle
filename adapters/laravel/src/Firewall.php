@@ -79,32 +79,39 @@ final class Firewall
 
         $detect = (int) ($s['detect_threshold'] ?? 0) ?: $this->engine->threshold();
         $block = (int) ($s['block_threshold'] ?? 4);
-        $maxBytes = (int) ($s['limits']['max_value_bytes'] ?? 8192);
-        $oversizeAction = $s['limits']['oversize_action'] ?? 'flag';
+        $whole = (int) ($s['limits']['max_value_bytes'] ?? 131072);
+        $budget = max(0, (int) ($s['limits']['max_scan_bytes'] ?? 524288));
+        $oversizeAction = $s['limits']['oversize_action'] ?? 'block';
 
         $extractor = new Extractor($s);
         $top = null;
         $error = $oversize = false;
 
         foreach ($extractor->extract($request) as $item) {
-            if (strlen($item['value']) > $maxBytes) {
-                if ($oversizeAction !== 'skip') {
-                    $oversize = true;
-                    $findings[] = $this->finding($item, 'oversize', 0, [], $snippet);
+            // Dulu nilai > 8 KB dilewati: padding 8 KB cukup untuk meloloskan payload apa pun. Sekarang dipindai utuh
+            // sampai max_value_bytes (dalam anggaran max_scan_bytes); yang lebih besar dipindai per potongan dan
+            // ditandai oversize, karena potongan tidak melihat payload yang dipisah padding panjang.
+            [$best, $complete, $failure] = $this->scan($item, $whole, $budget);
+            if ($failure === null && ($leaf = $this->redirectLeaf($item['name'])) !== null) {
+                // Gerbang redirect mesin mencocokkan nama UTUH (^next$, ^redirect_uri$, ...), jadi data.next atau
+                // user[return_url] tidak pernah diperiksa sebagai redirect. Nilai seperti itu dinilai ulang dengan
+                // nama daunnya; skor tertinggi yang dipakai.
+                [$again, , $failure] = $this->scan(['name' => $leaf] + $item, $whole, $budget);
+                if ($again !== null && ($best === null || $again['score'] > $best['score'])) {
+                    $best = $again;
                 }
-
-                continue;
             }
-            try {
-                $hits = $this->engine->score($item['name'], $item['value']);
-            } catch (\RuntimeException $e) {
+            if ($failure !== null) {
                 // Galat PCRE pada nilai jahat: tidak boleh dianggap "tidak cocok".
                 $error = true;
-                $findings[] = $this->finding($item, 'error', 0, [Str::limit($e->getMessage(), 120)], $snippet);
+                $findings[] = $this->finding($item, 'error', 0, [Str::limit($failure, 120)], $snippet);
 
                 continue;
             }
-            $best = $hits[0] ?? null;
+            if (! $complete && $oversizeAction !== 'skip') {
+                $oversize = true;
+                $findings[] = $this->finding($item, 'oversize', 0, ['tidak terpindai utuh'], $snippet);
+            }
             if ($best !== null && $best['score'] >= $detect) {
                 $f = $this->finding($item, $best['class'], $best['score'], $best['rules'], $snippet);
                 $findings[] = $f;
@@ -182,6 +189,70 @@ final class Firewall
         $status = $action !== 'ban' && $limited && $score < $block && ! $error ? 429 : null;
 
         return new Verdict($action, $reason, $score, $top['class'] ?? null, $findings, $eventId, $would, $banId, $status);
+    }
+
+    /** Segmen terakhir nama bersarang bila cocok dengan kunci redirect paket aturan, selain itu null. */
+    private function redirectLeaf(string $name): ?string
+    {
+        if (! preg_match('/[.\[]([^.\[\]]+)\]?$/', $name, $m)) {
+            return null;
+        }
+        $leaf = strtolower(trim($m[1]));
+
+        return preg_match($this->engine->pack()['redirectRx'], $leaf) === 1 ? $leaf : null;
+    }
+
+    /** Ukuran yang selalu dipindai utuh tanpa memakan anggaran (batas lama per nilai). */
+    private const FREE_BYTES = 8192;
+
+    /**
+     * Skor terbaik satu nilai.
+     *   <= FREE_BYTES                       dipindai utuh, gratis (sama seperti sebelum ada anggaran)
+     *   <= $whole dan anggaran cukup        dipindai utuh; sisa di atas FREE_BYTES memakan anggaran
+     *   selain itu                          dipindai per potongan FREE_BYTES (deteksi tetap jalan), tetapi TIDAK
+     *                                       lengkap: payload yang bagian-bagiannya dipisah padding lebih panjang dari
+     *                                       tumpang tindih tidak utuh di potongan mana pun. Pemanggil menandainya oversize.
+     * Mesin linear (±20 ms per 128 KB, docs/COVERAGE.md), jadi pindai utuh lebih aman daripada memotong.
+     *
+     * @param array<string,mixed> $item
+     * @return array{0:?array,1:bool,2:?string} [hit terbaik, terpindai utuh, galat]
+     */
+    private function scan(array $item, int $whole, int &$budget): array
+    {
+        $value = $item['value'];
+        $length = strlen($value);
+        try {
+            if ($length <= self::FREE_BYTES || ($length <= $whole && $length - self::FREE_BYTES <= $budget)) {
+                $budget -= max(0, $length - self::FREE_BYTES);
+
+                return [$this->engine->score($item['name'], $value)[0] ?? null, true, null];
+            }
+            $best = null;
+            $overlap = 1024;
+            $start = 0;
+            while ($start < $length) {
+                $take = min(self::FREE_BYTES, $length - $start);
+                if ($start > 0) {
+                    $take = min($take, $budget);
+                    if ($take <= $overlap) {
+                        break; // anggaran habis
+                    }
+                    $budget -= $take;
+                }
+                $hit = $this->engine->score($item['name'], substr($value, $start, $take))[0] ?? null;
+                if ($hit !== null && ($best === null || $hit['score'] > $best['score'])) {
+                    $best = $hit;
+                }
+                if ($start + $take >= $length) {
+                    break;
+                }
+                $start += $take - $overlap;
+            }
+        } catch (\RuntimeException $e) {
+            return [null, false, $e->getMessage()];
+        }
+
+        return [$best, false, null];
     }
 
     /** @param array<string,mixed> $s */

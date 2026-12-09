@@ -31,7 +31,13 @@ final class Settings
 
     private const CACHE_KEY = 'waffle:settings';
 
+    /** Umur hasil gabungan di memori proses. Di PHP-FPM satu request; di Octane worker hidup lama dan tanpa batas ini
+     *  perubahan dari panel tidak pernah terlihat oleh worker lain. */
+    private const MEMO_SECONDS = 5;
+
     private ?array $resolved = null;
+
+    private float $resolvedAt = 0.0;
 
     /** @param \Closure(): array $config dibaca ulang tiap flush, sehingga config() yang berubah saat jalan (tes, Octane) ikut terbaca */
     public function __construct(private \Closure $config, private Cache $cache, private ConnectionInterface $db)
@@ -45,7 +51,7 @@ final class Settings
 
     public function all(): array
     {
-        if ($this->resolved !== null) {
+        if ($this->resolved !== null && microtime(true) - $this->resolvedAt < self::MEMO_SECONDS) {
             return $this->resolved;
         }
         $overrides = $this->cache->remember(self::CACHE_KEY, 300, fn () => $this->loadOverrides());
@@ -54,7 +60,67 @@ final class Settings
             data_set($merged, $key, $value);
         }
 
+        $this->resolvedAt = microtime(true);
+
         return $this->resolved = $merged;
+    }
+
+    /** Nilai dari config/waffle.php (dan .env), tanpa timpaan panel. */
+    public function base(string $key): mixed
+    {
+        return data_get(($this->config)(), $key);
+    }
+
+    /** Nilai config dalam bentuk yang sama dengan hasil cast() (mis. daftar dari .env diindeks ulang), atau null. */
+    private function baseCast(string $key): mixed
+    {
+        $base = $this->base($key);
+        if ($base === null) {
+            return null;
+        }
+        try {
+            return self::cast($key, $base);
+        } catch (\InvalidArgumentException) {
+            return null; // config tidak sah: simpan timpaan panel apa adanya
+        }
+    }
+
+    /**
+     * Simpan beberapa nilai sekaligus: semua divalidasi dulu, baru ditulis dalam satu transaksi (tidak ada simpan
+     * sebagian). Nilai yang sama dengan config/.env tidak disimpan sebagai timpaan; timpaannya dihapus, sehingga
+     * .env tetap berlaku untuk kunci yang tidak diubah dari panel.
+     *
+     * @param array<string,mixed> $values kunci => nilai mentah; null = kembali ke config
+     * @return array<string,string> kunci => pesan galat (kosong = tersimpan)
+     */
+    public function setMany(array $values): array
+    {
+        $cast = $errors = [];
+        foreach ($values as $key => $value) {
+            try {
+                $cast[$key] = $value === null ? null : self::cast($key, $value);
+            } catch (\InvalidArgumentException $e) {
+                $errors[$key] = $e->getMessage();
+            }
+        }
+        if ($errors !== []) {
+            return $errors;
+        }
+        $this->db->transaction(function () use ($cast): void {
+            foreach ($cast as $key => $value) {
+                if ($value === null || $value === $this->baseCast($key)) {
+                    $this->db->table('waffle_settings')->where('key', $key)->delete();
+                } else {
+                    $this->db->table('waffle_settings')->updateOrInsert(
+                        ['key' => $key],
+                        ['value' => json_encode($value), 'updated_at' => now()],
+                    );
+                }
+            }
+        });
+        $this->flush();
+
+        return [];
     }
 
     /** @return array<string,mixed> nilai yang ditimpa dari panel */

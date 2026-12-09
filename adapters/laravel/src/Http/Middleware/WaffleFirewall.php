@@ -6,10 +6,11 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Waffle\Laravel\Firewall;
+use Waffle\Laravel\Support\Settings;
 
 final class WaffleFirewall
 {
-    public function __construct(private Firewall $firewall)
+    public function __construct(private Firewall $firewall, private Settings $settings)
     {
     }
 
@@ -27,7 +28,7 @@ final class WaffleFirewall
         // Alasan detail sengaja tidak dikirim ke klien (membantu penyerang menyetel payload); cukup nomor insiden.
         $incident = $verdict->eventId ? 'W-'.$verdict->eventId : ($verdict->banId ? 'B-'.$verdict->banId : null);
 
-        $headers = $status === 429 ? ['Retry-After' => (string) max(1, (int) config('waffle.rate_limit.per', 60))] : [];
+        $headers = $status === 429 ? ['Retry-After' => (string) max(1, (int) $this->settings->get('rate_limit.per', 60))] : [];
 
         if ($request->expectsJson()) {
             return response()->json(['message' => $message, 'incident' => $incident], $status, $headers);

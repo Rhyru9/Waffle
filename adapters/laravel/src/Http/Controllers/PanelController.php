@@ -172,7 +172,7 @@ final class PanelController extends Controller
 
     public function saveSettings(Request $request): RedirectResponse
     {
-        $errors = [];
+        $values = [];
         foreach (Settings::EDITABLE as $key => $spec) {
             $field = str_replace('.', '__', $key);
             if ($spec['type'] === 'bool') {
@@ -183,18 +183,19 @@ final class PanelController extends Controller
                 continue;
             }
             if ($key === 'detect_threshold' && ($value === null || $value === '')) {
-                $this->settings->reset($key); // kosong = ambang paket aturan
-
-                continue;
+                $value = null; // kosong = ambang paket aturan
             }
-            try {
-                $this->settings->set($key, $value);
-            } catch (\InvalidArgumentException $e) {
-                $errors[$field] = $e->getMessage();
-            }
+            $values[$key] = $value;
         }
+        // Divalidasi semua lalu disimpan atomik; nilai yang sama dengan config/.env tidak dibekukan sebagai timpaan.
+        $errors = $this->settings->setMany($values);
         if ($errors !== []) {
-            return back()->withErrors($errors)->withInput();
+            $fields = [];
+            foreach ($errors as $key => $message) {
+                $fields[str_replace('.', '__', $key)] = $message;
+            }
+
+            return back()->withErrors($fields)->withInput();
         }
 
         return back()->with('waffle.status', 'Pengaturan disimpan.');

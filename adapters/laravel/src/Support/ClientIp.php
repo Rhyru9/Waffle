@@ -31,7 +31,7 @@ final class ClientIp
     public static function resolve(Request $request, array $config): self
     {
         $remote = IpRanges::normalize($request->server->get('REMOTE_ADDR')) ?? '0.0.0.0';
-        $headers = array_map('strtolower', $config['headers'] ?? ['cf-connecting-ip', 'true-client-ip', 'x-forwarded-for', 'forwarded', 'x-real-ip']);
+        $headers = array_map('strtolower', $config['headers'] ?? ['cf-connecting-ip', 'true-client-ip', 'x-forwarded-for', 'forwarded']);
         $trusted = IpRanges::expand($config['trusted_proxies'] ?? []);
 
         if (! IpRanges::contains($remote, $trusted)) {
@@ -52,6 +52,14 @@ final class ClientIp
                 continue;
             }
             $value = implode(',', $raw); // beberapa baris header yang sama digabung, sesuai RFC 9110
+            if (! in_array($header, ['x-forwarded-for', 'forwarded', 'x-real-ip'], true)
+                && ! self::fromTrustedEdge(self::peer($request, $remote), $trusted)) {
+                // Header CDN satu nilai (CF-Connecting-IP, True-Client-IP) tidak punya rantai: nginx/Caddy lokal
+                // meneruskannya apa adanya dari klien. Header ini hanya sah bila hop yang menyerahkannya ke proxy
+                // lokal adalah proxy tepercaya publik (edge CDN), bukan klien sembarang atau proxy privat sendiri.
+                // X-Real-IP (bila dipasang sendiri di config) tidak ikut: ia hanya sah bila proxy lokal menimpanya.
+                continue;
+            }
             $chain = match ($header) {
                 'x-forwarded-for' => self::list($value),
                 'forwarded' => self::forwarded($value),
@@ -64,6 +72,30 @@ final class ClientIp
         }
 
         return new self($remote, $remote, 'remote_addr');
+    }
+
+    /**
+     * Hop yang menyerahkan request ke infrastruktur sendiri. Bila REMOTE_ADDR bukan proxy privat (edge CDN terhubung
+     * langsung), itulah hop-nya. Bila REMOTE_ADDR proxy lokal/privat, hop-nya entri paling kanan X-Forwarded-For
+     * (ditulis proxy itu dari koneksi yang ia terima); tanpa X-Forwarded-For, REMOTE_ADDR sendiri.
+     */
+    private static function peer(Request $request, string $remote): ?string
+    {
+        $xff = $request->headers->all('x-forwarded-for');
+        if ($xff === [] || ! IpRanges::contains($remote, IpRanges::PRESETS['private'])) {
+            return $remote;
+        }
+        $chain = self::list(implode(',', $xff));
+
+        return $chain[count($chain) - 1];
+    }
+
+    /** Hop tepercaya DAN publik: edge CDN (mis. preset cloudflare), bukan proxy loopback/privat milik sendiri. */
+    private static function fromTrustedEdge(?string $peer, array $trusted): bool
+    {
+        return $peer !== null
+            && IpRanges::contains($peer, $trusted)
+            && ! IpRanges::contains($peer, IpRanges::PRESETS['private']);
     }
 
     /** @return list<?string> */

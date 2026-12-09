@@ -90,7 +90,7 @@ mengecualikan `content_html`; daftarkan masing-masing.
 | Kebutuhan | Pengaturan |
 |---|---|
 | Hanya route admin yang menerima kode/SQL | `except.paths` (pola `Str::is`), mis. `'admin/tools/*'` |
-| Nilai besar (log, dokumen) membuat lambat | `limits.max_value_bytes`, `limits.oversize_action` |
+| Nilai besar (log, dokumen) membuat lambat | `limits.max_scan_bytes`, `limits.oversize_action`, atau `except.paths` untuk route-nya |
 | Cookie terenkripsi Laravel | `except.cookies` (pola `Str::is`, mis. `'*_session'`) |
 | Header yang tidak perlu diperiksa | kurangi `inspect.headers` |
 | Nilai hanya boleh dianggap sinyal, bukan blok | `block_threshold` > 4, atau mode `monitor` |

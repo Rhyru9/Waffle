@@ -1,0 +1,203 @@
+<?php
+declare(strict_types=1);
+
+// Laravel adapter, end to end: a minimal Laravel app (laravel/framework from require-dev, SQLite in memory, array cache)
+// with WaffleServiceProvider, real requests through the HTTP kernel, mode enforce. Each case uses its own client IP so
+// reputation and bans of one case never leak into another.
+// Covers the bypasses that once passed with HTTP 200 (oversize padding, max_params, max_depth, raw XML/text bodies,
+// JSON sent as form or octet-stream, XML in UTF-16, payload in key names, password[$ne], nested redirect fields,
+// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), the benign requests that must stay allowed, and the panel
+// settings (atomic save, .env not frozen, refresh across long-lived workers, Retry-After from the panel value).
+// Run: php adapters/laravel/test/firewall.php (needs `composer install`, which installs laravel/framework).
+
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+use Waffle\Laravel\Support\ClientIp;
+use Waffle\Laravel\Support\Settings;
+use Waffle\Laravel\WaffleServiceProvider;
+
+$root = dirname(__DIR__, 3);
+if (! is_file($root.'/vendor/laravel/framework/src/Illuminate/Foundation/Application.php')) {
+    fwrite(STDERR, "laravel/framework tidak terpasang: jalankan composer install\n");
+    exit(1);
+}
+require $root.'/vendor/autoload.php';
+
+$base = sys_get_temp_dir().'/waffle-adapter-test-'.getmypid();
+foreach (['bootstrap/cache', 'storage/framework/views', 'storage/framework/cache', 'storage/logs'] as $dir) {
+    @mkdir("$base/$dir", 0777, true);
+}
+register_shutdown_function(function () use ($base): void {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($it as $f) {
+        $f->isDir() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+    }
+    @rmdir($base);
+});
+
+$env = [
+    'APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
+    'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array',
+    'LOG_CHANNEL' => 'null', 'WAFFLE_MODE' => 'enforce', 'WAFFLE_STORE' => 'cache', 'WAFFLE_TRUSTED_PROXIES' => '127.0.0.1,::1',
+];
+foreach ($env as $k => $v) {
+    putenv("$k=$v");
+    $_ENV[$k] = $_SERVER[$k] = $v;
+}
+
+$app = Application::configure(basePath: $base)
+    ->withProviders([WaffleServiceProvider::class])
+    ->withRouting(using: function (): void {
+        Illuminate\Support\Facades\Route::any('/probe', fn () => 'ok');
+        Illuminate\Support\Facades\Route::any('/probe/{id}', fn () => 'ok');
+    })
+    ->withMiddleware(function (): void {
+    })
+    ->withExceptions(function (): void {
+    })
+    ->create();
+$kernel = $app->make(Kernel::class);
+$kernel->bootstrap();
+config(['waffle.rules_path' => $root, 'waffle.compiled_path' => "$base/bootstrap/cache/waffle-pack.php"]);
+$app->forgetInstance(Waffle\Laravel\Engine::class);
+$app['migrator']->getRepository()->createRepository();
+$app['migrator']->run([$root.'/adapters/laravel/database/migrations']);
+
+$failed = 0;
+$n = 0;
+$ip = function () use (&$n): array {
+    $n++;
+
+    return ['REMOTE_ADDR' => '203.0.113.'.(($n % 250) + 1)];
+};
+$fail = function (string $name, string $why) use (&$failed): void {
+    fwrite(STDERR, "$name: $why\n");
+    $failed++;
+};
+/** @param array<string,mixed> $expect status, action, ip */
+$check = function (string $name, Request $request, array $expect) use ($kernel, $fail): void {
+    $response = $kernel->handle($request);
+    $verdict = $request->attributes->get('waffle.verdict');
+    $client = $request->attributes->get('waffle.client_ip');
+    $got = ['status' => $response->getStatusCode(), 'action' => $verdict?->action, 'ip' => $client instanceof ClientIp ? $client->ip : null];
+    foreach ($expect as $key => $want) {
+        if ($got[$key] !== $want) {
+            $classes = $verdict ? implode(',', array_map(fn ($f) => $f['class'].':'.$f['score'], $verdict->findings)) : '';
+            $fail($name, "dapat {$key}=".var_export($got[$key], true).', harap '.var_export($want, true)." [$classes]");
+        }
+    }
+};
+$req = fn (string $method, array $params = [], array $server = [], ?string $content = null, array $cookies = [], string $uri = '/probe') => Request::create($uri, $method, $params, $cookies, [], $server, $content);
+$raw = fn (string $type, string $body) => $req('POST', [], $ip() + ['CONTENT_TYPE' => $type], $body);
+$blocked = ['status' => 403];
+$allowed = ['status' => 200];
+
+$xss = '<script>alert(document.cookie)</script>';
+$sqli = "1' UNION SELECT password FROM users--";
+$xxe = '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><r>&x;</r>';
+
+// --- kontrol
+$check('kontrol: XSS di query', $req('GET', ['q' => $xss], $ip()), $blocked);
+$check('kontrol: SQLi di path', $req('GET', [], $ip(), null, [], '/probe/'.rawurlencode($sqli)), $blocked);
+
+// --- ukuran: dulu nilai > 8 KB dilewati
+$check('padding 9000 byte di depan', $req('GET', ['q' => str_repeat('A', 9000).$xss], $ip()), $blocked);
+$check('payload di tengah 2x40 KB', $req('POST', ['q' => str_repeat('A', 40000).$xss.str_repeat('B', 40000)], $ip()), $blocked);
+$check('SQLi dipisah komentar 9 KB', $req('POST', ['id' => "1' UNION/*".str_repeat('A', 9000).'*/SELECT password FROM users--'], $ip()), $blocked);
+$check('atribut <img> dipisah 9 KB', $req('POST', ['c' => '<img src="'.str_repeat('A', 9000).'" onerror=alert(1)>'], $ip()), $blocked);
+$check('nilai > max_value_bytes (oversize, enforce)', $req('POST', ['id' => "1' UNION/*".str_repeat('A', 140000).'*/SELECT password FROM users--'], $ip()), $blocked);
+
+// --- batas jumlah dan kedalaman: dulu sisanya dibuang
+$many = [];
+for ($i = 0; $i < 200; $i++) {
+    $many["a$i"] = 'x';
+}
+$check('XSS di parameter ke-201', $req('POST', $many + ['q' => $xss], $ip()), $blocked);
+$deep = $xss;
+for ($i = 0; $i < 9; $i++) {
+    $deep = ['n' => $deep];
+}
+$check('XSS di JSON kedalaman 9', $raw('application/json', json_encode($deep)), $blocked);
+
+// --- body yang tidak diurai PHP, dan JSON dengan Content-Type lain
+$check('XXE di body application/xml', $raw('application/xml', $xxe), $blocked);
+$check('XSS di body text/plain', $raw('text/plain', $xss), $blocked);
+$check('JSON sebagai octet-stream', $raw('application/octet-stream', json_encode(['q' => $xss])), $blocked);
+$body = (string) json_encode(['q' => $xss]);
+parse_str($body, $parsed); // PHP mengurai JSON yang dikirim sebagai form menjadi satu NAMA kunci dengan nilai kosong
+$check('JSON sebagai form-urlencoded', $req('POST', $parsed, $ip() + ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'], $body), $blocked);
+
+$xxe16 = "\xFF\xFE".mb_convert_encoding(str_replace('?>', ' encoding="UTF-16"?>', $xxe), 'UTF-16LE', 'UTF-8');
+$check('XXE di body XML UTF-16', $raw('application/xml', $xxe16), $blocked);
+$check('XXE UTF-16 di parameter (dipangkas TrimStrings)', $req('POST', ['xml' => $xxe16], $ip()), $blocked);
+
+// --- nama kunci dan operator
+$check('payload di nama parameter query', Request::create('/probe?'.rawurlencode($xss).'=1', 'GET', [], [], [], $ip()), $blocked);
+$check('payload di nama kunci JSON', $raw('application/json', json_encode([$sqli => 1])), $blocked);
+$check('password[$ne] terdeteksi (tidak dilewati except.params)', $req('POST', ['username' => 'admin', 'password' => ['$ne' => '1']], $ip()), ['action' => 'flag']);
+$check('username[$ne] dari JSON terdeteksi', $raw('application/json', json_encode(['username' => ['$ne' => 1]])), ['action' => 'flag']);
+
+$check('redirect bersarang data.next terdeteksi', $req('POST', ['data' => ['next' => '//evil.com']], $ip()), ['action' => 'flag']);
+
+// --- cookie
+$check('cookie palsu bernama x_session', $req('GET', [], $ip(), null, ['x_session' => $sqli]), $blocked);
+$encrypted = app('encrypter')->encrypt('sessid', false);
+$check('cookie sesi terenkripsi asli dilewati', $req('GET', [], $ip(), null, ['laravel_session' => $encrypted, 'XSRF-TOKEN' => $encrypted]), ['status' => 200, 'action' => 'allow']);
+
+// --- request sah: tidak boleh diblokir
+$check('teks 100 KB', $req('POST', ['doc' => str_repeat('Lorem ipsum dolor sit amet, consectetur adipiscing elit. ', 1800)], $ip()), ['status' => 200, 'action' => 'allow']);
+$check('JSON kedalaman 12', $raw('application/json', json_encode(array_reduce(range(1, 12), fn ($c) => ['n' => $c, 'v' => 'ok'], 'leaf'))), $allowed);
+$check('250 parameter', $req('POST', array_combine(array_map(fn ($i) => "f$i", range(1, 250)), array_fill(0, 250, 'hello world')), $ip()), $allowed);
+$check('XML biasa', $raw('application/xml', '<order><id>5</id><note>kirim besok</note></order>'), ['status' => 200, 'action' => 'allow']);
+$check('upload biner (PNG) octet-stream', $raw('application/octet-stream', "\x89PNG\r\n\x1a\n\0\0\0\rIHDR".$xss), ['status' => 200, 'action' => 'allow']);
+$check('password skalar berisi SQL', $req('POST', ['email' => 'a@b.c', 'password' => "x' OR 1=1--"], $ip()), ['status' => 200, 'action' => 'allow']);
+$check('user[password] skalar bersarang', $req('POST', ['user' => ['password' => '<script>pw']], $ip()), ['status' => 200, 'action' => 'allow']);
+$check('kunci JSON Unicode dan spasi', $raw('application/json', json_encode(['nama lengkap' => 'Budi', 'ラベル' => 'x'])), ['status' => 200, 'action' => 'allow']);
+$check('kunci $schema', $raw('application/json', json_encode(['$schema' => 'https://json-schema.org/draft/2020-12/schema'])), ['status' => 200, 'action' => 'allow']);
+
+// --- IP klien
+$check('nginx lokal + CF-Connecting-IP palsu', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9']), ['ip' => '9.9.9.9']);
+$check('nginx lokal tanpa XFF + CF palsu', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77']), ['ip' => '127.0.0.1']);
+$check('XFF dibaca dari kanan', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_FORWARDED_FOR' => '198.51.100.77, 9.9.9.8']), ['ip' => '9.9.9.8']);
+config(['waffle.except.ips' => ['10.20.0.0/16']]);
+app(Settings::class)->flush();
+$check('X-Real-IP palsu tidak dibaca (tidak bisa masuk except.ips)', $req('GET', ['q' => $xss], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_REAL_IP' => '10.20.0.5']), ['status' => 403, 'ip' => '127.0.0.1']);
+config(['waffle.except.ips' => []]);
+config(['waffle.client_ip.trusted_proxies' => ['cloudflare', 'private']]);
+app(Settings::class)->flush();
+$check('Cloudflare -> nginx lokal', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77', 'HTTP_X_FORWARDED_FOR' => '198.51.100.77, 172.70.1.2']), ['ip' => '198.51.100.77']);
+$check('Cloudflare langsung ke PHP', $req('GET', [], ['REMOTE_ADDR' => '172.70.1.2', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77', 'HTTP_X_FORWARDED_FOR' => '198.51.100.77']), ['ip' => '198.51.100.77']);
+$check('klien langsung ke nginx, preset cloudflare aktif', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '1.1.1.1', 'HTTP_X_FORWARDED_FOR' => '9.9.9.7']), ['ip' => '9.9.9.7']);
+config(['waffle.client_ip.trusted_proxies' => ['127.0.0.1', '::1']]);
+
+// --- pengaturan panel
+$settings = app(Settings::class);
+$db = app('db')->connection();
+$errors = $settings->setMany(['mode' => 'enforce', 'block_threshold' => 4, 'reputation.enabled' => true, 'rate_limit.per' => 30]);
+$stored = $db->table('waffle_settings')->pluck('key')->all();
+if ($errors !== [] || $stored !== ['rate_limit.per']) {
+    $fail('setMany: nilai sama dengan config tidak disimpan', 'tersimpan '.json_encode($stored).', galat '.json_encode($errors));
+}
+$errors = $settings->setMany(['mode' => 'shadow', 'block_threshold' => 999]);
+if (! isset($errors['block_threshold']) || $settings->get('mode') !== 'enforce') {
+    $fail('setMany: atomik', 'mode '.$settings->get('mode').', galat '.json_encode($errors));
+}
+$worker = new Settings(fn () => (array) config('waffle'), app('cache')->store(), $db);
+$worker->get('mode');
+$settings->setMany(['mode' => 'shadow']);
+(new ReflectionProperty($worker, 'resolvedAt'))->setValue($worker, microtime(true) - 6);
+if ($worker->get('mode') !== 'shadow') {
+    $fail('Settings: worker lain melihat perubahan panel', 'mode '.$worker->get('mode'));
+}
+$settings->setMany(['mode' => 'enforce', 'rate_limit.enabled' => true, 'rate_limit.max' => 1, 'rate_limit.per' => 30]);
+$kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.0.1']));
+$response = $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.0.1']));
+if ($response->getStatusCode() !== 429 || $response->headers->get('Retry-After') !== '30') {
+    $fail('rate limit: Retry-After dari pengaturan panel', 'HTTP '.$response->getStatusCode().', Retry-After '.var_export($response->headers->get('Retry-After'), true));
+}
+
+if ($failed > 0) {
+    exit(1);
+}
+echo "laravel adapter ok ($n request + pengaturan)\n";

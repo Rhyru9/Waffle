@@ -69,7 +69,7 @@ kebijakan kegagalan, pengecualian). Pengaturan di panel menimpa `config/waffle.p
 | Skor ≥ `block_threshold` (4) | dicatat, "→ block" | 403 + nomor insiden |
 | Reputasi IP ≥ `reputation.ban_threshold` (15) | dicatat, "→ ban" | ban 10 menit → 1 jam → 1 hari → 7 hari |
 | Mesin gagal pada nilai jahat | dicatat | 403 (fail-closed, `on_error`) |
-| Nilai > 8 KB | dicatat (+1 reputasi) | sesuai `limits.oversize_action` |
+| Nilai > 128 KB atau di luar anggaran | dipindai per potongan, dicatat `oversize` | sesuai `limits.oversize_action` (bawaan 403) |
 
 Reputasi = jumlah skor temuan, meluruh setengah setiap 10 menit (`reputation.half_life`). Satu temuan kecil tidak
 berarti apa-apa; serangan beruntun cepat menumpuk. Respons 403 tidak menyebut aturan yang cocok, hanya nomor insiden.
@@ -98,7 +98,12 @@ langsung (`REMOTE_ADDR`) berasal dari `client_ip.trusted_proxies`:
 | Docker, Kubernetes, load balancer privat | `private` |
 | Di belakang Cloudflare | `cloudflare` (tambah `,private` bila ada proxy lokal di belakangnya) |
 
-- Urutan header: `CF-Connecting-IP`, `True-Client-IP`, `X-Forwarded-For`, `Forwarded` (RFC 7239), `X-Real-IP`.
+- Urutan header: `CF-Connecting-IP`, `True-Client-IP`, `X-Forwarded-For`, `Forwarded` (RFC 7239).
+- `CF-Connecting-IP` dan `True-Client-IP` hanya dipercaya bila hop yang menyerahkannya adalah proxy tepercaya publik
+  (mis. preset `cloudflare`). Di belakang nginx lokal saja, header itu diabaikan: nginx meneruskan nilai kiriman klien.
+- `X-Real-IP` tidak dibaca secara bawaan: nginx dengan `proxy_pass` tanpa `proxy_set_header` meneruskan nilai kiriman
+  klien, dan IP palsu dari `except.ips` melewati firewall. Kirim `X-Forwarded-For`; tambahkan `x-real-ip` ke
+  `client_ip.headers` hanya bila proxy menimpanya.
 - `X-Forwarded-For` dibaca dari kanan: entri paling kanan yang bukan proxy tepercaya adalah klien. Entri di kiri
   ditulis klien sendiri dan diabaikan. Entri rusak menghentikan pembacaan (tidak menebak ke kiri).
 - Header penerusan dari klien yang tidak tepercaya diabaikan dan event-nya ditandai `spoof` di panel. Penyerang tidak
@@ -167,6 +172,9 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 - Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall
   deteksi 28,0%, recall blok 21,2%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
   injeksi belum terdeteksi.
-- Body multipart: hanya nama file yang diperiksa, bukan isi file.
+- Body multipart: hanya nama file yang diperiksa, bukan isi file. Body biner (`application/octet-stream`, `image/*`, ...)
+  tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
+- `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies` hanya melewati
+  cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
 - Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
   bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.
