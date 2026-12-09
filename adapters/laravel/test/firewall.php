@@ -220,6 +220,59 @@ foreach ([['Asia/Jakarta', '10:04:05', 'Asia/Jakarta (UTC+07:00)'], ['Asia/Kolka
 }
 config(['waffle.panel.timezone' => null]);
 
+// --- kalkulasi panel: status ban CIDR/IPv6, donut dengan "lainnya", pencarian angka polos dan IPv6 non-kanonik.
+$panel = function (string $uri) use ($kernel, $req): string {
+    $response = $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '127.0.0.1'], null, [], $uri));
+
+    return $response->getStatusCode().' '.(string) $response->getContent();
+};
+$seed = function (string $ip, string $class, string $path = '/calc') use ($db): int {
+    return $db->table('waffle_events')->insertGetId([
+        'created_at' => now(), 'ip' => $ip, 'method' => 'GET', 'path' => $path, 'action' => 'flag', 'mode' => 'shadow',
+        'class' => $class, 'score' => 3, 'findings' => '[]',
+    ]);
+};
+$db->table('waffle_events')->delete();
+foreach (range(1, 12) as $i) {
+    $seed('198.51.100.23', 'sqli');
+}
+foreach (range(1, 9) as $i) {
+    $seed('2001:db8:1::5', 'xss');
+}
+$classesSeen = ['traversal', 'cmdi', 'recon', 'ssrf', 'crlf', 'ssti', 'codei', 'xxe', 'ldapi'];
+foreach ($classesSeen as $class) {
+    $seed('192.0.2.10', $class);
+}
+$bans = app(Waffle\Laravel\Support\BanList::class);
+$bans->ban('198.51.100.0/24', 'uji', 'manual', 600);
+$bans->ban('2001:db8:1::/64', 'uji', 'manual', 600);
+$html = $panel('/waf');
+foreach (['198.51.100.23', '2001:db8:1::5'] as $bannedIp) {
+    if (preg_match('~>'.preg_quote($bannedIp, '~').'</a>(?:(?!</li>).)*pill ban~s', $html) !== 1) {
+        $fail('panel: IP dalam ban CIDR/IPv6 /64 berlabel di-ban', $bannedIp);
+    }
+}
+if (preg_match('~>192\.0\.2\.10</a>(?:(?!</li>).)*pill ban~s', $html) === 1) {
+    $fail('panel: IP tanpa ban tidak berlabel di-ban', '192.0.2.10');
+}
+$classed = 12 + 9 + count($classesSeen); // 11 kelas: 8 teratas + "lainnya"
+if (! str_contains($html, '<div class="donut-c"><b>'.$classed.'</b>') || ! str_contains($html, '>lainnya</span>')) {
+    $fail('panel: donut memakai total semua event berkelas', 'total '.$classed.' atau "lainnya" tidak ada');
+}
+$pathId = $seed('192.0.2.11', 'recon', '/status/404/detail');
+$html = $panel('/waf/events?q=404');
+if (! str_contains($html, '/status/404/detail')) {
+    $fail('panel: cari angka polos juga mencocokkan path', 'q=404');
+}
+$html = $panel('/waf/events?q=%23'.$pathId);
+if (! str_contains($html, '/status/404/detail') || substr_count($html, 'data-href=') !== 1) {
+    $fail('panel: cari #id hanya event itu', 'q=#'.$pathId.', baris '.substr_count($html, 'data-href='));
+}
+$html = $panel('/waf/events?q='.rawurlencode('2001:DB8:1:0::5'));
+if (substr_count($html, 'data-href=') !== 9) {
+    $fail('panel: cari IPv6 non-kanonik', 'baris '.substr_count($html, 'data-href='));
+}
+
 if ($failed > 0) {
     exit(1);
 }

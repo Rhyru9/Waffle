@@ -37,6 +37,11 @@ final class PanelController extends Controller
         $hourly = array_slice($series, -$hours);
         $prev = $withPrev ? array_slice($series, 0, $hours) : null;
         $sum = fn (?array $rows, string $k) => $rows === null ? null : array_sum(array_column($rows, $k));
+        // Periode berjalan = jam-jam penuh + jam ini yang baru berjalan sebagian. Pembanding dibuat sama panjang:
+        // jam penuh sebelumnya + bagian setara dari jam sebelum itu (dianggap merata). Tanpa ini delta selalu bias turun
+        // di awal tiap jam (hingga -4% pada rentang 24 jam).
+        $frac = (time() % 3600) / 3600;
+        $prevSum = fn (string $k) => (int) round(array_sum(array_column(array_slice($prev, 1), $k)) + $frac * $prev[0][$k]);
         $events = $this->db()->table('waffle_events')->where('created_at', '>=', $since);
         $prevEvents = $this->db()->table('waffle_events')->where('created_at', '>=', now()->subHours($hours * 2))->where('created_at', '<', $since);
 
@@ -53,18 +58,21 @@ final class PanelController extends Controller
                 'bans' => $this->bans->activeQuery()->count(),
             ],
             'previous' => $withPrev ? [
-                'requests' => $sum($prev, 'requests'),
-                'flagged' => $sum($prev, 'flagged'),
-                'blocked' => $sum($prev, 'blocked'),
+                'requests' => $prevSum('requests'),
+                'flagged' => $prevSum('flagged'),
+                'blocked' => $prevSum('blocked'),
                 'would' => (clone $prevEvents)->whereIn('would', ['block', 'ban'])->count(),
             ] : null,
             'classes' => (clone $events)->whereNotNull('class')
                 ->select('class', DB::raw('count(*) as n'))->groupBy('class')->orderByDesc('n')->limit(8)->get(),
-            'ips' => (clone $events)
+            // Total event berkelas (bukan hanya 8 teratas), agar persentase donut dan sisa "lainnya" benar.
+            'classTotal' => (clone $events)->whereNotNull('class')->count(),
+            'ips' => $ips = (clone $events)
                 ->select('ip', DB::raw('count(*) as n'), DB::raw('max(score) as top'), DB::raw('max(created_at) as last'))
                 ->groupBy('ip')->orderByDesc('n')->limit(6)->get(),
             'recent' => (clone $events)->orderByDesc('id')->limit(8)->get(),
-            'activeIps' => $this->bans->activeQuery()->pluck('ip')->flip(),
+            // Status ban seperti di firewall: termasuk ban CIDR dan jaringan IPv6 /64, bukan hanya alamat yang sama persis.
+            'banned' => $ips->mapWithKeys(fn ($row) => [$row->ip => $this->bans->active($row->ip, $this->subject($row->ip)) !== null]),
             'wouldBlock' => (clone $events)->whereIn('would', ['block', 'ban'])->count(),
             // Contoh untuk kartu status: yang akan diblokir (shadow) atau yang sudah diblokir (enforce).
             'examples' => (clone $events)->whereIn($this->settings->get('mode') === 'enforce' ? 'action' : 'would', ['block', 'ban'])
@@ -123,13 +131,17 @@ final class PanelController extends Controller
         }
         $q = $filters['q'] ?? '';
         if ($q !== '') {
-            if (preg_match('/^#?(\d{1,18})$/', $q, $m) === 1) {
+            $like = '%'.$q.'%'; // % dan _ dari pengguna sengaja tidak di-escape: hanya melebarkan pencarian
+            $text = fn ($w) => $w->where('path', 'like', $like)->orWhere('ip', 'like', $like)->orWhere('user_agent', 'like', $like);
+            if (preg_match('/^#(\d{1,18})$/', $q, $m) === 1) {
                 $base->where('id', (int) $m[1]);
-            } elseif (IpRanges::normalize($q) !== null) {
-                $base->where('ip', $q);
+            } elseif (preg_match('/^\d{1,18}$/', $q) === 1) {
+                // Angka polos bisa ID event atau bagian path (mis. 404, 8080): cocokkan keduanya.
+                $base->where(fn ($w) => $w->where('id', (int) $q)->orWhere($text));
+            } elseif (($ip = IpRanges::normalize($q)) !== null) {
+                $base->where('ip', $ip); // bentuk kanonik: 2001:DB8::1F dan 2001:db8:0::1f sama
             } else {
-                $like = '%'.$q.'%'; // % dan _ dari pengguna sengaja tidak di-escape: hanya melebarkan pencarian
-                $base->where(fn ($w) => $w->where('path', 'like', $like)->orWhere('ip', 'like', $like)->orWhere('user_agent', 'like', $like));
+                $base->where($text);
             }
         }
         $counts = [
