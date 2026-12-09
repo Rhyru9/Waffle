@@ -110,15 +110,15 @@ $check('nilai > max_value_bytes (oversize, enforce)', $req('POST', ['id' => "1' 
 
 // --- batas jumlah dan kedalaman: dulu sisanya dibuang
 $many = [];
-for ($i = 0; $i < 200; $i++) {
+for ($i = 0; $i < 1000; $i++) {
     $many["a$i"] = 'x';
 }
-$check('XSS di parameter ke-201', $req('POST', $many + ['q' => $xss], $ip()), $blocked);
+$check('XSS di parameter ke-1001', $req('POST', $many + ['q' => $xss], $ip()), $blocked);
 $deep = $xss;
-for ($i = 0; $i < 9; $i++) {
+for ($i = 0; $i < 65; $i++) {
     $deep = ['n' => $deep];
 }
-$check('XSS di JSON kedalaman 9', $raw('application/json', json_encode($deep)), $blocked);
+$check('XSS di JSON kedalaman 65', $raw('application/json', json_encode($deep)), $blocked);
 
 // --- body yang tidak diurai PHP, dan JSON dengan Content-Type lain
 $check('XXE di body application/xml', $raw('application/xml', $xxe), $blocked);

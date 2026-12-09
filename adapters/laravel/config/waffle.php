@@ -91,8 +91,8 @@ return [
         // Bawaan block: selain itu padding panjang cukup untuk meloloskan payload. Data shadow menunjukkan request sah
         // yang sebesar itu; naikkan max_value_bytes/max_scan_bytes atau kecualikan route-nya sebelum enforce.
         'oversize_action' => 'block',
-        'max_params' => 200,         // parameter sisanya digabung menjadi satu nilai "_rest" (tetap diperiksa), request ditandai
-        'max_depth' => 8,            // kedalaman JSON yang diratakan; subtree yang lebih dalam diperiksa utuh sebagai JSON
+        'max_params' => 1000,        // parameter sisanya digabung menjadi satu nilai "_rest" (tetap diperiksa), request ditandai
+        'max_depth' => 64,           // kedalaman JSON yang diratakan; subtree yang lebih dalam diperiksa utuh sebagai JSON
     ],
 
     /*

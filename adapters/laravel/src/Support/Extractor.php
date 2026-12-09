@@ -180,7 +180,7 @@ final class Extractor
     private function walk(string $location, string $prefix, mixed $value, array $skip, int $depth): void
     {
         if (is_array($value)) {
-            if ($depth >= (int) ($this->settings['limits']['max_depth'] ?? 8)) {
+            if ($depth >= (int) ($this->settings['limits']['max_depth'] ?? 64)) {
                 // Lebih dalam dari max_depth: tidak diratakan lagi, tetapi seluruh sisa subtree tetap diperiksa
                 // sebagai satu nilai JSON. Dulu sisa ini dibuang begitu saja (payload di kedalaman 9 lolos).
                 $this->truncated = true;
@@ -226,7 +226,7 @@ final class Extractor
 
     private function push(string $location, string $name, string $value): void
     {
-        if (count($this->items) >= (int) ($this->settings['limits']['max_params'] ?? 200)) {
+        if (count($this->items) >= (int) ($this->settings['limits']['max_params'] ?? 1000)) {
             // Di atas max_params: digabung ke "_rest" (satu nilai, diperiksa dalam anggaran pindai), bukan dibuang.
             $this->truncated = true;
             $this->overflow[] = $value;
