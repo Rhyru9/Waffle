@@ -27,7 +27,21 @@
       "family": "nested",
       "weight": 3,
       "view": "n",
-      "pattern": "\\$\\{\\s*\\$\\{\\s*(?:lower|upper|::-|[a-z]{1,10}:[^{}]{0,40}:-)"
+      "pattern": "\\$\\{\\s*\\$\\{\\s*(?:lower|upper|::-|base64:|date:|[a-z]{1,10}:[^{}]{0,40}:-)"
+    },
+    {
+      "id": "jndi.nested_any",
+      "family": "nested_any",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\$\\{[a-z]{0,4}\\$\\{\\s*(?:::-|[a-z0-9]{1,10}:)"
+    },
+    {
+      "id": "jndi.nested_proto",
+      "family": "nested_proto",
+      "weight": 2,
+      "view": "n",
+      "pattern": "\\$\\{[^\\s{}]{0,40}\\$\\{[^\\s]{0,160}?(?:ldaps?|rmi|dns|iiop|corba|nds|nis)://"
     }
   ]
 }

@@ -74,6 +74,30 @@
     "q",
     "\ncc:\t \u001c-IcJ@4C6"
    ]
+  ],
+  "crlf.resp_header": [
+   [
+    "q",
+    "%0d%0aAccess-Control-Allow-Origin:*"
+   ],
+   [
+    "q",
+    "%0d%0aX-XSS-Protection:0"
+   ],
+   [
+    "q",
+    "%0d%0aRefresh:0;url=http://evil.example"
+   ]
+  ],
+  "crlf.unicode_crlf": [
+   [
+    "q",
+    "%u000d%u000aSet-Cookie:x=1"
+   ],
+   [
+    "q",
+    "%E5%98%8A%E5%98%8DSet-Cookie:x=1"
+   ]
   ]
  },
  "detect": [
@@ -127,6 +151,14 @@
   [
    "q",
    "Halo admin,\nset-cookie saya hilang setelah login"
+  ],
+  [
+   "q",
+   "Line one\nLink to the docs: see below"
+  ],
+  [
+   "q",
+   "Notes:\nRefresh the page please"
   ]
  ]
 }

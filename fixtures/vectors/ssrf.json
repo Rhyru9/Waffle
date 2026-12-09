@@ -9,6 +9,10 @@
    [
     "q",
     "${jndi:ldap://x.test/a}"
+   ],
+   [
+    "url",
+    "jar:http://evil.example/x.jar!/"
    ]
   ],
   "ssrf.ssrf_loopback": [
@@ -43,12 +47,36 @@
    [
     "q",
     "http://0/"
+   ],
+   [
+    "url",
+    "http://[0:0:0:0:0:0:0:1]/"
+   ],
+   [
+    "url",
+    "http://[0:0:0:0:0:ffff:7f00:1]/"
+   ],
+   [
+    "url",
+    "http://localhost.localdomain/"
    ]
   ],
   "ssrf.ssrf_private": [
    [
     "file",
     "http://10.0.0.5/"
+   ],
+   [
+    "url",
+    "http://10.0.0.1/"
+   ],
+   [
+    "url",
+    "http://192.168.0.1/"
+   ],
+   [
+    "url",
+    "http://kubernetes.default.svc/"
    ]
   ],
   "ssrf.ssrf_metadata": [
@@ -63,6 +91,18 @@
    [
     "q",
     "http://169.254.170.2/v2/credentials"
+   ],
+   [
+    "url",
+    "http://2852039166/"
+   ],
+   [
+    "url",
+    "http://0xa9fea9fe/"
+   ],
+   [
+    "url",
+    "http://instance-data/latest/"
    ]
   ],
   "ssrf.ssrf_oast": [
@@ -73,6 +113,14 @@
    [
     "q",
     "dNS.DNSlOg.cn"
+   ],
+   [
+    "url",
+    "http://x.oastify.com"
+   ],
+   [
+    "url",
+    "http://abc.bxss.me/"
    ]
   ]
  },
@@ -158,6 +206,14 @@
   [
    "q",
    "https://nip.io.example.com/"
+  ],
+  [
+   "url",
+   "https://www.example.com/local/news"
+  ],
+  [
+   "url",
+   "https://example.com/10.0.0.1-release-notes"
   ]
  ]
 }

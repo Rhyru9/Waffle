@@ -27,7 +27,7 @@
       "family": "xxe_xinclude",
       "weight": 3,
       "view": "n",
-      "pattern": "xmlns:xi\\s*=\\s*['\"]http://www\\.w3\\.org/2001/xinclude|<xi:include\\b"
+      "pattern": "xmlns:[\\w.-]+\\s*=\\s*['\"]http://www\\.w3\\.org/2001/xinclude|<xi:include\\b"
     },
     {
       "id": "xxe.xslt",
@@ -63,6 +63,27 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\bphp:function\\s*\\(|\\bselect\\s*=\\s*[\"'][^\"']{0,60}\\bdocument\\s*\\("
+    },
+    {
+      "id": "xxe.ext_dtd",
+      "family": "ext_dtd",
+      "weight": 2,
+      "view": "n",
+      "pattern": "<!doctype\\s+[\\w:.-]+\\s+(?:system|public\\s+['\"][^'\"]{0,200}['\"])\\s*['\"]\\s*(?:(?:https?|ftp)://(?!www\\.w3\\.org/)|(?:file|jar|php|expect|gopher|netdoc):)"
+    },
+    {
+      "id": "xxe.entity_scheme",
+      "family": "entity_scheme",
+      "weight": 1,
+      "view": "n",
+      "pattern": "<!entity\\s+(?:%\\s*)?[\\w:.-]+\\s+(?:system|public(?:\\s+['\"][^'\"]{0,200}['\"])?)\\s+['\"]\\s*(?:php|expect|file|jar|gopher|netdoc|ftp|https?|data):"
+    },
+    {
+      "id": "xxe.xml_stylesheet",
+      "family": "xml_stylesheet",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<\\?xml-stylesheet\\b[^>]{0,200}\\bhref\\s*=\\s*['\"]\\s*(?:(?:https?|ftp|file):)?//"
     }
   ]
 }

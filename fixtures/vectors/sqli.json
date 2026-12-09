@@ -736,6 +736,26 @@
     "id",
     "1/*!and*/1=1"
    ]
+  ],
+  "sqli.quote_logic_num": [
+   [
+    "q",
+    "1'OR'1"
+   ],
+   [
+    "q",
+    "1' div 0 or '1"
+   ]
+  ],
+  "sqli.taut_hex": [
+   [
+    "q",
+    "1 AND 0x61646d696e=0x61646d696e"
+   ],
+   [
+    "q",
+    "1 AND CHAR(97,100)=CHAR(97,100)"
+   ]
   ]
  },
  "detect": [
@@ -865,6 +885,14 @@
   [
    "q",
    "He said 'yes' or no #win"
+  ],
+  [
+   "q",
+   "Chateau d'Or wine"
+  ],
+  [
+   "q",
+   "color 0x1f and 0x2f"
   ]
  ]
 }

@@ -9,6 +9,14 @@
    [
     "a.__proto__.b",
     "=HYPERLINK(\"http://x\")"
+   ],
+   [
+    "q",
+    "=IMAGE(\"http://evil.example/x.png\")"
+   ],
+   [
+    "q",
+    "=IMPORTRANGE(\"https://docs.example/x\",\"A1\")"
    ]
   ],
   "csvi.csv_dde_tail": [
@@ -175,6 +183,10 @@
   [
    "cell",
    "a|b"
+  ],
+  [
+   "q",
+   "=IMAGE is a function"
   ]
  ]
 }

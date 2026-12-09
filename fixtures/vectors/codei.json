@@ -202,6 +202,92 @@
     "q",
     "System.Diagnostics.Process.Start('cmd')"
    ]
+  ],
+  "codei.php_input_exec": [
+   [
+    "q",
+    "include($_GET['f'])"
+   ],
+   [
+    "q",
+    "eval($_POST[x])"
+   ],
+   [
+    "q",
+    "system($_GET['c']);"
+   ]
+  ],
+  "codei.php_shell_tag": [
+   [
+    "q",
+    "<?php system($_GET['c']); ?>"
+   ],
+   [
+    "q",
+    "<? system('id'); ?>"
+   ],
+   [
+    "q",
+    "<?=`id`?>"
+   ]
+  ],
+  "codei.php_callback": [
+   [
+    "q",
+    "array_map('system',['id'])"
+   ],
+   [
+    "q",
+    "array_filter(['id'],'system')"
+   ],
+   [
+    "q",
+    "usort($a,'system')"
+   ]
+  ],
+  "codei.php_concat_call": [
+   [
+    "q",
+    "\"sys\".\"tem\"(\"id\")"
+   ],
+   [
+    "q",
+    "(\"sy\".\"stem\")(\"id\")"
+   ],
+   [
+    "q",
+    "$a='sys'.'tem';$a('id');"
+   ]
+  ],
+  "codei.js_dynfunc": [
+   [
+    "q",
+    "new Function('return process')()"
+   ],
+   [
+    "q",
+    "eval(Buffer.from('YWxlcnQoMSk=','base64').toString())"
+   ]
+  ],
+  "codei.ld_preload": [
+   [
+    "q",
+    "putenv('LD_PRELOAD=/tmp/x.so')"
+   ],
+   [
+    "q",
+    "LD_PRELOAD=/tmp/evil.so /bin/ls"
+   ]
+  ],
+  "codei.py_walk": [
+   [
+    "q",
+    "().__class__.__bases__[0].__subclasses__()"
+   ],
+   [
+    "q",
+    "f.__globals__['os']"
+   ]
   ]
  },
  "detect": [
@@ -223,6 +309,11 @@
   [
    "class.module.classLoader.resources.context.parent.pipeline.first.suffix",
    ".jsp",
+   "codei"
+  ],
+  [
+   "q",
+   "<?php system($_GET['c']); ?>",
    "codei"
   ]
  ],
@@ -262,6 +353,22 @@
   [
    "q",
    "#include <stdio.h> di bahasa C"
+  ],
+  [
+   "q",
+   "The system is down, please include the logs"
+  ],
+  [
+   "q",
+   "array map of the system"
+  ],
+  [
+   "q",
+   "a function that decodes"
+  ],
+  [
+   "q",
+   "class Foo: pass"
   ]
  ]
 }

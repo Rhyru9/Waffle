@@ -6,7 +6,7 @@
       "family": "csv_formula",
       "weight": 3,
       "view": "n",
-      "pattern": "^\\s*[=+\\-@]\\s*(?:cmd\\s*\\||dde\\s*\\(|hyperlink\\s*\\(|importxml\\s*\\(|importdata\\s*\\(|importhtml\\s*\\(|importfeed\\s*\\(|webservice\\s*\\(|msexcel\\s*\\|)"
+      "pattern": "^\\s*[=+\\-@]\\s*(?:cmd\\s*\\||dde\\s*\\(|hyperlink\\s*\\(|importxml\\s*\\(|importdata\\s*\\(|importhtml\\s*\\(|importfeed\\s*\\(|importrange\\s*\\(|image\\s*\\(\\s*['\"]\\s*https?:|webservice\\s*\\(|msexcel\\s*\\|)"
     },
     {
       "id": "csvi.csv_dde_tail",

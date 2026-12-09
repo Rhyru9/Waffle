@@ -133,6 +133,55 @@
       "weight": 3,
       "view": "s",
       "pattern": "['\"][\\w\\s./-]{1,80}['\"]\\s*\\.\\s*execute\\s*\\(\\s*\\)|\\bsystem\\.diagnostics\\.process\\b|\\bprocess\\s*\\.\\s*start\\s*\\(\\s*['\"]"
+    },
+    {
+      "id": "codei.php_input_exec",
+      "family": "php_input_exec",
+      "weight": 4,
+      "view": "s",
+      "pattern": "\\b(?:system|exec|passthru|shell_exec|popen|proc_open|eval|assert|include|require|include_once|require_once|create_function|pcntl_exec)\\s*\\(?\\s*(?:\\$_(?:get|post|request|cookie|server|files)\\b|base64_decode\\s*\\(|gzinflate\\s*\\(|gzuncompress\\s*\\(|str_rot13\\s*\\()"
+    },
+    {
+      "id": "codei.php_shell_tag",
+      "family": "php_shell_tag",
+      "weight": 4,
+      "view": "s",
+      "pattern": "<\\?(?:php\\b|=)?[^?]{0,200}?\\b(?:system|exec|passthru|shell_exec|popen|proc_open|eval|assert|pcntl_exec)\\s*\\(\\s*['\"$`]|<\\?(?:php\\b|=)\\s*`"
+    },
+    {
+      "id": "codei.php_callback",
+      "family": "php_callback",
+      "weight": 4,
+      "view": "s",
+      "pattern": "\\b(?:array_(?:map|filter|walk|reduce)|u[ak]?sort|call_user_func(?:_array)?|ob_start|register_(?:shutdown|tick)_function|forward_static_call(?:_array)?|iterator_apply|preg_replace_callback)\\s*\\([^;]{0,120}?['\"](?:system|exec|passthru|shell_exec|popen|proc_open|assert|pcntl_exec)['\"]"
+    },
+    {
+      "id": "codei.php_concat_call",
+      "family": "php_concat_call",
+      "weight": 3,
+      "view": "s",
+      "pattern": "['\"][a-z_]{1,20}['\"](?:\\s{0,3}\\.\\s{0,3}['\"][a-z_]{1,20}['\"]){1,4}\\s{0,3}\\)?\\s{0,3}\\(|\\$\\w{1,30}\\s{0,3}=\\s{0,3}['\"][a-z_]{1,20}['\"]\\s{0,3}\\.\\s{0,3}['\"][a-z_]{1,20}['\"]\\s{0,3};\\s{0,3}\\$\\w{1,30}\\s{0,3}\\("
+    },
+    {
+      "id": "codei.js_dynfunc",
+      "family": "js_dynfunc",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\bnew\\s+function\\s*\\(\\s*['\"`]|\\b(?:eval|function)\\s*\\(\\s*(?:buffer\\s*\\.\\s*from|atob|unescape|decodeuricomponent|string\\s*\\.\\s*fromcharcode)\\s*\\("
+    },
+    {
+      "id": "codei.ld_preload",
+      "family": "ld_preload",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\bld_preload\\s*=|\\bputenv\\s*\\(\\s*['\"]ld_"
+    },
+    {
+      "id": "codei.py_walk",
+      "family": "py_walk",
+      "weight": 3,
+      "view": "s",
+      "pattern": "__class__\\s*\\.\\s*__(?:mro|bases?)__|__subclasses__\\s*\\(\\s*\\)|\\b__globals__\\s*\\["
     }
   ]
 }

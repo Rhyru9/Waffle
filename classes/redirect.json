@@ -6,7 +6,7 @@
       "family": "redir_proto_rel",
       "weight": 3,
       "view": "g",
-      "pattern": "^\\s*(?:[/\\\\]{2,}|/\\\\|\\\\/|/[%\\t\\n]\\w{0,2}/)"
+      "pattern": "^\\s*(?:[/\\\\]{2,}|/\\\\|\\\\/|/[%\\t\\n ]\\w{0,2}/)"
     },
     {
       "id": "redirect.redir_userinfo",
@@ -27,7 +27,7 @@
       "family": "redir_scheme",
       "weight": 3,
       "view": "g",
-      "pattern": "^\\s*https?:/(?!/)|^\\s*https?:[^/\\s\\\\]"
+      "pattern": "^\\s*https?:/(?!/)|^\\s*https?:[^/\\s\\\\]|^\\s*https?:\\\\"
     }
   ]
 }

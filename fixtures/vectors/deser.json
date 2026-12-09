@@ -15,6 +15,10 @@
    [
     "q",
     "ACed0005"
+   ],
+   [
+    "q",
+    "aced0005737200116a6176612e7574696c2e486173684d6170"
    ]
   ],
   "deser.php_serial": [
@@ -134,6 +138,34 @@
     "q",
     "C:+11:\"ArrayObject\":21:{x:i:0;a:0:{};m:a:0:{}}"
    ]
+  ],
+  "deser.pickle_v4": [
+   [
+    "q",
+    "gASVIwAAAAAAAACMBXBvc2l4lIwGc3lzdGVtlJOUjAJpZJSFlFKULg=="
+   ]
+  ],
+  "deser.json_poly": [
+   [
+    "q",
+    "[\"ch.qos.logback.core.db.DriverManagerConnectionSource\",{\"url\":\"jdbc:h2:mem:\"}]"
+   ],
+   [
+    "q",
+    "{\"py/object\":\"subprocess.Popen\",\"args\":[\"id\"]}"
+   ]
+  ],
+  "deser.ruby_marshal": [
+   [
+    "q",
+    "BAhvOhVHZW06OlJlcXVpcmVtZW50BjoKQHJlcXVpcmVtZW50"
+   ]
+  ],
+  "deser.dotnet_viewstate": [
+   [
+    "q",
+    "/wEyxBEAAQAAAP////8BAAAAAAAAAAwCAAAAXk1pY3Jvc29mdC5Qb3dlclNoZWxsLkVkaXRvcg=="
+   ]
   ]
  },
  "detect": [
@@ -164,6 +196,18 @@
   [
    "q",
    "skor O:+8 lawan C:+11 di babak kedua"
+  ],
+  [
+   "q",
+   "Bah, humbug! Bahamas trip"
+  ],
+  [
+   "q",
+   "[\"java\", \"python\"]"
+  ],
+  [
+   "q",
+   "gasvolume measurement"
   ]
  ]
 }

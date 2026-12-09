@@ -49,6 +49,20 @@
       "weight": 2,
       "view": "n",
       "pattern": "\\n\\s{0,40}(?:cc|to|subject)\\s{0,40}:\\s{0,40}[\\w.+-]+@[\\w.-]+"
+    },
+    {
+      "id": "crlf.resp_header",
+      "family": "resp_header",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\n\\s{0,40}(?:access-control-allow-[\\w-]{1,30}|content-security-policy(?:-report-only)?|x-xss-protection|x-frame-options|strict-transport-security|content-disposition|x-content-type-options|set-cookie2|www-authenticate|content-encoding)\\s{0,40}:|\\n\\s{0,40}refresh\\s{0,40}:\\s{0,40}\\d+\\s{0,40};\\s{0,40}url\\s{0,40}=|\\n\\s{0,40}link\\s{0,40}:\\s{0,40}<"
+    },
+    {
+      "id": "crlf.unicode_crlf",
+      "family": "unicode_crlf",
+      "weight": 3,
+      "view": "r",
+      "pattern": "(?:%u000[ad]){1,2}\\s{0,40}[a-z][\\w-]{1,40}\\s{0,40}:|(?:%e5%98%8a|%e5%98%8d){1,2}\\s{0,40}[a-z][\\w-]{1,40}\\s{0,40}:"
     }
   ]
 }

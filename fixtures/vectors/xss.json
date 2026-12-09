@@ -39,6 +39,14 @@
    [
     "q",
     "JAVASCRIPT:ALERT(1)"
+   ],
+   [
+    "q",
+    "<a href=\"java&Tab;script:alert(1)\">x</a>"
+   ],
+   [
+    "q",
+    "<a href=\"j&NewLine;avascript&colon;alert(1)\">x</a>"
    ]
   ],
   "xss.css_expr": [
@@ -182,6 +190,20 @@
     "q",
     "confirm/**/(1)"
    ]
+  ],
+  "xss.tag_load_ext": [
+   [
+    "q",
+    "<base href=//evil.example/>"
+   ],
+   [
+    "q",
+    "<link rel=stylesheet href=//evil.example/x.css>"
+   ],
+   [
+    "q",
+    "<style>@import'//evil.example/x.css'</style>"
+   ]
   ]
  },
  "detect": [
@@ -238,6 +260,14 @@
   [
    "q",
    "javascript/*x*/:"
+  ],
+  [
+   "q",
+   "Use the base64 helper and link it via href to the docs"
+  ],
+  [
+   "q",
+   "@import is a CSS at-rule"
   ]
  ]
 }
