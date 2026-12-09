@@ -37,7 +37,6 @@
 <div class="page-head">
   <h1>Pengaturan</h1>
   <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'lock'])hanya pengelola</span>
-  <p class="sub">Perubahan berlaku setelah tombol Simpan ditekan. Mengubah mode ke enforce langsung membuat Waffle memblokir request yang melewati ambang.</p>
 </div>
 
 @if ($errors->any())
