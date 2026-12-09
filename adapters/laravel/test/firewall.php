@@ -198,6 +198,71 @@ foreach (['photo.jpg' => $jpeg, 'My.Report.v2.final.pdf' => '%PDF-1.7', 'ASP.NET
 $check('upload lewat: field filename berisi .pdf', $upload([], ['filename' => 'report.pdf']), ['status' => 200, 'action' => 'allow']);
 $check('query ?file=index.php tetap lewat', $req('GET', ['file' => 'index.php'], $ip()), ['status' => 200, 'action' => 'allow']);
 
+// --- upload: isi arsip zip (dikenali dari isinya), nama dari field lain, dan file yang dikirim sebagai base64/data: URI
+$png = "\x89PNG\r\n\x1a\n\0\0\0\rIHDR".random_bytes(512);
+$b64 = fn (string $bytes) => base64_encode($bytes);
+if (class_exists(ZipArchive::class)) {
+    $zipOf = function (array $entries, array $links = []) use ($base): string {
+        $path = tempnam($base, 'zip');
+        $zip = new ZipArchive();
+        $zip->open($path, ZipArchive::OVERWRITE);
+        foreach ($entries as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
+        foreach ($links as $name => $target) {
+            $zip->addFromString($name, $target);
+            $zip->setExternalAttributesName($name, ZipArchive::OPSYS_UNIX, (0120777 << 16));
+        }
+        $zip->close();
+
+        return (string) file_get_contents($path);
+    };
+    foreach ([
+        'zip berisi shell.php' => $zipOf(['site/index.html' => 'x', 'site/shell.php' => '<?php']),
+        'zip slip ../' => $zipOf(['../../public/x.txt' => 'x']),
+        'zip slip ..\\' => $zipOf(['a\\..\\..\\x.txt' => 'x']),
+        'zip path absolut' => $zipOf(['/var/www/x.txt' => 'x']),
+        'zip symlink' => $zipOf(['readme.txt' => 'x'], ['link' => '/etc/passwd']),
+        'zip berisi .htaccess' => $zipOf(['uploads/.htaccess' => 'AddType application/x-httpd-php .jpg']),
+        'zip berisi shell.php.jpg' => $zipOf(['img/shell.php.jpg' => 'x']),
+    ] as $what => $bytes) {
+        $check("upload ditolak: $what", $upload(['f' => $file('archive.zip', $bytes)]), $blocked);
+    }
+    $check('upload ditolak: zip menyamar sebagai photo.jpg', $upload(['f' => $file('photo.jpg', $zipOf(['shell.php' => '<?php']))]), $blocked);
+    $check('upload ditolak: zip base64 di JSON', $raw('application/json', json_encode(['file' => $b64($zipOf(['x/shell.phtml' => 'x']))])), $blocked);
+    foreach ([
+        'zip dokumen' => $zipOf(['docs/readme.txt' => 'x', 'img/a.png' => 'x', 'dir/' => '']),
+        'zip proyek berisi run.pl dan config.inc' => $zipOf(['bin/run.pl' => 'x', 'lib/config.inc' => 'x']),
+        'docx' => $zipOf(['[Content_Types].xml' => '<x/>', 'word/document.xml' => '<w:document/>']),
+    ] as $what => $bytes) {
+        $check("upload lewat: $what", $upload(['f' => $file('archive.zip', $bytes)]), ['status' => 200, 'action' => 'allow']);
+    }
+    config(['waffle.upload.inspect_archives' => false]);
+    app(Settings::class)->flush();
+    $check('upload lewat: inspect_archives false', $upload(['f' => $file('archive.zip', $zipOf(['shell.php' => 'x']))]), $allowed);
+    config(['waffle.upload.inspect_archives' => true]);
+    app(Settings::class)->flush();
+}
+$check('upload ditolak: field name shell.php bersama file', $upload(['f' => $file('a.jpg', $jpeg)], ['name' => 'shell.php']), $blocked);
+$check('upload ditolak: field ext php bersama file', $upload(['f' => $file('a.jpg', $jpeg)], ['ext' => '.PHP']), $blocked);
+$check('upload ditolak: field path bersama file', $upload(['f' => $file('a.jpg', $jpeg)], ['path' => '../public/x.phtml']), $blocked);
+$check('upload ditolak: data URI PHP di JSON', $raw('application/json', json_encode(['avatar' => 'data:application/x-php;base64,'.$b64('<?php system($_GET[0]);')])), $blocked);
+$check('upload ditolak: data URI gambar polyglot', $raw('application/json', json_encode(['avatar' => 'data:image/png;base64,'.$b64($png.'<?php system($_GET[0]);')])), $blocked);
+$check('upload ditolak: base64 polos berisi PHP', $raw('application/json', json_encode(['content' => $b64("<?php\nsystem(\$_GET['c']); // ".str_repeat('x', 60))])), $blocked);
+$check('upload ditolak: data URI + name .php', $raw('application/json', json_encode(['image' => 'data:image/png;base64,'.$b64($png), 'name' => 'avatar.php'])), $blocked);
+$check('upload ditolak: data URI di form', $upload([], ['photo' => 'data:image/gif;base64,'.$b64("GIF89a<?php echo 1; ?>")]), $blocked);
+foreach ([
+    'name Acme.inc bersama file' => [['f' => $file('logo.png', $png)], ['name' => 'Acme.inc']],
+    'name sklep.pl bersama file' => [['f' => $file('logo.png', $png)], ['name' => 'sklep.pl']],
+    'format pdf bersama file' => [['f' => $file('a.pdf', '%PDF-1.4')], ['format' => 'pdf']],
+    'name shell.php tanpa file' => [[], ['name' => 'shell.php']],
+    'ext php tanpa file' => [[], ['ext' => 'php']],
+] as $what => [$files, $params]) {
+    $check("upload lewat: $what", $upload($files, $params), ['status' => 200, 'action' => 'allow']);
+}
+$check('upload lewat: data URI PNG biasa', $raw('application/json', json_encode(['avatar' => 'data:image/png;base64,'.$b64($png)])), ['status' => 200, 'action' => 'allow']);
+$check('upload lewat: token base64 panjang', $raw('application/json', json_encode(['token' => $b64(random_bytes(96)), 'sig' => str_repeat('ab12', 32)])), ['status' => 200, 'action' => 'allow']);
+
 config(['waffle.upload.scan_bytes' => 2048]);
 app(Settings::class)->flush();
 $check('upload: file > scan_bytes, polyglot di 1 MB terakhir', $upload(['avatar' => $file('a.jpg', $jpeg.'<?php system($_GET[0]);')]), $blocked);

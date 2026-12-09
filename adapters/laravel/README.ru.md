@@ -110,8 +110,10 @@ php artisan vendor:publish --tag=waffle-config
 
 Загрузки проверяются отдельно от оценки (`upload`): исполняемые расширения (`shell.php`, а также `shell.php.jpg`,
 `shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, файлы с PHP-кодом,
-изображения с PHP-кодом или заглушкой Phar, а также поля с именем файла у загрузчиков по частям (`resumableFilename`,
-`qqfilename`, ...). Список меняется через `upload.block_extensions`, белый список задаётся в `upload.allow_extensions`,
+изображения с PHP-кодом или заглушкой Phar, содержимое zip-архивов (zip slip, симлинки, исполняемые файлы;
+`upload.inspect_archives`), файлы, переданные как `data:` URI или base64, поля с именем файла у загрузчиков по частям
+(`resumableFilename`, `qqfilename`, ...) и, если запрос несёт файл, поля `name`, `path`, `key`, `ext`, ..., которыми его
+называют. Список меняется через `upload.block_extensions`, белый список задаётся в `upload.allow_extensions`,
 исключения маршрутов в `upload.except_paths`, отключение через `WAFFLE_UPLOAD_GUARD=false`. Проверка типов файлов
 в приложении по-прежнему обязательна.
 

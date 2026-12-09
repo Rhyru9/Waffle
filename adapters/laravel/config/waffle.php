@@ -98,8 +98,10 @@ return [
     /*
     | Upload berbahaya: file yang bisa dijalankan server (shell.php, shell.php.jpg, shell.asp;.jpg, .htaccess, gambar
     | berisi kode PHP atau stub Phar). Temuan selalu memblokir pada enforce, berapa pun block_threshold.
-    | Diperiksa: nama file asli dari klien, isi file (MIME hasil deteksi isi, dan penanda kode di dalam gambar), serta
-    | field nama file dari uploader bertahap (resumableFilename, qqfilename, flowFilename, filename, ...).
+    | Diperiksa: nama file asli dari klien, isi file (MIME hasil deteksi isi, tag PHP di awal, penanda kode di dalam
+    | gambar, isi arsip zip), field nama file dari uploader bertahap (resumableFilename, qqfilename, filename, ...),
+    | file yang dikirim sebagai data: URI atau base64 di form/JSON, dan bila request membawa file: field yang biasa
+    | menamai atau menaruh file (name, path, key, save_as, ext, ...) dengan daftar ekstensi yang lebih sempit.
     | Validasi tipe file di aplikasi tetap wajib (aturan validasi mimes/extensions); ini lapisan kedua.
     */
     'upload' => [
@@ -112,6 +114,9 @@ return [
         'allow_extensions' => null,
         // Periksa isi file: MIME PHP, dan kode PHP atau stub Phar di dalam gambar (polyglot).
         'inspect_content' => true,
+        // Isi arsip zip (dikenali dari isinya): entri ../ atau path absolut (zip slip), symlink, .htaccess, dan file yang
+        // bisa dijalankan (php, phtml, phar, asp(x), jsp(x), shtml, cgi). Butuh ext-zip; tanpa itu dilewati.
+        'inspect_archives' => true,
         // Bagian awal file yang dipindai untuk polyglot; file yang lebih besar juga dipindai 1 MB terakhirnya.
         'scan_bytes' => 8388608,
         // Route yang memang menerima file kode (mis. alat developer): pola Str::is. Pemeriksaan lain tetap berjalan.
