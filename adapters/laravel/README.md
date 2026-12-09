@@ -88,6 +88,7 @@ dapat diubah lewat `php artisan vendor:publish --tag=waffle-lang`, lalu sunting 
 | Skor ≥ `block_threshold` (4) | dicatat, "→ block" | 403 + nomor insiden |
 | Reputasi IP ≥ `reputation.ban_threshold` (15) | dicatat, "→ ban" | ban 10 menit → 1 jam → 1 hari → 7 hari |
 | Mesin gagal pada nilai jahat | dicatat | 403 (fail-closed, `on_error`) |
+| Redis/cache tidak bisa dipakai | deteksi dan ban dari database tetap berjalan; rate limit, reputasi dan statistik berhenti sementara (dilaporkan sekali) | sama |
 | Nilai > 128 KB atau di luar anggaran | dipindai per potongan, dicatat `oversize` | sesuai `limits.oversize_action` (bawaan 403) |
 | Upload file yang bisa dijalankan server | dicatat `upload`, "→ block" | 403, berapa pun `block_threshold` |
 
@@ -179,7 +180,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 
 | Perintah | Fungsi |
 |---|---|
-| `waffle:cache` / `waffle:cache --clear` | kompilasi aturan ke `bootstrap/cache/waffle-pack.php` (±160 ms → beberapa ms per request) |
+| `waffle:cache` / `waffle:cache --clear` | kompilasi aturan ke `bootstrap/cache/waffle-pack.php`, atau `storage/framework` bila folder itu read-only (±160 ms → beberapa ms per request); gagal bila keduanya tidak bisa ditulis |
 | `waffle:status` | mode, ambang, ban aktif, driver state, proxy tepercaya, rate limit |
 | `waffle:ban {ip/cidr} --minutes= --reason=` | ban manual (kosong = permanen) |
 | `waffle:unban {ip/cidr}` | cabut ban + nolkan reputasi (IPv6: seluruh /64) |
@@ -203,5 +204,9 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
   tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
 - `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies` hanya melewati
   cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
+- Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`, `user[pass]`, `api_key`, `otp`,
+  `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.
+- Dengan cache `database` atau `file`, penghitung request di dasbor dicuplik (satu dari sepuluh request menulis) dan
+  jumlahnya perkiraan; jumlah yang ditandai dan diblokir tetap tepat. Redis menghitung setiap request.
 - Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
   bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.

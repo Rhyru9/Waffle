@@ -54,7 +54,13 @@ final class Settings
         if ($this->resolved !== null && microtime(true) - $this->resolvedAt < self::MEMO_SECONDS) {
             return $this->resolved;
         }
-        $overrides = $this->cache->remember(self::CACHE_KEY, 300, fn () => $this->loadOverrides());
+        try {
+            $overrides = $this->cache->remember(self::CACHE_KEY, 300, fn () => $this->loadOverrides());
+        } catch (\Throwable $e) {
+            // Cache mati (Redis, tabel cache): baca timpaan langsung dari tabel, jangan jatuhkan request.
+            $this->unavailable($e);
+            $overrides = $this->loadOverrides();
+        }
         $merged = ($this->config)();
         foreach ($overrides as $key => $value) {
             data_set($merged, $key, $value);
@@ -148,8 +154,21 @@ final class Settings
 
     public function flush(): void
     {
-        $this->cache->forget(self::CACHE_KEY);
         $this->resolved = null;
+        try {
+            $this->cache->forget(self::CACHE_KEY);
+        } catch (\Throwable $e) {
+            $this->unavailable($e); // timpaan sudah tersimpan di tabel; salinan cache lama kedaluwarsa dalam 300 detik
+        }
+    }
+
+    private function unavailable(\Throwable $e): void
+    {
+        static $reported = false;
+        if (! $reported) {
+            $reported = true;
+            report(new \RuntimeException('waffle: cache pengaturan tidak bisa dipakai, timpaan dibaca dari tabel: '.$e->getMessage(), 0, $e));
+        }
     }
 
     public static function cast(string $key, mixed $value): mixed

@@ -11,6 +11,11 @@ use Waffle\Pack\Loader;
  *
  * Kunci cache = sha256 integrity.json + sidik jari kode penerjemah regex. Bila paket aturan atau mesinnya berubah,
  * kunci berubah dan pack dikompilasi ulang (dengan verifikasi integritas penuh).
+ *
+ * Bila compiled_path tidak bisa ditulis (bootstrap/cache read-only), cache ditulis ke $fallbackPath (storage/framework,
+ * yang memang harus bisa ditulis Laravel). Bukan folder temp sistem: path yang bisa ditebak di sana bisa diisi file PHP
+ * oleh pengguna lain di server yang sama, dan file ini di-require. Bila keduanya gagal, setiap request mengompilasi ulang
+ * (±160 ms); itu dilaporkan sekali per proses, dan waffle:cache gagal.
  */
 final class Engine
 {
@@ -20,8 +25,18 @@ final class Engine
 
     private ?array $pack = null;
 
-    public function __construct(private string $rulesPath, private string $compiledPath)
+    /** Path tempat cache terakhir berhasil ditulis atau dibaca, null bila belum ada. */
+    private ?string $cachedPath = null;
+
+    private static bool $reported = false;
+
+    public function __construct(private string $rulesPath, private string $compiledPath, private ?string $fallbackPath = null)
     {
+    }
+
+    public function cachedPath(): ?string
+    {
+        return $this->cachedPath;
     }
 
     public static function defaultRulesPath(): string
@@ -74,10 +89,14 @@ final class Engine
             return $this->pack;
         }
         $key = $this->cacheKey();
-        if (is_file($this->compiledPath)) {
-            $cached = require $this->compiledPath;
-            if (is_array($cached) && ($cached['key'] ?? null) === $key) {
-                return $this->pack = $cached['pack'];
+        foreach ($this->paths() as $path) {
+            if (is_file($path)) {
+                $cached = require $path;
+                if (is_array($cached) && ($cached['key'] ?? null) === $key) {
+                    $this->cachedPath = $path;
+
+                    return $this->pack = $cached['pack'];
+                }
             }
         }
 
@@ -89,18 +108,19 @@ final class Engine
     {
         $key ??= $this->cacheKey();
         $pack = Loader::load($this->rulesPath);
-        $dir = dirname($this->compiledPath);
-        if (is_dir($dir) && is_writable($dir)) {
-            $tmp = $this->compiledPath.'.'.bin2hex(random_bytes(4)).'.tmp';
-            $data = '<?php return '.var_export(['key' => $key, 'pack' => $pack], true).";\n";
-            // Windows can refuse the rename while another process has the target open. Keep the
-            // compiled pack in memory for this process and drop the temp file instead of crashing.
-            if (@file_put_contents($tmp, $data) === false || ! @rename($tmp, $this->compiledPath)) {
-                @unlink($tmp);
+        $data = '<?php return '.var_export(['key' => $key, 'pack' => $pack], true).";\n";
+        $this->cachedPath = null;
+        foreach ($this->paths() as $path) {
+            if ($this->write($path, $data)) {
+                $this->cachedPath = $path;
+                break;
             }
-            if (function_exists('opcache_invalidate')) {
-                @opcache_invalidate($this->compiledPath, true);
-            }
+        }
+        if ($this->cachedPath === null && ! self::$reported) {
+            self::$reported = true;
+            report(new \RuntimeException('waffle: cache paket aturan tidak bisa ditulis ('.implode(', ', $this->paths())
+                .'); setiap request memverifikasi dan mengompilasi ulang paket (±160 ms). Jadikan folder itu bisa ditulis, '
+                .'atau jalankan `php artisan waffle:cache` saat build.'));
         }
         $this->pack = $pack;
         $this->inspector = null;
@@ -110,11 +130,42 @@ final class Engine
 
     public function clear(): void
     {
-        if (is_file($this->compiledPath)) {
-            @unlink($this->compiledPath);
+        foreach ($this->paths() as $path) {
+            if (is_file($path)) {
+                @unlink($path);
+            }
         }
+        $this->cachedPath = null;
         $this->pack = null;
         $this->inspector = null;
+    }
+
+    /** @return list<string> */
+    private function paths(): array
+    {
+        return array_values(array_unique(array_filter([$this->compiledPath, $this->fallbackPath])));
+    }
+
+    /** Tulis atomik; false bila folder tidak bisa ditulis atau rename ditolak. */
+    private function write(string $path, string $data): bool
+    {
+        $dir = dirname($path);
+        if (! is_dir($dir) || ! is_writable($dir)) {
+            return false;
+        }
+        $tmp = $path.'.'.bin2hex(random_bytes(4)).'.tmp';
+        // Windows can refuse the rename while another process has the target open. Keep the
+        // compiled pack in memory for this process and drop the temp file instead of crashing.
+        if (@file_put_contents($tmp, $data) === false || ! @rename($tmp, $path)) {
+            @unlink($tmp);
+
+            return false;
+        }
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($path, true);
+        }
+
+        return true;
     }
 
     private function cacheKey(): string

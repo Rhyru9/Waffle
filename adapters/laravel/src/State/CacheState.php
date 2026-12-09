@@ -80,10 +80,21 @@ final class CacheState implements StateStore
         return (int) $this->cache->increment($key);
     }
 
-    public function count(string $key, int $ttl): void
+    public function count(string $key, int $ttl, int $by = 1): void
     {
         $this->cache->add('waffle:'.$key, 0, $ttl);
-        $this->cache->increment('waffle:'.$key);
+        $this->cache->increment('waffle:'.$key, $by);
+    }
+
+    /**
+     * Store yang increment-nya mahal atau tidak atomik: database (transaksi + SELECT ... FOR UPDATE pada satu baris yang
+     * sama untuk semua request) dan file (baca-tulis tanpa kunci). Penghitung request dicuplik di store seperti ini.
+     */
+    public function costlyIncrement(): bool
+    {
+        $store = $this->cache instanceof \Illuminate\Cache\Repository ? $this->cache->getStore() : null;
+
+        return $store instanceof \Illuminate\Cache\DatabaseStore || $store instanceof \Illuminate\Cache\FileStore;
     }
 
     public function counts(array $keys): array

@@ -13,6 +13,8 @@ declare(strict_types=1);
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Waffle\Laravel\Support\ClientIp;
 use Waffle\Laravel\Support\Settings;
 use Waffle\Laravel\WaffleServiceProvider;
@@ -422,6 +424,119 @@ if ($lang !== 'en' || ! str_contains($page, 'Request blocked')) {
     $fail('halaman blokir: bahasa tidak didukung jatuh ke en', "Content-Language=$lang");
 }
 config(['app.locale' => 'en']);
+
+// --- detect_threshold di atas block_threshold: nilai yang memblokir tetap menjadi temuan dan tetap diblokir.
+$settings->setMany(['detect_threshold' => 8, 'block_threshold' => 4]);
+foreach (['../../../../etc/passwd', '1 OR 1=1', '${jndi:ldap://x/a}'] as $payload) {
+    $check("detect=8 block=4 tetap memblokir: $payload", $req('GET', ['q' => $payload], $ip()), $blocked);
+}
+$settings->setMany(['detect_threshold' => null, 'block_threshold' => 4]);
+
+// --- nilai parameter yang mirip kata sandi/token tetap dipindai, tetapi tidak disimpan di event.
+foreach (['new_password' => true, 'user' => ['pass' => true], 'api_key' => true, 'q' => false] as $field => $secret) {
+    $params = is_array($secret) ? [$field => ['pass' => $xss]] : [$field => $xss];
+    $secret = is_array($secret) ? true : $secret;
+    $request = $req('POST', $params, $ip());
+    $response = $kernel->handle($request);
+    $verdict = $request->attributes->get('waffle.verdict');
+    $stored = $verdict?->eventId ? json_decode((string) DB::table('waffle_events')->where('id', $verdict->eventId)->value('findings'), true)[0]['value'] ?? null : null;
+    if ($response->getStatusCode() !== 403 || ($stored === Waffle\Laravel\Firewall::REDACTED) !== $secret || ($secret && str_contains((string) $verdict->findings[0]['value'], 'script'))) {
+        $fail("nilai rahasia disembunyikan: $field", 'status='.$response->getStatusCode().' tersimpan='.var_export($stored, true));
+    }
+}
+
+// --- cache paket aturan: bootstrap/cache tidak bisa ditulis -> storage/framework; keduanya tidak bisa -> tetap jalan, dilaporkan.
+$fallback = "$base/storage/framework/waffle-pack-test.php";
+$engine = new Waffle\Laravel\Engine($root, '/nonexistent-waffle-dir/pack.php', $fallback);
+$engine->pack();
+if ($engine->cachedPath() !== $fallback || ! is_file($fallback)) {
+    $fail('cache paket: jatuh ke storage/framework', 'cachedPath='.var_export($engine->cachedPath(), true));
+}
+$again = new Waffle\Laravel\Engine($root, '/nonexistent-waffle-dir/pack.php', $fallback);
+if ($again->threshold() < 1 || $again->cachedPath() !== $fallback) {
+    $fail('cache paket: dibaca dari storage/framework', 'cachedPath='.var_export($again->cachedPath(), true));
+}
+$nowhere = new Waffle\Laravel\Engine($root, '/nonexistent-waffle-dir/a.php', '/nonexistent-waffle-dir/b.php');
+if ($nowhere->score('q', $sqli) === [] || $nowhere->cachedPath() !== null) {
+    $fail('cache paket: tanpa folder yang bisa ditulis tetap memeriksa', 'cachedPath='.var_export($nowhere->cachedPath(), true));
+}
+
+// --- penghitung request dicuplik di store yang increment-nya mahal; flagged/blocked tetap tepat.
+$calls = [];
+$spy = new class($calls) implements Waffle\Laravel\State\StateStore {
+    public function __construct(private array &$log)
+    {
+    }
+
+    public function count(string $key, int $ttl, int $by = 1): void
+    {
+        $this->log[] = [$key, $by];
+    }
+
+    public function reputationAdd(string $s, float $p, int $h): float { return 0.0; }
+    public function reputation(string $s, int $h): float { return 0.0; }
+    public function reputationReset(string $s): void {}
+    public function banGet(string $s): array|false|null { return null; }
+    public function banPut(string $s, array|false $e, int $t): void {}
+    public function banForget(string $s): void {}
+    public function rangesGet(): ?array { return null; }
+    public function rangesPut(array $r, int $t): void {}
+    public function rangesForget(): void {}
+    public function hit(string $s, int $w): int { return 0; }
+    public function counts(array $k): array { return []; }
+    public function driver(): string { return 'spy'; }
+};
+$sampled = new Waffle\Laravel\Support\Stats($spy, Waffle\Laravel\Support\Stats::COSTLY_SAMPLE);
+for ($i = 0; $i < 1000; $i++) {
+    $sampled->hit('requests');
+}
+$sampled->hit('blocked');
+$sum = array_sum(array_map(fn ($c) => str_ends_with($c[0], ':requests') ? $c[1] : 0, $calls));
+$writes = count(array_filter($calls, fn ($c) => str_ends_with($c[0], ':requests')));
+$blockedBy = array_values(array_filter($calls, fn ($c) => str_ends_with($c[0], ':blocked')))[0][1] ?? null;
+if ($writes > 300 || $sum < 500 || $sum > 1500 || $sum % 10 !== 0 || $blockedBy !== 1) {
+    $fail('statistik: cuplikan request', "tulis=$writes jumlah=$sum blocked+=".var_export($blockedBy, true));
+}
+$dbState = new Waffle\Laravel\State\CacheState(Cache::repository(new Illuminate\Cache\DatabaseStore(DB::connection(), 'cache')));
+if (! $dbState->costlyIncrement() || (new Waffle\Laravel\State\CacheState(Cache::store('array')))->costlyIncrement()) {
+    $fail('statistik: store database dicuplik, array tidak', '');
+}
+
+// --- cache/Redis mati: situs tidak boleh jatuh. Deteksi tetap memblokir; ban dari database tetap berlaku.
+if (! app(Waffle\Laravel\State\StateStore::class) instanceof Waffle\Laravel\State\FailSafeState) {
+    $fail('state store dibungkus FailSafeState', get_class(app(Waffle\Laravel\State\StateStore::class)));
+}
+Cache::extend('waffle-down', fn () => Cache::repository(new class implements Illuminate\Contracts\Cache\Store {
+    public function get($key) { throw new RuntimeException('Connection refused'); }
+    public function many(array $keys) { throw new RuntimeException('Connection refused'); }
+    public function put($key, $value, $seconds) { throw new RuntimeException('Connection refused'); }
+    public function putMany(array $values, $seconds) { throw new RuntimeException('Connection refused'); }
+    public function increment($key, $value = 1) { throw new RuntimeException('Connection refused'); }
+    public function decrement($key, $value = 1) { throw new RuntimeException('Connection refused'); }
+    public function forever($key, $value) { throw new RuntimeException('Connection refused'); }
+    public function touch($key, $seconds) { throw new RuntimeException('Connection refused'); }
+    public function forget($key) { throw new RuntimeException('Connection refused'); }
+    public function flush() { throw new RuntimeException('Connection refused'); }
+    public function getPrefix() { return ''; }
+}));
+$swap = function (string $store) use ($app): void {
+    config(['cache.stores.waffle-down' => ['driver' => 'waffle-down'], 'waffle.storage.cache_store' => $store]);
+    foreach ([Waffle\Laravel\Support\Settings::class, Waffle\Laravel\State\StateStore::class, Waffle\Laravel\Support\BanList::class,
+        Waffle\Laravel\Support\Stats::class, Waffle\Laravel\Firewall::class] as $class) {
+        $app->forgetInstance($class);
+    }
+    Waffle\Laravel\State\FailSafeState::reset();
+};
+app(Waffle\Laravel\Support\BanList::class)->ban('198.51.100.77', 'tes cache mati', 'manual', null);
+$swap('waffle-down');
+$check('cache mati: request biasa lewat', $req('GET', ['q' => 'hello world'], $ip()), ['status' => 200, 'action' => 'allow']);
+$check('cache mati: serangan tetap diblokir', $req('GET', ['q' => $sqli], $ip()), $blocked);
+$check('cache mati: request biasa berikutnya lewat', $req('GET', ['q' => 'hello again'], $ip()), ['status' => 200, 'action' => 'allow']);
+$check('cache mati: ban dari database tetap berlaku', $req('GET', ['q' => 'hi'], ['REMOTE_ADDR' => '198.51.100.77']), $blocked);
+$swap('array');
+app(Waffle\Laravel\Support\BanList::class)->lift('198.51.100.77');
+$settings = app(Waffle\Laravel\Support\Settings::class);
+
 $settings->setMany(['mode' => 'shadow']);
 
 if ($failed > 0) {
