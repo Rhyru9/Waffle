@@ -897,7 +897,10 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
     for (var i = 0; i < steps.length; i++) if (steps[i] * mag >= v) return Math.ceil(steps[i] * mag);
     return v;
   }
-  function short(n) { return n >= 10000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + 'K' : fmt.format(n); }
+  function short(n) {
+    if (n >= 999950) return (Math.round(n / 1e5) / 10).toString().replace('.', ',') + 'M';
+    return n >= 10000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + 'K' : fmt.format(n);
+  }
   doc.querySelector('.wf').classList.add('js');
 
   /* ---- tema & sidebar ---- */
@@ -958,9 +961,9 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
     this.idx = -1;
     el.classList.add('ready');
     el.setAttribute('tabindex', '0');
-    el.setAttribute('role', 'img');
+    el.setAttribute('role', 'group');
     if (this.d.legend !== false) this.legend();
-    this.host = doc.createElement('div'); el.appendChild(this.host);
+    this.host = doc.createElement('div'); this.host.setAttribute('role', 'img'); el.appendChild(this.host);
     this.tip = doc.createElement('div'); this.tip.className = 'chart-tip'; this.tip.setAttribute('aria-hidden', 'true'); el.appendChild(this.tip);
     var self = this;
     el.addEventListener('keydown', function (e) {
@@ -1042,7 +1045,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
     if (d.href) ov.addEventListener('click', function (e) { var i = at(e); if (d.href[i]) location.href = d.href[i]; });
     if (d.href) ov.style.cursor = 'pointer';
     this.geo = { xc: xc, y: y, W: W, H: H };
-    this.el.setAttribute('aria-label', d.aria || '');
+    this.el.setAttribute('aria-label', d.aria || ''); this.host.setAttribute('aria-label', d.aria || '');
     if (this.idx >= 0) this.show(this.idx, false);
   };
   Chart.prototype.show = function (i, sync) {
@@ -1075,7 +1078,10 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
       $$('[data-c]', box).forEach(function (n) { n.classList.toggle('on', !!c && n.getAttribute('data-c') === c); });
       if (!c) { center.innerHTML = def; return; }
       var it = box.querySelector('.clist a[data-c="' + c + '"]');
-      if (it) center.innerHTML = '<b>' + it.getAttribute('data-n') + '</b><span>' + c + ' · ' + it.getAttribute('data-pct') + '</span>';
+      if (!it) return;
+      var b = doc.createElement('b'), sp = doc.createElement('span');
+      b.textContent = it.getAttribute('data-n'); sp.textContent = c + ' · ' + it.getAttribute('data-pct');
+      center.innerHTML = ''; center.appendChild(b); center.appendChild(sp);
     }
     $$('[data-c]', box).forEach(function (n) {
       n.addEventListener('mouseenter', function () { on(n.getAttribute('data-c')); });

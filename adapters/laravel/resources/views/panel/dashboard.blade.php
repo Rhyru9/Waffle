@@ -14,7 +14,10 @@
       if ($prev === null) return null;
       if ($prev === 0) return $cur === 0 ? ['pct' => 0, 'text' => '0%'] : ['pct' => null, 'text' => 'baru'];
       $p = ($cur - $prev) / $prev * 100;
-      return ['pct' => $p, 'text' => ($p > 0 ? '+' : '').number_format($p, abs($p) < 10 ? 1 : 0, ',', '.').'%'];
+      $digits = abs($p) < 10 ? 1 : 0;
+      // Dibulatkan dulu: perubahan yang tampil "0,0%" diperlakukan sebagai 0 (tanpa panah dan warna).
+      if (round($p, $digits) == 0) return ['pct' => 0, 'text' => '0%'];
+      return ['pct' => $p, 'text' => ($p > 0 ? '+' : '').number_format($p, $digits, ',', '.').'%'];
   };
   $n = fn ($v) => number_format((int) $v, 0, ',', '.');
 
@@ -31,13 +34,24 @@
   $reqRows = array_map(fn ($h, $l, $t) => ['label' => $l, 'tip' => $t.' — '.$n($h['requests']).' request', 'parts' => [[$h['requests'], '--series-1']]], $hourly, $labels, $tips);
   $detRows = array_map(fn ($h, $l, $t) => ['label' => $l, 'tip' => $t.' — ditandai '.$n($h['flagged']).', diblokir '.$n($h['blocked']), 'parts' => [[$h['flagged'], '--series-2'], [$h['blocked'], '--series-7']]], $hourly, $labels, $tips);
 
+  $fmtPct = fn (float $v) => $v <= 0 ? '0' : ($v < 0.1 ? '< 0,1' : number_format($v, $v < 10 ? 1 : 0, ',', '.'));
   $pct = $totals['requests'] > 0 ? $wouldBlock / $totals['requests'] * 100 : 0;
-  $pctText = $pct > 0 && $pct < 0.1 ? '< 0,1' : number_format($pct, $pct < 10 ? 1 : 0, ',', '.');
+  $pctText = $fmtPct($pct);
   $bpct = $totals['requests'] > 0 ? $totals['blocked'] / $totals['requests'] * 100 : 0;
-  $bpctText = $bpct > 0 && $bpct < 0.1 ? '< 0,1' : number_format($bpct, $bpct < 10 ? 1 : 0, ',', '.');
+  $bpctText = $fmtPct($bpct);
   $topClass = $classes->first();
   $topIp = $ips->first();
-  $classTotal = max(1, (int) $classes->sum('n'));
+  // Donut: total semua event berkelas; kelas di luar 8 teratas digabung menjadi "lainnya".
+  $classSum = max(1, (int) $classTotal, (int) $classes->sum('n'));
+  $classOther = $classSum - (int) $classes->sum('n');
+  // Warna mengikuti nama kelas (sama dengan tag di tabel); bila bentrok atau tidak dikenal, pakai warna kosong berikutnya.
+  $palette = ['sqli' => 1, 'xss' => 2, 'traversal' => 3, 'cmdi' => 4, 'recon' => 5, 'ssrf' => 6, 'crlf' => 7, 'codei' => 8, 'ssti' => 8];
+  $used = []; $classColor = [];
+  foreach ($classes as $c) {
+      $i = $palette[$c->class] ?? null;
+      if ($i === null || isset($used[$i])) { $i = 1; while (isset($used[$i]) && $i < 8) $i++; }
+      $used[$i] = true; $classColor[$c->class] = '--c'.$i;
+  }
   $maxIp = max(1, (int) ($ips->max('n') ?? 1));
   $q = fn (array $p) => route('waffle.events', $p + ($is7 ? ['range' => '7d'] : ['range' => '24h']));
 
@@ -126,16 +140,16 @@
       <div>
         <h2 id="st-h" class="sr-only">Kesiapan pindah ke enforce</h2>
         <div class="big"><b><a href="{{ $q(['would' => 'block']) }}">{{ $n($wouldBlock) }}</a></b><span>akan diblokir bila enforce</span></div>
-        <div class="meter" role="img" aria-label="{{ $pctText }}% dari request"><span style="width:{{ $wouldBlock > 0 ? max(1.5, min(100, $pct)) : 0 }}%"></span></div>
+        <div class="meter" role="img" aria-label="{{ $pctText }}% dari request">@if ($wouldBlock > 0)<span style="width:{{ max(1.5, min(100, $pct)) }}%"></span>@endif</div>
         <p class="hint" style="margin-top:6px">{{ $pctText }}% dari {{ $n($totals['requests']) }} request</p>
       </div>
       <ul class="checks" aria-label="Periksa sebelum enforce">
         <li>
-          <a class="{{ $wouldBlock > 0 ? 'attn' : ($totals['requests'] > 0 ? 'ok' : 'idle') }}" href="{{ $q(['would' => 'block']) }}">
-            @include('waffle::panel.partials.icon', ['n' => $wouldBlock > 0 ? 'alert' : 'check-circle'])
-            <span>{{ $wouldBlock > 0 ? 'Pastikan semuanya serangan' : ($totals['requests'] > 0 ? 'Tidak ada yang akan diblokir' : 'Belum ada trafik') }}</span>
-            <small>tinjau →</small>
-          </a>
+          @if ($wouldBlock > 0)
+            <a class="attn" href="{{ $q(['would' => 'block']) }}">@include('waffle::panel.partials.icon', ['n' => 'alert'])<span>Pastikan semuanya serangan</span><small>tinjau →</small></a>
+          @else
+            <div class="{{ $totals['requests'] > 0 ? 'ok' : 'idle' }}">@include('waffle::panel.partials.icon', ['n' => 'check-circle'])<span>{{ $totals['requests'] > 0 ? 'Tidak ada yang akan diblokir' : 'Belum ada trafik' }}</span></div>
+          @endif
         </li>
         <li>
           @if ($topClass)
@@ -146,7 +160,7 @@
         </li>
         <li>
           @if ($topIp)
-            <a class="attn" href="{{ $q(['ip' => $topIp->ip]) }}">@include('waffle::panel.partials.icon', ['n' => 'radar'])<span>Sumber teratas <span class="mono">{{ $topIp->ip }}</span>@if ($activeIps->has($topIp->ip)) <span class="pill ban">di-ban</span>@endif</span><small>{{ $n($topIp->n) }}</small></a>
+            <a class="attn" href="{{ $q(['ip' => $topIp->ip]) }}">@include('waffle::panel.partials.icon', ['n' => 'radar'])<span>Sumber teratas <span class="mono">{{ $topIp->ip }}</span>@if ($banned[$topIp->ip] ?? false) <span class="pill ban">di-ban</span>@endif</span><small>{{ $n($topIp->n) }}</small></a>
           @else
             <div class="idle">@include('waffle::panel.partials.icon', ['n' => 'check-circle'])<span>Belum ada sumber mencurigakan</span></div>
           @endif
@@ -173,7 +187,7 @@
       <div>
         <h2 id="st-h" class="sr-only">Perlindungan aktif</h2>
         <div class="big"><b><a href="{{ $q(['action' => 'block']) }}">{{ $n($totals['blocked']) }}</a></b><span>request diblokir</span></div>
-        <div class="meter solid" role="img" aria-label="{{ $bpctText }}% dari request"><span style="width:{{ $totals['blocked'] > 0 ? max(1.5, min(100, $bpct)) : 0 }}%"></span></div>
+        <div class="meter solid" role="img" aria-label="{{ $bpctText }}% dari request">@if ($totals['blocked'] > 0)<span style="width:{{ max(1.5, min(100, $bpct)) }}%"></span>@endif</div>
         <p class="hint" style="margin-top:6px">{{ $bpctText }}% dari {{ $n($totals['requests']) }} request</p>
       </div>
       <ul class="checks">
@@ -219,24 +233,34 @@
     @if ($classes->isEmpty())
       <div class="empty compact"><span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])</span><strong>Belum ada temuan.</strong></div>
     @else
-      @php $C = 2 * M_PI * 48; $off = 0; $gap = $classes->count() > 1 ? 1.2 : 0; @endphp
+      @php
+        $C = 2 * M_PI * 48; $off = 0;
+        $slices = $classes->map(fn ($c) => ['key' => $c->class, 'n' => (int) $c->n, 'color' => $classColor[$c->class], 'href' => $q(['class' => $c->class])])->all();
+        if ($classOther > 0) $slices[] = ['key' => null, 'n' => $classOther, 'color' => '--c0', 'href' => $q([])];
+        $gap = count($slices) > 1 ? 1.2 : 0;
+      @endphp
       <div class="donut-wrap">
         <div class="donut">
           <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
             <circle class="track" cx="60" cy="60" r="48"/>
-            @foreach ($classes as $c)
-              @php $len = $c->n / $classTotal * $C; @endphp
-              <a href="{{ $q(['class' => $c->class]) }}" tabindex="-1"><circle class="seg" data-c="{{ $c->class }}" cx="60" cy="60" r="48" stroke-dasharray="{{ round(max(0.5, $len - $gap), 2) }} {{ round($C, 2) }}" stroke-dashoffset="{{ round(-$off, 2) }}"/></a>
+            @foreach ($slices as $sl)
+              @php $len = $sl['n'] / $classSum * $C; @endphp
+              <a href="{{ $sl['href'] }}" tabindex="-1"><circle class="seg" data-c="{{ $sl['key'] ?? 'lainnya' }}" style="--cc: var({{ $sl['color'] }})" cx="60" cy="60" r="48" stroke-dasharray="{{ round(max(0.5, $len - $gap), 2) }} {{ round($C, 2) }}" stroke-dashoffset="{{ round(-$off, 2) }}"/></a>
               @php $off += $len; @endphp
             @endforeach
           </svg>
-          <div class="donut-c"><b>{{ $n($classTotal) }}</b><span>event</span></div>
+          <div class="donut-c"><b>{{ $n($classSum) }}</b><span>event</span></div>
         </div>
         <ul class="clist">
-          @foreach ($classes as $c)
-            @php $p = $c->n / $classTotal * 100; $pt = ($p < 1 ? '<1' : number_format($p, 0)).'%'; @endphp
-            <li><a href="{{ $q(['class' => $c->class]) }}" data-c="{{ $c->class }}" data-n="{{ $n($c->n) }}" data-pct="{{ $pt }}">
-              @include('waffle::panel.partials.cls', ['c' => $c->class, 'link' => false])<span class="pct">{{ $pt }}</span><b>{{ $n($c->n) }}</b>
+          @foreach ($slices as $sl)
+            @php $p = $sl['n'] / $classSum * 100; $pt = ($p < 1 ? '<1' : number_format($p, 0)).'%'; @endphp
+            <li><a href="{{ $sl['href'] }}" data-c="{{ $sl['key'] ?? 'lainnya' }}" style="--cc: var({{ $sl['color'] }})" data-n="{{ $n($sl['n']) }}" data-pct="{{ $pt }}">
+              @if ($sl['key'] !== null)
+                @include('waffle::panel.partials.cls', ['c' => $sl['key'], 'link' => false, 'clsColor' => $sl['color']])
+              @else
+                <span class="cls" style="--cc: var(--c0)" title="Kelas di luar 8 teratas">lainnya</span>
+              @endif
+              <span class="pct">{{ $pt }}</span><b>{{ $n($sl['n']) }}</b>
             </a></li>
           @endforeach
         </ul>
@@ -255,7 +279,7 @@
             <span class="ip">
               <a class="mono" href="{{ $q(['ip' => $row->ip]) }}">{{ $row->ip }}</a>
               <button type="button" class="copy" data-copy="{{ $row->ip }}" title="Salin IP">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">Salin {{ $row->ip }}</span></button>
-              @if ($activeIps->has($row->ip))<span class="pill ban">di-ban</span>@endif
+              @if ($banned[$row->ip] ?? false)<span class="pill ban">di-ban</span>@endif
             </span>
             <span class="n">{{ $n($row->n) }}</span>
             <span class="bar"><i style="--w:{{ round($row->n / $maxIp * 100, 1) }}%"></i>skor maks <span class="sev {{ $row->top >= ($waffleBlock ?? 4) ? 'high' : 'mid' }}">{{ $row->top }}</span> · {{ \Waffle\Laravel\Support\PanelTime::db($row->last)->diffForHumans() }}</span>
