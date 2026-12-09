@@ -13,6 +13,7 @@ use Waffle\Laravel\Engine;
 use Waffle\Laravel\Support\BanList;
 use Waffle\Laravel\State\StateStore;
 use Waffle\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\PanelLang;
 use Waffle\Laravel\Support\PanelTime;
 use Waffle\Laravel\Support\Settings;
 use Waffle\Laravel\Support\Stats;
@@ -24,12 +25,12 @@ final class PanelController extends Controller
     }
 
     /** Rentang yang dapat dipilih di panel: kunci query => [jam, label]. Penghitung per jam disimpan 8 hari (Stats). */
-    private const RANGES = ['24h' => [24, '24 jam'], '7d' => [168, '7 hari']];
+    private const RANGES = ['24h' => 24, '7d' => 168];
 
     public function dashboard(Request $request, Stats $stats, Engine $engine): View
     {
         $range = array_key_exists((string) $request->query('range'), self::RANGES) ? (string) $request->query('range') : '24h';
-        $hours = self::RANGES[$range][0];
+        $hours = self::RANGES[$range];
         $since = now()->subHours($hours);
         // 24 jam: periode sebelumnya (24 jam sebelumnya) ikut diambil untuk perbandingan; 7 hari: tidak ada data 14 hari.
         $withPrev = $hours * 2 <= 192;
@@ -49,7 +50,7 @@ final class PanelController extends Controller
             'mode' => $this->settings->get('mode'),
             'version' => $engine->version(),
             'range' => $range,
-            'ranges' => array_map(fn ($r) => $r[1], self::RANGES),
+            'ranges' => array_map(fn ($h) => $this->span($h * 3600), self::RANGES),
             'hourly' => $hourly,
             'totals' => [
                 'requests' => $sum($hourly, 'requests'),
@@ -107,7 +108,7 @@ final class PanelController extends Controller
     }
 
     /** Rentang waktu filter event: kunci => [detik atau null, label]. */
-    private const EVENT_RANGES = ['1h' => [3600, '1 jam'], '24h' => [86400, '24 jam'], '7d' => [604800, '7 hari'], 'all' => [null, 'Semua']];
+    private const EVENT_RANGES = ['1h' => 3600, '24h' => 86400, '7d' => 604800, 'all' => null];
 
     public function events(Request $request): View
     {
@@ -117,7 +118,7 @@ final class PanelController extends Controller
             unset($filters['range']);
         }
         $range = ($filters['range'] ?? '') !== '' ? $filters['range'] : 'all';
-        $seconds = self::EVENT_RANGES[$range][0];
+        $seconds = self::EVENT_RANGES[$range];
 
         // Filter dasar (tanpa tindakan): dipakai untuk jumlah per tindakan di tombol segmen.
         $base = $this->db()->table('waffle_events');
@@ -187,7 +188,7 @@ final class PanelController extends Controller
             'filters' => array_filter($filters, fn ($v) => $v !== ''),
             'counts' => $counts,
             'range' => $range,
-            'ranges' => array_map(fn ($r) => $r[1], self::EVENT_RANGES),
+            'ranges' => array_map(fn ($s) => $s === null ? PanelLang::t('events.all_time') : $this->span($s), self::EVENT_RANGES),
             'timeline' => ['start' => $start, 'bucket' => $bucket, 'values' => $timeline],
             'classes' => $this->db()->table('waffle_events')->whereNotNull('class')
                 ->distinct()->orderBy('class')->pluck('class'),
@@ -225,16 +226,16 @@ final class PanelController extends Controller
         $data = $request->validate([
             'ip' => ['required', 'string', 'max:64', function ($attr, $value, $fail) {
                 if (BanList::canonical((string) $value) === null) {
-                    $fail('Bukan IP atau CIDR yang sah.');
+                    $fail(PanelLang::t('bans.invalid_ip'));
                 }
             }],
             'minutes' => ['nullable', 'integer', 'min:1', 'max:5256000'],
             'reason' => ['nullable', 'string', 'max:200'],
         ]);
         $seconds = isset($data['minutes']) ? (int) $data['minutes'] * 60 : null;
-        $this->bans->ban($data['ip'], ($data['reason'] ?? null) ?: 'manual dari panel', 'manual', $seconds);
+        $this->bans->ban($data['ip'], ($data['reason'] ?? null) ?: PanelLang::t('bans.reason_panel'), 'manual', $seconds);
 
-        return back()->with('waffle.status', "{$data['ip']} di-ban.");
+        return back()->with('waffle.status', PanelLang::t('bans.flash_banned', ['ip' => $data['ip']]));
     }
 
     public function unban(Request $request, StateStore $state): RedirectResponse
@@ -247,7 +248,7 @@ final class PanelController extends Controller
             $state->reputationReset($subject);
         }
 
-        return back()->with('waffle.status', "Ban {$ip} dicabut.");
+        return back()->with('waffle.status', PanelLang::t('bans.flash_lifted', ['ip' => $ip]));
     }
 
     public function settings(Engine $engine): View
@@ -293,14 +294,14 @@ final class PanelController extends Controller
         $errors = $this->settings->setMany($values);
         if ($errors !== []) {
             $fields = [];
-            foreach ($errors as $key => $message) {
-                $fields[str_replace('.', '__', $key)] = $message;
+            foreach (array_keys($errors) as $key) {
+                $fields[str_replace('.', '__', $key)] = $this->settingError($key);
             }
 
             return back()->withErrors($fields)->withInput();
         }
 
-        return back()->with('waffle.status', 'Pengaturan disimpan.');
+        return back()->with('waffle.status', PanelLang::t('set.flash_saved'));
     }
 
     public function resetSettings(): RedirectResponse
@@ -309,7 +310,52 @@ final class PanelController extends Controller
             $this->settings->reset($key);
         }
 
-        return back()->with('waffle.status', 'Semua pengaturan kembali ke config/waffle.php.');
+        return back()->with('waffle.status', PanelLang::t('set.flash_reset'));
+    }
+
+    /** Simpan pilihan bahasa panel di cookie (1 tahun, hanya untuk path panel); "auto" menghapusnya. */
+    public function locale(Request $request): RedirectResponse
+    {
+        $locale = PanelLang::pick((string) $request->input('locale'));
+        $path = '/'.trim((string) config('waffle.panel.path', 'waf'), '/');
+        $cookie = $locale === null
+            ? cookie()->forget(PanelLang::COOKIE, $path)
+            : cookie(PanelLang::COOKIE, $locale, 525600, $path, null, $request->isSecure(), true, false, 'lax');
+
+        return back()->withCookie($cookie);
+    }
+
+    /** "24 jam", "7 days", "1 час" dari jumlah detik. */
+    private function span(int $seconds): string
+    {
+        [$key, $n] = $seconds % 86400 === 0 ? ['day', $seconds / 86400] : ($seconds % 3600 === 0 ? ['hour', $seconds / 3600] : ['min', $seconds / 60]);
+        // 24 jam lebih alami daripada 1 hari untuk rentang dasbor.
+        if ($key === 'day' && $n === 1) {
+            [$key, $n] = ['hour', 24];
+        }
+        $locale = PanelLang::locale();
+
+        return trans_choice('waffle::panel.unit.'.$key, (int) $n, ['n' => PanelLang::num($n, 0, $locale)], $locale);
+    }
+
+    /** Pesan galat pengaturan dalam bahasa panel, dengan label field dan batas dari Settings::EDITABLE. */
+    private function settingError(string $key): string
+    {
+        $labels = [
+            'mode' => 'set.mode', 'detect_threshold' => 'set.detect', 'block_threshold' => 'set.block',
+            'reputation.enabled' => 'set.rep_enabled', 'reputation.ban_threshold' => 'set.ban_threshold', 'reputation.half_life' => 'set.half_life',
+            'limits.oversize_action' => 'set.oversize', 'on_error' => 'set.on_error', 'except.ips' => 'set.except_ips',
+            'except.paths' => 'set.except_paths', 'client_ip.trusted_proxies' => 'set.proxies', 'rate_limit.enabled' => 'set.rate',
+            'rate_limit.max' => 'set.rate_max', 'rate_limit.per' => 'set.rate_secs',
+        ];
+        $spec = Settings::EDITABLE[$key] ?? ['type' => 'list'];
+        $field = isset($labels[$key]) ? PanelLang::t($labels[$key]) : $key;
+
+        return match ($spec['type']) {
+            'enum' => PanelLang::t('set.v_enum', ['field' => $field, 'values' => implode(', ', $spec['values'])]),
+            'int' => PanelLang::t('set.v_int', ['field' => $field, 'min' => $spec['min'], 'max' => $spec['max']]),
+            default => PanelLang::t('set.v_list', ['field' => $field]),
+        };
     }
 
     private function subject(string $ip): string

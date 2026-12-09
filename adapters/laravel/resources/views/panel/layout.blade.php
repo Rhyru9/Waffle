@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="{{ \Waffle\Laravel\Support\PanelLang::html($panelLocale) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -615,7 +615,10 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
 .wf .reset-zone { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
 .wf .reset-zone p { margin: 0; flex: 1 1 280px; font-size: 13.5px; color: var(--text-secondary); }
 /* ---------- footer, tab bar ---------- */
-.wf .footer { max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 32px 28px; color: var(--text-secondary); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.wf .footer { max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 32px 28px; color: var(--text-secondary); font-size: 12.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.wf .footer .lang { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.wf .footer .lang select { width: auto; min-height: 28px; padding: 2px 28px 2px 8px; font-size: 12.5px; border-radius: 8px; background-position: right 6px center; color: var(--text-secondary); }
+.wf.js .footer .lang .apply { display: none; }
 .wf .tabbar { display: none; }
 
 /* ---------- responsif ---------- */
@@ -722,6 +725,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
 }
 @media (pointer: coarse) {
   .wf .btn, .wf input:not([type="checkbox"]):not([type="radio"]), .wf select { min-height: 44px; }
+  .wf .footer .lang select { min-height: 36px; }
   .wf .btn.small { min-height: 44px; }
   .wf .snav a, .wf .brand, .wf .seg a, .wf .toc a, .wf .lg button, .wf .live { min-height: 44px; }
   .wf .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -754,19 +758,23 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
 @php
   $mode = $waffleMode ?? 'shadow';
   $nav = $waffleNav ?? ['events' => null, 'bans' => null];
-  $modeLabels = ['off' => 'Nonaktif', 'shadow' => 'Shadow', 'enforce' => 'Enforce'];
-  $modeShort = ['off' => 'tidak memeriksa', 'shadow' => 'hanya mencatat', 'enforce' => 'memblokir'];
+  $modeLabels = ['off' => $tr('mode.off'), 'shadow' => $tr('mode.shadow'), 'enforce' => $tr('mode.enforce')];
+  $modeShort = ['off' => $tr('mode.short.off'), 'shadow' => $tr('mode.short.shadow'), 'enforce' => $tr('mode.short.enforce')];
   $modeIcon = ['off' => 'power', 'shadow' => 'eye', 'enforce' => 'shield-check'];
   $items = [
-      ['waffle.dashboard', 'waffle.dashboard', 'Ringkasan', 'grid', null],
-      ['waffle.events', 'waffle.event*', 'Event', 'list', $nav['events']],
-      ['waffle.bans', 'waffle.ban*', 'Ban IP', 'ban', $nav['bans']],
-      ['waffle.settings', 'waffle.settings*', 'Pengaturan', 'sliders', null],
+      ['waffle.dashboard', 'waffle.dashboard', $tr('nav.summary'), 'grid', null],
+      ['waffle.events', 'waffle.event*', $tr('nav.events'), 'list', $nav['events']],
+      ['waffle.bans', 'waffle.ban*', $tr('nav.bans'), 'ban', $nav['bans']],
+      ['waffle.settings', 'waffle.settings*', $tr('nav.settings'), 'sliders', null],
   ];
-  $fmtCount = fn ($n) => $n === null ? null : ($n >= 1000 ? rtrim(rtrim(number_format($n / 1000, 1, ',', '.'), '0'), ',').'K' : (string) $n);
+  $dec = \Waffle\Laravel\Support\PanelLang::decimal($panelLocale);
+  $fmtCount = fn ($n) => $n === null ? null : ($n >= 1000 ? rtrim(rtrim($num($n / 1000, 1), '0'), $dec).'K' : (string) $n);
+  // Teks untuk JavaScript panel (salin, legenda, live) dan format angka.
+  $jsText = ['intl' => \Waffle\Laravel\Support\PanelLang::intl($panelLocale), 'dec' => $dec,
+      'copied' => $tr('js.copied'), 'toggle' => $tr('js.toggle'), 'updated' => $tr('js.updated')];
 @endphp
 <div class="wf">
-<a class="skip" href="#main">Lewati ke konten</a>
+<a class="skip" href="#main">{{ $tr('nav.skip') }}</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 4.8 5.6v5.6c0 4.5 3 8.5 7.2 9.9 4.2-1.4 7.2-5.4 7.2-9.9V5.6L12 2.8Z"/></symbol>
@@ -801,64 +809,65 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
     <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m4 16 5.5-5.5 4 4L20 8"/><path d="M14.5 8H20v5.5"/></symbol>
     <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m4 8 5.5 5.5 4-4L20 16"/><path d="M14.5 16H20v-5.5"/></symbol>
     <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M21 19.5a6 6 0 0 0-3.5-5.4"/></symbol>
   </defs>
 </svg>
 </svg>
 <div class="shell">
-  <aside class="side" aria-label="Navigasi panel">
-    <a class="brand" href="{{ route('waffle.dashboard') }}" aria-label="Waffle, ke ringkasan">
+  <aside class="side" aria-label="{{ $tr('nav.aria') }}">
+    <a class="brand" href="{{ route('waffle.dashboard') }}" aria-label="{{ $tr('nav.home') }}">
       <span class="brand-full">
         <img class="brand-logo logo-light" src="{{ route('waffle.logo') }}" alt="" width="133" height="30">
         <img class="brand-logo logo-dark" src="{{ route('waffle.logo.light') }}" alt="" width="133" height="30">
       </span>
       <img class="brand-mark" src="{{ route('waffle.favicon') }}" alt="" width="28" height="28">
     </a>
-    <nav class="snav" aria-label="Halaman">
+    <nav class="snav" aria-label="{{ $tr('nav.pages') }}">
       @foreach ($items as [$route, $match, $label, $icon, $count])
         <a href="{{ route($route) }}" @if (request()->routeIs($match)) aria-current="page" @endif title="{{ $label }}">
           @include('waffle::panel.partials.icon', ['n' => $icon])<span>{{ $label }}</span>
-          @if ($count)<em class="count {{ $route === 'waffle.bans' ? 'hot' : '' }}" title="{{ $route === 'waffle.bans' ? $count.' ban aktif' : $count.' event dalam 24 jam' }}">{{ $fmtCount($count) }}</em>@endif
+          @if ($count)<em class="count {{ $route === 'waffle.bans' ? 'hot' : '' }}" title="{{ $route === 'waffle.bans' ? $tc('nav.n_bans', $count) : $tc('nav.n_events', $count) }}">{{ $fmtCount($count) }}</em>@endif
         </a>
       @endforeach
     </nav>
     <div class="side-foot">
-      <a class="side-mode {{ $mode }}" href="{{ route('waffle.settings') }}#sec-mode" title="Ubah mode">
+      <a class="side-mode {{ $mode }}" href="{{ route('waffle.settings') }}#sec-mode" title="{{ $tr('nav.change_mode') }}">
         @include('waffle::panel.partials.icon', ['n' => $modeIcon[$mode] ?? 'eye'])
         <b>{{ $modeLabels[$mode] ?? $mode }}</b><span>{{ $modeShort[$mode] ?? '' }}</span>
       </a>
       <div class="side-tools">
-        <div class="theme" role="group" aria-label="Tema">
-          <button type="button" data-theme-set="auto" aria-pressed="true" title="Ikuti sistem">@include('waffle::panel.partials.icon', ['n' => 'monitor'])<span class="sr-only">Ikuti sistem</span></button>
-          <button type="button" data-theme-set="light" aria-pressed="false" title="Terang">@include('waffle::panel.partials.icon', ['n' => 'sun'])<span class="sr-only">Terang</span></button>
-          <button type="button" data-theme-set="dark" aria-pressed="false" title="Gelap">@include('waffle::panel.partials.icon', ['n' => 'moon'])<span class="sr-only">Gelap</span></button>
+        <div class="theme" role="group" aria-label="{{ $tr('nav.theme') }}">
+          <button type="button" data-theme-set="auto" aria-pressed="true" title="{{ $tr('nav.theme_auto') }}">@include('waffle::panel.partials.icon', ['n' => 'monitor'])<span class="sr-only">{{ $tr('nav.theme_auto') }}</span></button>
+          <button type="button" data-theme-set="light" aria-pressed="false" title="{{ $tr('nav.theme_light') }}">@include('waffle::panel.partials.icon', ['n' => 'sun'])<span class="sr-only">{{ $tr('nav.theme_light') }}</span></button>
+          <button type="button" data-theme-set="dark" aria-pressed="false" title="{{ $tr('nav.theme_dark') }}">@include('waffle::panel.partials.icon', ['n' => 'moon'])<span class="sr-only">{{ $tr('nav.theme_dark') }}</span></button>
         </div>
-        <button type="button" class="icon-btn" data-side-toggle aria-expanded="true" title="Lipat sidebar">@include('waffle::panel.partials.icon', ['n' => 'sidebar'])<span class="sr-only">Lipat sidebar</span></button>
+        <button type="button" class="icon-btn" data-side-toggle aria-expanded="true" title="{{ $tr('nav.collapse') }}">@include('waffle::panel.partials.icon', ['n' => 'sidebar'])<span class="sr-only">{{ $tr('nav.collapse') }}</span></button>
       </div>
     </div>
   </aside>
   <div class="content">
     <header class="topbar">
       <div class="topbar-in">
-        <a class="brand-m" href="{{ route('waffle.dashboard') }}" aria-label="Waffle, ke ringkasan">
+        <a class="brand-m" href="{{ route('waffle.dashboard') }}" aria-label="{{ $tr('nav.home') }}">
           <img class="logo-light" src="{{ route('waffle.logo') }}" alt="" width="107" height="24"><img class="logo-dark" src="{{ route('waffle.logo.light') }}" alt="" width="107" height="24"><img class="brand-mark-m" src="{{ route('waffle.favicon') }}" alt="" width="28" height="28">
         </a>
         <form class="gsearch" method="get" action="{{ route('waffle.events') }}" role="search">
           @include('waffle::panel.partials.icon', ['n' => 'search'])
-          <label class="sr-only" for="gsearch">Cari event</label>
-          <input id="gsearch" name="q" data-search placeholder="Cari IP, path, atau #id" autocomplete="off" value="{{ request()->routeIs('waffle.events') ? request('q') : '' }}">
+          <label class="sr-only" for="gsearch">{{ $tr('nav.search') }}</label>
+          <input id="gsearch" name="q" data-search placeholder="{{ $tr('nav.search_ph') }}" autocomplete="off" value="{{ request()->routeIs('waffle.events') ? request('q') : '' }}">
           <kbd aria-hidden="true">/</kbd>
         </form>
         <div class="tb-right">
           @hasSection('live')
-            <button type="button" class="live" data-live aria-pressed="false" title="Perbarui otomatis tiap 30 detik"><i aria-hidden="true"></i><span>Live</span></button>
+            <button type="button" class="live" data-live aria-pressed="false" title="{{ $tr('nav.live') }}"><i aria-hidden="true"></i><span>Live</span></button>
           @endif
           <a class="pill {{ $mode }} mode-m" href="{{ route('waffle.settings') }}#sec-mode">{{ $modeLabels[$mode] ?? $mode }}</a>
         </div>
       </div>
     </header>
     @if ($mode === 'off')
-      <div class="offbar" role="status"><div>@include('waffle::panel.partials.icon', ['n' => 'power'])Waffle nonaktif: request tidak diperiksa.<a href="{{ route('waffle.settings') }}#sec-mode">Aktifkan →</a></div></div>
+      <div class="offbar" role="status"><div>@include('waffle::panel.partials.icon', ['n' => 'power']){{ $tr('nav.off_bar') }}<a href="{{ route('waffle.settings') }}#sec-mode">{{ $tr('nav.activate') }}</a></div></div>
     @endif
     <main id="main" tabindex="-1">
       @if (session('waffle.status'))
@@ -866,21 +875,37 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
       @endif
       @yield('content')
     </main>
-    <footer class="footer"><span>Waffle WAF</span><span title="Zona waktu panel (waffle.panel.timezone)">@include('waffle::panel.partials.icon', ['n' => 'clock']){{ \Waffle\Laravel\Support\PanelTime::label() }}</span><span>Panel pengelola · jangan bagikan tautannya</span></footer>
+    <footer class="footer">
+      <span>Waffle WAF</span>
+      <span title="{{ $tr('nav.tz') }}">@include('waffle::panel.partials.icon', ['n' => 'clock']){{ \Waffle\Laravel\Support\PanelTime::label() }}</span>
+      <form class="lang" method="post" action="{{ route('waffle.locale') }}" data-auto>@csrf
+        @include('waffle::panel.partials.icon', ['n' => 'globe'])
+        <label class="sr-only" for="f-locale">{{ $tr('nav.language') }}</label>
+        <select id="f-locale" name="locale" title="{{ $tr('nav.language') }}">
+          @foreach (\Waffle\Laravel\Support\PanelLang::LOCALES as $code => $name)
+            <option value="{{ $code }}" lang="{{ \Waffle\Laravel\Support\PanelLang::html($code) }}" @selected($panelLocale === $code)>{{ $name }}</option>
+          @endforeach
+        </select>
+        <button class="btn small apply" type="submit">{{ $tr('apply') }}</button>
+      </form>
+      <span>{{ $tr('nav.private') }}</span>
+    </footer>
   </div>
 </div>
-<nav class="tabbar" aria-label="Navigasi panel">
+<nav class="tabbar" aria-label="{{ $tr('nav.aria') }}">
   @foreach ($items as [$route, $match, $label, $icon, $count])
     <a href="{{ route($route) }}" @if (request()->routeIs($match)) aria-current="page" @endif>@include('waffle::panel.partials.icon', ['n' => $icon])<span>{{ $label }}</span></a>
   @endforeach
 </nav>
 </div>
+<script type="application/json" id="wf-text">@json($jsText)</script>
 <script>
 /* Waffle panel: peningkatan progresif. Tanpa blok ini panel tetap berfungsi (grafik cadangan HTML, form biasa). */
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement, store = window.localStorage;
-  var fmt = new Intl.NumberFormat('id-ID');
+  var T = JSON.parse(doc.getElementById('wf-text').textContent);
+  var fmt = new Intl.NumberFormat(T.intl);
   var NS = 'http://www.w3.org/2000/svg';
   function get(k) { try { return store.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { v === null ? store.removeItem(k) : store.setItem(k, v); } catch (e) {} }
@@ -898,8 +923,8 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
     return v;
   }
   function short(n) {
-    if (n >= 999950) return (Math.round(n / 1e5) / 10).toString().replace('.', ',') + 'M';
-    return n >= 10000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + 'K' : fmt.format(n);
+    if (n >= 999950) return (Math.round(n / 1e5) / 10).toString().replace('.', T.dec) + 'M';
+    return n >= 10000 ? (Math.round(n / 100) / 10).toString().replace('.', T.dec) + 'K' : fmt.format(n);
   }
   doc.querySelector('.wf').classList.add('js');
 
@@ -928,7 +953,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
     toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 1600);
   }
   function copyText(text, btn) {
-    function done() { toast('Disalin'); if (btn) { btn.classList.add('done'); setTimeout(function () { btn.classList.remove('done'); }, 1200); } }
+    function done() { toast(T.copied); if (btn) { btn.classList.add('done'); setTimeout(function () { btn.classList.remove('done'); }, 1200); } }
     if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () {}); return; }
     var ta = doc.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; doc.body.appendChild(ta); ta.select();
     try { doc.execCommand('copy'); done(); } catch (e) {} doc.body.removeChild(ta);
@@ -982,7 +1007,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
       var total = s.values.reduce(function (a, v) { return a + v; }, 0);
       b.innerHTML = '<i></i>' + s.name + '<span class="tot"></span>';
       b.querySelector('i').style.background = 'var(' + s.color + ')'; b.querySelector('.tot').textContent = short(total);
-      b.title = 'Tampilkan/sembunyikan ' + s.name;
+      b.title = T.toggle.replace(':name', s.name);
       b.addEventListener('click', function () {
         if (!self.off[s.name] && self.visible().length === 1) return;
         self.off[s.name] = !self.off[s.name]; b.setAttribute('aria-pressed', String(!self.off[s.name])); self.draw();
@@ -1122,7 +1147,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
       if (!m || !main || doc.activeElement && main.contains(doc.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(doc.activeElement.tagName)) return;
       main.innerHTML = m.innerHTML; if (nav) doc.querySelector('.snav').innerHTML = nav.innerHTML;
       init(main);
-      live.title = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      live.title = T.updated.replace(':time', new Date().toLocaleTimeString(T.intl, { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     }).catch(function () {});
   }
   function setLive(on) {

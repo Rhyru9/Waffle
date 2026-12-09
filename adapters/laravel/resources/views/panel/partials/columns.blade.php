@@ -21,9 +21,10 @@
       return $v;
   };
   $ymax = $nice((int) $max);
-  $fmt = fn ($n) => $n >= 10000 ? rtrim(rtrim(number_format($n / 1000, 1), '0'), '.').'K' : number_format($n);
+  $dec = \Waffle\Laravel\Support\PanelLang::decimal($panelLocale ?? null);
+  $fmt = fn ($n) => $n >= 10000 ? rtrim(rtrim($num($n / 1000, 1), '0'), $dec).'K' : $num($n);
   $n = max(1, count($rows));
-  $aria = $title.($peak ? '. Puncak: '.$peak.'.' : '.');
+  $aria = rtrim($title, '.').'.'.($peak ? ' '.$tr('chart.peak', ['tip' => $peak]) : '');
 @endphp
 <figure class="cols" role="img" aria-label="{{ $aria }}" style="--h:{{ $h }}px">
   <div class="cols-y" aria-hidden="true"><span>{{ $fmt($ymax) }}</span><span>{{ $fmt((int) round($ymax / 2)) }}</span><span>0</span></div>

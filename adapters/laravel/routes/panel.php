@@ -15,3 +15,4 @@ Route::post('/bans/lift', [PanelController::class, 'unban'])->name('unban');
 Route::get('/settings', [PanelController::class, 'settings'])->name('settings');
 Route::post('/settings', [PanelController::class, 'saveSettings'])->name('settings.save');
 Route::post('/settings/reset', [PanelController::class, 'resetSettings'])->name('settings.reset');
+Route::post('/locale', [PanelController::class, 'locale'])->name('locale');

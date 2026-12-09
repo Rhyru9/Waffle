@@ -61,6 +61,18 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 `'timezone' => 'UTC'`，应用因此忽略 `APP_TIMEZONE`；面板仍会使用它。数据仍按 `app.timezone` 存储。当前使用的时区
 显示在面板页脚。
 
+面板支持印尼语、英语、中文和俄语。在面板页脚选择语言；选择保存在 cookie 中，仅对该浏览器生效。未选择时按
+`WAFFLE_PANEL_LOCALE`（默认 `auto`：浏览器语言、`app.locale`、英语）。
+
+### 拦截页面
+
+被拦截的访客会看到包含事件编号、时间、IP 和 HTTP 状态的页面；拦截原因和攻击类别绝不会发送给客户端。页面分三种：
+已拦截（403）、IP 被封禁（403）和限流（429，按 `Retry-After` 倒计时）。JSON 客户端仍收到 `{message, incident}`。
+
+页面支持印尼语、英语、中文和俄语。语言依次取访客的 `Accept-Language`、`app.locale`、英语。如需固定语言，设置
+`WAFFLE_BLOCK_LOCALE=id|en|zh|ru`。如需修改文案，运行 `php artisan vendor:publish --tag=waffle-lang`，然后编辑
+`lang/vendor/waffle/{locale}/blocked.php`。
+
 ## 判定方式
 
 | 步骤 | Shadow | Enforce |

@@ -64,6 +64,21 @@ Zona waktu panel mengikuti `WAFFLE_TIMEZONE`, lalu `APP_TIMEZONE`, lalu `app.tim
 menulis `'timezone' => 'UTC'` di `config/app.php`, sehingga `APP_TIMEZONE` diabaikan aplikasi; panel tetap
 memakainya. Data tetap disimpan dalam `app.timezone`. Zona yang dipakai tampil di footer panel.
 
+Panel tersedia dalam bahasa Indonesia, Inggris, Mandarin, dan Rusia. Pilih bahasa di footer panel; pilihan disimpan di
+cookie dan berlaku untuk browser itu. Tanpa pilihan, bahasa mengikuti `WAFFLE_PANEL_LOCALE` (bawaan `auto`: bahasa
+browser, lalu `app.locale`, lalu Inggris).
+
+### Halaman blokir
+
+Pengunjung yang diblokir melihat halaman dengan kode insiden, waktu, IP, dan status HTTP; alasan dan kelas serangan
+tidak pernah dikirim. Ada tiga jenis: diblokir (403), IP di-ban (403), dan rate limit (429, dengan hitung mundur dari
+`Retry-After`). Klien JSON tetap menerima `{message, incident}`.
+
+Halaman tersedia dalam bahasa Indonesia, Inggris, Mandarin, dan Rusia. Bahasanya dipilih dari `Accept-Language`
+pengunjung, lalu `app.locale`, lalu Inggris. Untuk mengunci satu bahasa, set `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`. Teks
+dapat diubah lewat `php artisan vendor:publish --tag=waffle-lang`, lalu sunting `lang/vendor/waffle/{locale}/blocked.php`
+(halaman blokir) atau `panel.php` (panel).
+
 ## Cara memutuskan
 
 | Langkah | Shadow | Enforce |

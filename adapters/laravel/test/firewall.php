@@ -200,6 +200,7 @@ if ($response->getStatusCode() !== 429 || $response->headers->get('Retry-After')
 // --- zona waktu panel: data ditulis dalam app.timezone (UTC di sini), panel menampilkan waffle.panel.timezone.
 // Skeleton Laravel terbaru mengunci app.timezone = 'UTC', jadi APP_TIMEZONE hanya sampai ke panel lewat opsi ini.
 Illuminate\Support\Facades\Gate::define('viewWaffle', fn ($user = null) => true);
+config(['waffle.panel.locale' => 'id']); // tes di bawah memeriksa teks Indonesia; bahasa lain diuji di bagian "bahasa panel"
 $settings->setMany(['mode' => 'shadow', 'rate_limit.enabled' => false]);
 $eventId = $db->table('waffle_events')->insertGetId([
     'created_at' => '2026-01-02 03:04:05', 'ip' => '198.18.9.9', 'method' => 'GET', 'path' => '/tz', 'action' => 'flag',
@@ -272,6 +273,101 @@ $html = $panel('/waf/events?q='.rawurlencode('2001:DB8:1:0::5'));
 if (substr_count($html, 'data-href=') !== 9) {
     $fail('panel: cari IPv6 non-kanonik', 'baris '.substr_count($html, 'data-href='));
 }
+
+// --- bahasa panel: Accept-Language -> app.locale -> en; waffle.panel.locale mengunci; pilihan di panel (cookie) selalu menang.
+$panelIn = function (string $uri, array $server = [], array $cookies = []) use ($kernel, $req): array {
+    $response = $kernel->handle($req('GET', [], $server + ['REMOTE_ADDR' => '127.0.0.1'], null, $cookies, $uri));
+
+    return [$response->getStatusCode(), (string) $response->getContent()];
+};
+config(['waffle.panel.locale' => 'auto', 'app.locale' => 'en']);
+foreach ([['zh-CN,zh;q=0.9', 'auto', '概览', 'zh-Hans'], ['ru-RU,ru;q=0.9', 'auto', 'Обзор', 'ru'], ['fr-FR,fr;q=0.9', 'auto', 'Overview', 'en'],
+          ['id-ID', 'auto', 'Ringkasan', 'id'], ['zh-CN', 'id', 'Ringkasan', 'id']] as [$accept, $fixed, $title, $lang]) {
+    config(['waffle.panel.locale' => $fixed]);
+    [$code, $html] = $panelIn('/waf', ['HTTP_ACCEPT_LANGUAGE' => $accept]);
+    if ($code !== 200 || ! str_contains($html, '<h1>'.$title.'</h1>') || ! str_contains($html, '<html lang="'.$lang.'">')) {
+        $fail('panel: bahasa '.$accept.' ('.$fixed.')', 'HTTP '.$code.', judul '.$title.' '.(str_contains($html, $title) ? 'ada' : 'tidak ada'));
+    }
+}
+// Semua halaman tampil di keempat bahasa, tanpa kunci terjemahan yang bocor (kunci hilang tampil sebagai "waffle::panel.x").
+config(['waffle.panel.locale' => 'auto']);
+$anyEvent = (int) $db->table('waffle_events')->max('id');
+foreach (['id', 'en', 'zh', 'ru'] as $loc) {
+    foreach (['/waf', '/waf?range=7d', '/waf/events', '/waf/events?q=404', '/waf/events/'.$anyEvent, '/waf/bans', '/waf/settings'] as $uri) {
+        [$code, $html] = $panelIn($uri, ['HTTP_ACCEPT_LANGUAGE' => $loc]);
+        if ($code !== 200 || str_contains($html, 'waffle::panel.')) {
+            $fail('panel: '.$uri.' dalam '.$loc, 'HTTP '.$code.(preg_match('~waffle::panel\.[\w.]+~', $html, $m) ? ', kunci bocor '.$m[0] : ''));
+        }
+    }
+}
+// Pilihan bahasa di panel: POST /waf/locale menyimpan cookie; cookie itu menang atas Accept-Language.
+$response = $kernel->handle($req('POST', ['locale' => 'ru'], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_REFERER' => 'http://localhost/waf'], null, [], '/waf/locale'));
+$jar = [];
+foreach ($response->headers->getCookies() as $cookie) {
+    $jar[$cookie->getName()] = $cookie->getValue();
+}
+[$code, $html] = $panelIn('/waf', ['HTTP_ACCEPT_LANGUAGE' => 'zh-CN'], $jar);
+if ($response->getStatusCode() !== 302 || ! isset($jar['waffle_locale']) || ! str_contains($html, '<h1>Обзор</h1>')) {
+    $fail('panel: pilihan bahasa disimpan di cookie', 'HTTP '.$response->getStatusCode().', cookie '.(isset($jar['waffle_locale']) ? 'ada' : 'tidak ada'));
+}
+// Pesan galat pengaturan ikut bahasa panel, dengan label field.
+$response = $kernel->handle($req('POST', ['block_threshold' => '999'], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_ACCEPT_LANGUAGE' => 'en', 'HTTP_REFERER' => 'http://localhost/waf/settings'], null, [], '/waf/settings'));
+$bag = $response->getSession()?->get('errors');
+$msg = $bag ? $bag->first('block_threshold') : '';
+if ($response->getStatusCode() !== 302 || $msg !== 'Block threshold must be a whole number from 1 to 40.') {
+    $fail('panel: galat pengaturan dalam bahasa panel', var_export($msg, true));
+}
+config(['waffle.panel.locale' => 'id']);
+
+// --- halaman blokir: judul per jenis, kode insiden, tanpa membocorkan kelas/aturan; JSON tetap {message, incident}.
+$settings->setMany(['mode' => 'enforce', 'rate_limit.enabled' => false]);
+$response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.7.1', 'HTTP_ACCEPT' => 'text/html', 'HTTP_ACCEPT_LANGUAGE' => 'id-ID,id;q=0.9']));
+$page = (string) $response->getContent();
+if ($response->getStatusCode() !== 403 || ! str_contains($page, 'Permintaan diblokir') || preg_match('~W-\d+~', $page) !== 1
+    || ! str_contains($page, '198.18.7.1') || preg_match('~xss\.|\bxss\b|<script>alert~i', $page) === 1) {
+    $fail('halaman blokir: 403 berisi kode insiden dan IP, tanpa kelas/aturan/payload', 'HTTP '.$response->getStatusCode());
+}
+$response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.7.2', 'HTTP_ACCEPT' => 'application/json']));
+$json = json_decode((string) $response->getContent(), true);
+if ($response->getStatusCode() !== 403 || ! is_array($json) || array_keys($json) !== ['message', 'incident'] || ! str_starts_with((string) $json['incident'], 'W-')) {
+    $fail('halaman blokir: JSON tetap {message, incident}', (string) $response->getContent());
+}
+$settings->setMany(['rate_limit.enabled' => true, 'rate_limit.max' => 1, 'rate_limit.per' => 30]);
+$kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.7.3']));
+$response = $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.7.3', 'HTTP_ACCEPT' => 'text/html', 'HTTP_ACCEPT_LANGUAGE' => 'id-ID,id;q=0.9']));
+$page = (string) $response->getContent();
+if ($response->getStatusCode() !== 429 || ! str_contains($page, 'Terlalu banyak permintaan') || ! str_contains($page, 'data-retry="30"')) {
+    $fail('halaman blokir: 429 dengan hitung mundur Retry-After', 'HTTP '.$response->getStatusCode());
+}
+$settings->setMany(['rate_limit.enabled' => false]);
+
+// --- bahasa halaman blokir: Accept-Language -> app.locale -> en; bisa dikunci lewat waffle.response.locale.
+$blockedIn = function (array $server, int $ip) use ($kernel, $req, $xss): array {
+    $response = $kernel->handle($req('GET', ['q' => $xss], $server + ['REMOTE_ADDR' => '198.18.8.'.$ip, 'HTTP_ACCEPT' => 'text/html']));
+
+    return [(string) $response->getContent(), (string) $response->headers->get('Content-Language'), (string) $response->headers->get('Vary')];
+};
+$cases = [
+    ['zh-CN,zh;q=0.9,en;q=0.8', 'auto', 'zh', '请求已被拦截'],
+    ['ru-RU,ru;q=0.9', 'auto', 'ru', 'Запрос заблокирован'],
+    ['en-GB,en;q=0.9', 'auto', 'en', 'Request blocked'],
+    ['fr-FR,de;q=0.8,id;q=0.5', 'auto', 'id', 'Permintaan diblokir'],
+    ['zh-CN', 'ru', 'ru', 'Запрос заблокирован'],
+];
+foreach ($cases as $i => [$accept, $fixed, $want, $title]) {
+    config(['waffle.response.locale' => $fixed]);
+    [$page, $lang, $vary] = $blockedIn(['HTTP_ACCEPT_LANGUAGE' => $accept], 10 + $i);
+    if ($lang !== $want || ! str_contains($page, $title) || ($fixed === 'auto') !== str_contains($vary, 'Accept-Language')) {
+        $fail('halaman blokir: bahasa '.$accept.' ('.$fixed.')', "Content-Language=$lang Vary=$vary");
+    }
+}
+config(['waffle.response.locale' => 'auto', 'app.locale' => 'ja']);
+[$page, $lang] = $blockedIn(['HTTP_ACCEPT_LANGUAGE' => 'ja-JP'], 20);
+if ($lang !== 'en' || ! str_contains($page, 'Request blocked')) {
+    $fail('halaman blokir: bahasa tidak didukung jatuh ke en', "Content-Language=$lang");
+}
+config(['app.locale' => 'en']);
+$settings->setMany(['mode' => 'shadow']);
 
 if ($failed > 0) {
     exit(1);
