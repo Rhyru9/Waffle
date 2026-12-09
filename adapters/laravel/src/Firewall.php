@@ -81,8 +81,10 @@ final class Firewall
             }
         }
 
-        $detect = (int) ($s['detect_threshold'] ?? 0) ?: $this->engine->threshold();
         $block = (int) ($s['block_threshold'] ?? 4);
+        // Nilai yang memblokir selalu menjadi temuan: detect_threshold di atas block_threshold dulu membuang skor di antara
+        // keduanya sebelum keputusan blokir, sehingga detect=8, block=4 meloloskan serangan berskor 4-7.
+        $detect = min((int) ($s['detect_threshold'] ?? 0) ?: $this->engine->threshold(), $block);
         $whole = (int) ($s['limits']['max_value_bytes'] ?? 131072);
         $budget = max(0, (int) ($s['limits']['max_scan_bytes'] ?? 524288));
         $oversizeAction = $s['limits']['oversize_action'] ?? 'block';
@@ -339,6 +341,8 @@ final class Firewall
     private function finding(array $item, string $class, int $score, array $rules, int $snippet): array
     {
         $value = $item['value'];
+        // Nilai yang mungkin kata sandi atau rahasia tetap dipindai, tetapi tidak disimpan di waffle_events.
+        $stored = self::secret($item['name']) ? self::REDACTED : mb_scrub(mb_strcut($value, 0, $snippet, 'UTF-8'), 'UTF-8');
 
         return [
             'location' => $item['location'],
@@ -347,8 +351,24 @@ final class Firewall
             'score' => $score,
             'rules' => $rules,
             'bytes' => strlen($value),
-            'value' => mb_scrub(mb_strcut($value, 0, $snippet, 'UTF-8'), 'UTF-8'),
+            'value' => $stored,
         ];
+    }
+
+    public const REDACTED = '[redacted]';
+
+    /**
+     * Nama parameter yang biasanya berisi kata sandi, token, atau data kartu: new_password, user[pass], api_key, otp, cvv.
+     * Hanya bagian terakhir nama yang dilihat (user.profile.password), tanpa akhiran #key / #utf16 dari Extractor.
+     */
+    public static function secret(string $name): bool
+    {
+        $leaf = (string) preg_replace('/#.*$/', '', $name);
+        $leaf = (string) preg_replace('/^.*[.\[]/', '', rtrim($leaf, ']'));
+        $leaf = str_replace(['_', '-'], '', strtolower($leaf));
+
+        return preg_match('/pass(?:word|wd|phrase|code)|secret|token|apikey|privatekey|cvv|cvc|cardnumber|ccnumber/', $leaf) === 1
+            || preg_match('/^(?:pass|pwd|pw|pin|otp|mfa|totp|2fa)(?:code)?$/', $leaf) === 1;
     }
 
     /**

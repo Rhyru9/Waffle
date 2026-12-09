@@ -88,6 +88,7 @@ change the wording, run `php artisan vendor:publish --tag=waffle-lang` and edit 
 | Score ≥ `block_threshold` (4) | recorded, "→ block" | 403 + incident number |
 | IP reputation ≥ `reputation.ban_threshold` (15) | recorded, "→ ban" | ban 10 min → 1 h → 1 day → 7 days |
 | Engine fails on a malicious value | recorded | 403 (fail-closed, `on_error`) |
+| Redis/cache unavailable | detection and bans from the database keep working; rate limit, reputation and statistics pause (reported once) | same |
 | Value > 128 KB or past the budget | scanned in chunks, recorded as `oversize` | follows `limits.oversize_action` (default 403) |
 | Upload of a file the server can execute | recorded as `upload`, "→ block" | 403, whatever `block_threshold` is |
 | Redirect parameter pointing to another host | recorded as `redirect`, "→ block" | 403 (`redirect.action`: `block` by default, `flag`, `off`) |
@@ -187,7 +188,7 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 
 | Command | Purpose |
 |---|---|
-| `waffle:cache` / `waffle:cache --clear` | compile the rules into `bootstrap/cache/waffle-pack.php` (~160 ms → a few ms per request) |
+| `waffle:cache` / `waffle:cache --clear` | compile the rules into `bootstrap/cache/waffle-pack.php`, or `storage/framework` when that folder is read-only (~160 ms → a few ms per request); fails when neither is writable |
 | `waffle:status` | mode, thresholds, active bans, state driver, trusted proxies, rate limit |
 | `waffle:ban {ip/cidr} --minutes= --reason=` | manual ban (empty = permanent) |
 | `waffle:unban {ip/cidr}` | lift a ban + reset reputation (IPv6: the whole /64) |
@@ -208,5 +209,9 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
   `image/*`, ...) are not inspected; text bodies (XML, `text/plain`, JSON under any Content-Type) are inspected as `_raw`.
 - `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips only cookies
   whose content is Laravel-encrypted; other cookies with a matching name are still inspected.
+- Values of parameters named like a password, token or card data (`new_password`, `user[pass]`, `api_key`, `otp`,
+  `cvv`, ...) are still inspected, but stored in events as `[redacted]`.
+- With the `database` or `file` cache, the dashboard's request counter is sampled (one request in ten writes) and is an
+  estimate; flagged and blocked counts stay exact. Redis counts every request.
 - An application firewall does not replace input validation, parameterized queries, or authentication. The built-in
   rate limit is coarse (per IP); per-account/per-endpoint limits remain the application's job.

@@ -11,6 +11,7 @@ use Waffle\Laravel\Http\Middleware\WaffleFirewall;
 use Waffle\Laravel\Support\PanelLang;
 use Waffle\Laravel\Http\Middleware\WafflePanelAuth;
 use Waffle\Laravel\State\CacheState;
+use Waffle\Laravel\State\FailSafeState;
 use Waffle\Laravel\State\RedisState;
 use Waffle\Laravel\State\StateStore;
 use Waffle\Laravel\Support\BanList;
@@ -28,6 +29,7 @@ final class WaffleServiceProvider extends ServiceProvider
         $this->app->singleton(Engine::class, fn ($app) => new Engine(
             config('waffle.rules_path') ?: Engine::defaultRulesPath(),
             config('waffle.compiled_path') ?: $app->bootstrapPath('cache/waffle-pack.php'),
+            $app->storagePath('framework/waffle-pack.php'),
         ));
 
         $cache = fn ($app) => $app['cache']->store(config('waffle.storage.cache_store'));
@@ -40,12 +42,20 @@ final class WaffleServiceProvider extends ServiceProvider
                 $driver = config('cache.default') === 'redis' ? 'redis' : 'cache';
             }
 
-            return $driver === 'redis'
+            $store = $driver === 'redis'
                 ? new RedisState($app['redis']->connection(config('waffle.storage.redis_connection', 'default')))
                 : new CacheState($cache($app));
+
+            // Redis/cache yang mati tidak boleh menjatuhkan situs: lihat FailSafeState.
+            return new FailSafeState($store);
         });
         $this->app->singleton(BanList::class, fn ($app) => new BanList($app[StateStore::class], $db($app)));
-        $this->app->singleton(Stats::class, fn ($app) => new Stats($app[StateStore::class]));
+        $this->app->singleton(Stats::class, function ($app) {
+            $state = $app[StateStore::class];
+            $inner = $state instanceof FailSafeState ? $state->inner() : $state;
+
+            return new Stats($state, $inner instanceof CacheState && $inner->costlyIncrement() ? Stats::COSTLY_SAMPLE : 1);
+        });
         $this->app->singleton(Firewall::class, fn ($app) => new Firewall(
             $app[Engine::class], $app[Settings::class], $app[BanList::class], $app[StateStore::class], $app[Stats::class], $db($app),
         ));

@@ -32,7 +32,8 @@ interface StateStore
     /** Jendela tetap: tambah 1 dan kembalikan jumlah dalam jendela berjalan. */
     public function hit(string $subject, int $window): int;
 
-    public function count(string $key, int $ttl): void;
+    /** Tambah $by ke penghitung $key (dibuat dengan umur $ttl detik bila belum ada). */
+    public function count(string $key, int $ttl, int $by = 1): void;
 
     /** @param list<string> $keys @return array<string,int> */
     public function counts(array $keys): array;

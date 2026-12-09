@@ -44,6 +44,13 @@ if n == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])) end
 return n
 LUA;
 
+    // INCRBY + EXPIRE saat kunci baru dibuat, atomik.
+    private const COUNT = <<<'LUA'
+local n = redis.call('INCRBY', KEYS[1], tonumber(ARGV[2]))
+if n == tonumber(ARGV[2]) then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])) end
+return n
+LUA;
+
     public function __construct(private Connection $redis)
     {
     }
@@ -107,9 +114,9 @@ LUA;
         return (int) $this->redis->eval(self::HIT, 1, 'waffle:rate:'.$subject.':'.intdiv(time(), $window), $window + 1);
     }
 
-    public function count(string $key, int $ttl): void
+    public function count(string $key, int $ttl, int $by = 1): void
     {
-        $this->redis->eval(self::HIT, 1, 'waffle:'.$key, $ttl);
+        $this->redis->eval(self::COUNT, 1, 'waffle:'.$key, $ttl, $by);
     }
 
     public function counts(array $keys): array

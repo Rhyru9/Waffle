@@ -24,6 +24,13 @@ final class CacheCommand extends Command
         $rules = array_sum(array_map(fn ($c) => count($c['rules']), $pack['classes']));
         $this->info(sprintf('Paket %s: %d kelas, %d aturan, terverifikasi dan dikompilasi dalam %.0f ms.',
             $pack['version'], count($pack['classes']), $rules, (microtime(true) - $start) * 1000));
+        if ($engine->cachedPath() === null) {
+            $this->error('GAGAL menulis cache: '.$engine->compiledPath().' dan storage/framework tidak bisa ditulis. '
+                .'Tanpa cache setiap request mengompilasi ulang paket (±160 ms).');
+
+            return self::FAILURE;
+        }
+        $this->line('Cache: '.$engine->cachedPath());
 
         return self::SUCCESS;
     }

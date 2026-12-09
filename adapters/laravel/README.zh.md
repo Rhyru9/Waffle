@@ -82,6 +82,7 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 | 分数 ≥ `block_threshold`（4） | 记录，"→ block" | 403 + 事件编号 |
 | IP 信誉 ≥ `reputation.ban_threshold`（15） | 记录，"→ ban" | 封禁 10 分钟 → 1 小时 → 1 天 → 7 天 |
 | 引擎在恶意值上失败 | 记录 | 403（fail-closed，`on_error`） |
+| Redis/缓存不可用 | 检测和数据库中的封禁继续生效；速率限制、信誉和统计暂停（只报告一次） | 同左 |
 | 值 > 128 KB 或超出预算 | 分块扫描，记录为 `oversize` | 按 `limits.oversize_action` 处理（默认 403） |
 | 上传服务器可执行的文件 | 记录为 `upload`，“→ block” | 403，与 `block_threshold` 无关 |
 | 重定向参数指向其他主机 | 记录为 `redirect`，“→ block” | 403（`redirect.action`：默认 `block`，可选 `flag`、`off`） |
@@ -171,7 +172,7 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 
 | 命令 | 作用 |
 |---|---|
-| `waffle:cache` / `waffle:cache --clear` | 把规则编译到 `bootstrap/cache/waffle-pack.php`（约 160 ms → 每请求几 ms） |
+| `waffle:cache` / `waffle:cache --clear` | 把规则编译到 `bootstrap/cache/waffle-pack.php`，该目录只读时写入 `storage/framework`（约 160 ms → 每请求几 ms）；两处都不可写时失败 |
 | `waffle:status` | 模式、阈值、生效封禁、状态驱动、受信代理、限流 |
 | `waffle:ban {ip/cidr} --minutes= --reason=` | 手动封禁（留空 = 永久） |
 | `waffle:unban {ip/cidr}` | 解除封禁 + 清零信誉（IPv6：整个 /64） |
@@ -192,4 +193,6 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
   cookie 和 User-Agent；默认排除 `password`），在全部 12,490 个攻击上：检测 31.7%，拦截 20.8%，18,021 个正常请求 0 误报。
 - multipart body：只检查文件名，不检查文件内容。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
 - `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
+- 名称像密码、令牌或银行卡数据的参数（`new_password`、`user[pass]`、`api_key`、`otp`、`cvv` 等）仍会检查，但在事件中保存为 `[redacted]`。
+- 使用 `database` 或 `file` 缓存时，仪表盘的请求计数采用抽样（每十个请求写一次），数值为估计；标记和拦截计数保持精确。Redis 统计每个请求。
 - 应用层防火墙不能替代输入校验、参数化查询或身份认证。内置限流较粗（按 IP）；按账号/端点的限流仍由应用负责。
