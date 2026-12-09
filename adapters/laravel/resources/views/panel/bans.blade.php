@@ -8,12 +8,11 @@
 <div class="page-head">
   <h1>Ban IP</h1>
   <span class="pill {{ $active->count() > 0 ? 'ban' : 'plain' }}">{{ $active->count() }} ban aktif</span>
-  <p class="sub">Ban memblokir seluruh request dari satu IP atau jaringan. Ban otomatis berasal dari reputasi; ban manual berguna saat Anda sudah yakin dari detail event.</p>
 </div>
 
 <div class="bans-grid">
   <section class="card a-form" aria-labelledby="manual-h">
-    <div class="card-header"><h2 id="manual-h">Ban manual</h2><span class="aside">berlaku segera</span></div>
+    <div class="card-header"><h2 id="manual-h">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban manual</h2></div>
     <form method="post" action="{{ route('waffle.ban') }}" onsubmit="return confirm('Ban alamat ini? Semua request dari IP/jaringan tersebut akan diblokir.')">
       @csrf
       <div class="ban-form">
@@ -39,7 +38,7 @@
         </div>
         <div class="actions"><button class="btn danger">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban</button></div>
       </div>
-      <p class="hint" id="ban-ip-help" style="margin-top:10px">Satu alamat IPv4/IPv6, jaringan IPv6 /64, atau rentang CIDR. Alasan tercatat di riwayat supaya Anda ingat kenapa.</p>
+      <p class="hint" id="ban-ip-help" style="margin-top:10px">IPv4/IPv6, jaringan /64, atau CIDR.</p>
       @foreach ($errors->all() as $err)<p class="err" role="alert" style="margin-top:8px">@include('waffle::panel.partials.icon', ['n' => 'alert']){{ $err }}</p>@endforeach
     </form>
   </section>
@@ -47,7 +46,12 @@
   <section class="card flush a-active" aria-labelledby="active-h">
     <div class="card-header">
       <h2 id="active-h">Ban aktif</h2>
-      <span class="aside">{{ $active->count() }} alamat</span>
+      @if ($active->count() > 5)
+        <label class="sr-only" for="ban-filter">Saring ban aktif</label>
+        <input id="ban-filter" class="tfilter" data-tfilter="tbl-active" placeholder="Saring IP atau alasan" autocomplete="off" style="margin-left:auto">
+      @else
+        <span class="aside">{{ $active->count() }} alamat</span>
+      @endif
     </div>
     @if ($active->isEmpty())
       <div class="empty">
@@ -56,7 +60,7 @@
         <p>Tidak ada IP yang sedang diblokir saat ini.</p>
       </div>
     @else
-      @include('waffle::panel.partials.ban-table', ['rows' => $active, 'actions' => true])
+      @include('waffle::panel.partials.ban-table', ['rows' => $active, 'actions' => true, 'tid' => 'tbl-active'])
     @endif
   </section>
 
@@ -78,7 +82,7 @@
   <div class="disc-body">
     <div class="grid cols-2">
       <div>
-        <p class="small">Setiap temuan menambah poin reputasi. Poin meluruh setengah setiap 10 menit (bawaan). Jika poin melewati ambang, IP di-ban dengan durasi bertingkat untuk pelanggar berulang:</p>
+        <p class="small">Temuan menambah poin reputasi yang meluruh seiring waktu. Melewati ambang = ban, makin lama untuk pelanggar berulang:</p>
         <ol class="steps-row" aria-label="Eskalasi durasi ban">
           <li><b>10 menit</b><span>pelanggaran 1</span></li>
           <li><b>1 jam</b><span>pelanggaran 2</span></li>
@@ -86,7 +90,7 @@
           <li><b>7 hari</b><span>berikutnya</span></li>
         </ol>
       </div>
-      <p class="small" style="margin:0">Ban manual di sini tidak menunggu reputasi. Gunakan durasi pendek lebih dulu; ban permanen hanya untuk sumber yang berulang dan jelas berbahaya.</p>
+      <p class="small" style="margin:0">Ban manual berlaku segera. Mulai dari durasi pendek; permanen hanya untuk sumber yang jelas berbahaya.</p>
     </div>
   </div>
 </details>

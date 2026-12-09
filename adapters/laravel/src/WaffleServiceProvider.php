@@ -57,7 +57,23 @@ final class WaffleServiceProvider extends ServiceProvider
 
         // Semua halaman panel butuh mode aktif untuk badge di header.
         View::composer('waffle::panel.*', function ($view): void {
-            $view->with('waffleMode', $this->app->make(Settings::class)->get('mode'));
+            $settings = $this->app->make(Settings::class);
+            $view->with('waffleMode', $settings->get('mode'));
+            $view->with('waffleBlock', (int) $settings->get('block_threshold', 4));
+            // Panel berbahasa Indonesia: "5 menit yang lalu", bukan "5 minutes ago".
+            \Illuminate\Support\Carbon::setLocale('id');
+        });
+        // Angka di navigasi samping (hanya layout, sekali per halaman).
+        View::composer('waffle::panel.layout', function ($view): void {
+            try {
+                $db = \Illuminate\Support\Facades\DB::connection(config('waffle.storage.connection'));
+                $view->with('waffleNav', [
+                    'events' => $db->table('waffle_events')->where('created_at', '>=', now()->subDay())->count(),
+                    'bans' => $this->app->make(\Waffle\Laravel\Support\BanList::class)->activeQuery()->count(),
+                ]);
+            } catch (\Throwable) {
+                $view->with('waffleNav', ['events' => null, 'bans' => null]);
+            }
         });
 
         /** @var \Illuminate\Routing\Router $router */

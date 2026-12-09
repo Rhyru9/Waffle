@@ -1,112 +1,113 @@
 @extends('waffle::panel.layout')
 @section('title', 'Event')
+@section('live', '1')
 @section('content')
 @php
-  $hasFilters = (bool) array_filter($filters);
-  $actionLabels = ['flag' => 'Dicatat', 'block' => 'Diblokir', 'ban' => 'Di-ban', 'error' => 'Galat mesin', 'oversize' => 'Nilai terlalu besar'];
+  $n = fn ($v) => number_format((int) $v, 0, ',', '.');
+  $actionLabels = ['flag' => 'Dicatat', 'block' => 'Diblokir', 'ban' => 'Di-ban', 'error' => 'Galat mesin', 'oversize' => 'Terlalu besar'];
   $wouldLabels = ['block' => 'Akan diblokir', 'ban' => 'Akan di-ban'];
-  $filterNames = ['ip' => 'IP', 'class' => 'Kelas', 'action' => 'Tindakan', 'would' => 'Jika enforce'];
-  $active = array_filter($filters);
-  // Pintasan satu-klik untuk triase. Aktif bila hanya itu satu-satunya filter.
-  $presets = [
-      ['Semua', [], 'list'],
-      ['Akan diblokir', ['would' => 'block'], 'radar'],
-      ['Diblokir', ['action' => 'block'], 'shield'],
-      ['Dicatat', ['action' => 'flag'], 'flag'],
+  $filterNames = ['q' => 'Cari', 'ip' => 'IP', 'class' => 'Kelas', 'action' => 'Status', 'would' => 'Jika enforce', 'range' => 'Waktu'];
+  // Segmen status: menimpa action/would, mempertahankan filter lain.
+  $keep = array_diff_key($filters, ['action' => 1, 'would' => 1, 'page' => 1]);
+  $segments = [
+      ['Semua', [], $counts['all']],
+      ['Akan diblokir', ['would' => 'block'], $counts['would']],
+      ['Diblokir', ['action' => 'block'], $counts['block']],
+      ['Dicatat', ['action' => 'flag'], $counts['flag']],
   ];
-  $isPreset = fn ($q) => $active == $q;
+  $statusNow = array_intersect_key($filters, ['action' => 1, 'would' => 1]);
+  $chips = array_diff_key($filters, ['action' => 1, 'would' => 1, 'range' => 1]);
+
+  $tz = config('app.timezone');
+  $tl = $timeline;
+  $fmtB = $tl['bucket'] >= 86400 ? 'd M' : 'H:i';
+  $tlLabels = []; $tlTips = [];
+  foreach ($tl['values'] as $i => $v) {
+      $t = \Illuminate\Support\Carbon::createFromTimestamp($tl['start'] + $i * $tl['bucket'], $tz);
+      $tlLabels[] = $t->translatedFormat($fmtB);
+      $tlTips[] = $tl['bucket'] >= 86400 ? $t->translatedFormat('D d M') : $t->format('H:i').'–'.$t->copy()->addSeconds($tl['bucket'])->format('H:i');
+  }
+  $tlTotal = array_sum($tl['values']);
+  $timelineData = ['labels' => $tlLabels, 'tips' => $tlTips, 'height' => 92, 'legend' => false, 'aria' => 'Jumlah event per waktu untuk filter ini',
+      'series' => [['name' => 'Event', 'color' => '--series-2', 'type' => 'bar', 'values' => $tl['values']]]];
+  $tlRows = array_map(fn ($v, $l, $t) => ['label' => $l, 'tip' => $t.' — '.$n($v).' event', 'parts' => [[$v, '--series-2']]], $tl['values'], $tlLabels, $tlTips);
 @endphp
 
 <div class="page-head">
   <h1>Event</h1>
-  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'list'])50 per halaman</span>
-  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])terbaru lebih dulu</span>
-  <p class="sub">Setiap baris adalah request yang memicu minimal satu aturan. Gunakan filter untuk mempersempit, lalu buka detail untuk melihat parameter dan nilainya.</p>
+  <span class="chip num">{{ $n($events->total()) }}</span>
 </div>
 
-<nav class="seg" aria-label="Pintasan filter">
-  @foreach ($presets as [$label, $query, $icon])
-    <a href="{{ route('waffle.events', $query) }}" @if ($isPreset($query)) aria-current="true" @endif>{{ $label }}</a>
-  @endforeach
-</nav>
-
-<div class="card mb">
-  <form method="get" action="{{ route('waffle.events') }}">
-    <div class="filter-grid">
-      <div class="field span-all">
-        <label for="filter-ip">IP</label>
-        <input id="filter-ip" name="ip" value="{{ $filters['ip'] ?? '' }}" placeholder="mis. 203.0.113.7" inputmode="text" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="filter-class">Kelas</label>
-        <select id="filter-class" name="class">
-          <option value="">Semua kelas</option>
-          @foreach ($classes as $class)
-            <option value="{{ $class }}" @selected(($filters['class'] ?? '') === $class)>{{ $class }}</option>
-          @endforeach
-          @if (($filters['class'] ?? '') !== '' && ! $classes->contains($filters['class']))
-            <option value="{{ $filters['class'] }}" selected>{{ $filters['class'] }}</option>
-          @endif
-        </select>
-      </div>
-      <div class="field">
-        <label for="filter-action">Tindakan</label>
-        <select id="filter-action" name="action">
-          <option value="">Semua tindakan</option>
-          @foreach ($actionLabels as $value => $label)
-            <option value="{{ $value }}" @selected(($filters['action'] ?? '') === $value)>{{ $label }}</option>
-          @endforeach
-        </select>
-      </div>
-      <div class="field">
-        <label for="filter-would">Jika enforce</label>
-        <select id="filter-would" name="would" aria-describedby="would-hint">
-          <option value="">Semua</option>
-          @foreach ($wouldLabels as $value => $label)
-            <option value="{{ $value }}" @selected(($filters['would'] ?? '') === $value)>{{ $label }}</option>
-          @endforeach
-        </select>
-      </div>
-      <div class="actions span-all">
-        <button class="btn primary" type="submit">@include('waffle::panel.partials.icon', ['n' => 'search'])Terapkan</button>
-        @if ($hasFilters)<a class="btn" href="{{ route('waffle.events') }}">Hapus filter</a>@endif
-      </div>
+<section class="card mb" aria-label="Filter event">
+  <form class="filterbar" method="get" action="{{ route('waffle.events') }}" data-auto>
+    <div class="gsearch">
+      @include('waffle::panel.partials.icon', ['n' => 'search'])
+      <label class="sr-only" for="f-q">Cari</label>
+      <input id="f-q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="IP, path, user-agent, atau #id" autocomplete="off">
     </div>
-    <p class="hint" id="would-hint" style="margin-top:12px">“Jika enforce” hanya terisi pada mode shadow: ini prediksi apa yang akan diblokir bila mode diubah.</p>
-  </form>
-  @if ($hasFilters)
-    <div class="active-filters">
-      <span>Filter aktif:</span>
-      @foreach ($active as $name => $value)
-        <span class="fchip">{{ $filterNames[$name] ?? $name }}: {{ $name === 'action' ? ($actionLabels[$value] ?? $value) : ($name === 'would' ? ($wouldLabels[$value] ?? $value) : $value) }}
-          <a href="{{ request()->fullUrlWithoutQuery([$name, 'page']) }}" aria-label="Hapus filter {{ $filterNames[$name] ?? $name }}">@include('waffle::panel.partials.icon', ['n' => 'x'])</a>
-        </span>
+    <label class="sr-only" for="f-class">Kelas</label>
+    <select id="f-class" name="class">
+      <option value="">Semua kelas</option>
+      @foreach ($classes as $class)
+        <option value="{{ $class }}" @selected(($filters['class'] ?? '') === $class)>{{ $class }}</option>
       @endforeach
+      @if (($filters['class'] ?? '') !== '' && ! $classes->contains($filters['class']))
+        <option value="{{ $filters['class'] }}" selected>{{ $filters['class'] }}</option>
+      @endif
+    </select>
+    <label class="sr-only" for="f-range">Waktu</label>
+    <select id="f-range" name="range">
+      @foreach ($ranges as $key => $label)
+        <option value="{{ $key === 'all' ? '' : $key }}" @selected($range === $key)>{{ $key === 'all' ? 'Semua waktu' : $label.' terakhir' }}</option>
+      @endforeach
+    </select>
+    @foreach (array_intersect_key($filters, ['ip' => 1, 'action' => 1, 'would' => 1]) as $k => $v)
+      <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+    @endforeach
+    <button class="btn primary apply" type="submit">@include('waffle::panel.partials.icon', ['n' => 'search'])Terapkan</button>
+    @if ($filters)<a class="btn ghost" href="{{ route('waffle.events') }}">Reset</a>@endif
+  </form>
+
+  <div class="segbar">
+    <nav class="seg" aria-label="Status">
+      @foreach ($segments as [$label, $set, $count])
+        <a href="{{ route('waffle.events', $keep + $set) }}" @if ($statusNow == $set) aria-current="true" @endif>{{ $label }}<span class="n">{{ $n($count) }}</span></a>
+      @endforeach
+    </nav>
+    @if ($chips)
+      <div class="actions">
+        @foreach ($chips as $name => $value)
+          <span class="fchip">{{ $filterNames[$name] ?? $name }}: {{ $value }}
+            <a href="{{ request()->fullUrlWithoutQuery([$name, 'page']) }}" aria-label="Hapus filter {{ $filterNames[$name] ?? $name }}">@include('waffle::panel.partials.icon', ['n' => 'x'])</a>
+          </span>
+        @endforeach
+      </div>
+    @endif
+  </div>
+
+  @if ($tlTotal > 0)
+    <div class="timeline">
+      <p class="chart-sub"><span>{{ $tl['bucket'] >= 86400 ? 'Per hari' : ($tl['bucket'] >= 3600 ? 'Per jam' : 'Per 5 menit') }}</span><span class="num">{{ $n($tlTotal) }} event{{ $tlTotal >= 20000 ? ' (20.000 terbaru)' : '' }}</span></p>
+      <div class="chart" data-chart>
+        <script type="application/json">@json($timelineData)</script>
+        <div class="fallback">@include('waffle::panel.partials.columns', ['rows' => $tlRows, 'title' => 'Event per waktu', 'h' => 72])</div>
+      </div>
     </div>
   @endif
-</div>
+</section>
 
 @if ($events->isEmpty())
   <div class="card empty">
-    <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => $hasFilters ? 'search' : 'inbox'])</span>
-    <strong>Tidak ada event yang cocok.</strong>
-    @if ($hasFilters)
-      <p>Coba longgarkan filter atau tampilkan semua event.</p>
-      <div class="actions"><a class="btn" href="{{ route('waffle.events') }}">Tampilkan semua event</a></div>
+    <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => $filters ? 'search' : 'inbox'])</span>
+    <strong>{{ $filters ? 'Tidak ada event yang cocok.' : 'Belum ada event.' }}</strong>
+    @if ($filters)
+      <div class="actions"><a class="btn" href="{{ route('waffle.events') }}">Hapus filter</a></div>
     @else
-      <p>Belum ada request yang memicu aturan. Pastikan mode bukan “off” dan sudah ada trafik.</p>
-      <div class="actions"><a class="btn" href="{{ route('waffle.settings') }}">Buka pengaturan</a></div>
+      <p>Event muncul saat request memicu aturan.</p>
     @endif
   </div>
 @else
   <div class="card flush">
-    <div class="card-header">
-      <h2>Daftar event</h2>
-      <span class="aside">
-        Menampilkan {{ number_format($events->firstItem() ?? 0) }}–{{ number_format($events->lastItem() ?? 0) }}
-        dari {{ number_format($events->total()) }} event
-      </span>
-    </div>
     @include('waffle::panel.partials.event-table', ['events' => $events])
     <nav class="pager" aria-label="Halaman event">
       @if ($events->previousPageUrl())
@@ -114,7 +115,7 @@
       @else
         <span class="btn" aria-disabled="true">@include('waffle::panel.partials.icon', ['n' => 'arrow-left'])Sebelumnya</span>
       @endif
-      <span class="muted small">Halaman {{ $events->currentPage() }} dari {{ $events->lastPage() }}</span>
+      <span class="muted small">{{ $n($events->firstItem() ?? 0) }}–{{ $n($events->lastItem() ?? 0) }} dari {{ $n($events->total()) }}</span>
       @if ($events->nextPageUrl())
         <a class="btn" href="{{ $events->nextPageUrl() }}" rel="next">Berikutnya @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
       @else

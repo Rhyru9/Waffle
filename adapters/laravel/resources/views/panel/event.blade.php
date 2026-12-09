@@ -25,27 +25,23 @@
 <div class="page-head">
   <h1>Event #{{ $event->id }}</h1>
   <span class="pill {{ $event->action }}">{{ $actionLabels[$event->action] ?? $event->action }}</span>
-  @if ($event->would)<span class="pill would">pada enforce: {{ $wouldLabels[$event->would] ?? $event->would }}</span>@endif
-  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])<time datetime="{{ $created->toIso8601String() }}">{{ $created->format('d M Y H:i:s') }}</time></span>
-  <p class="sub">Detail satu request yang memicu aturan Waffle. Periksa parameter dan nilainya sebelum memutuskan ban atau pengecualian.</p>
+  @if ($event->would)<span class="pill would">akan {{ $wouldLabels[$event->would] ?? $event->would }} pada enforce</span>@endif
+  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])<time datetime="{{ $created->toIso8601String() }}">{{ $created->translatedFormat('d M Y H:i:s') }}</time></span>
 </div>
 
 <div class="banner {{ $isBlocked ? 'danger' : ($event->would ? 'warn' : 'info') }}">
   @include('waffle::panel.partials.icon', ['n' => $isBlocked ? 'shield' : ($event->would ? 'eye' : 'info')])
   <div class="grow">
     @if ($isBlocked)
-      <strong>Request ini sudah diblokir.</strong>
-      Waffle menolak request dan mencatatnya. Jika ini pengguna sah, cabut ban atau tambahkan pengecualian.
+      <strong>Diblokir.</strong> Pengguna sah? Cabut ban atau kecualikan path-nya.
     @elseif ($event->would)
-      <strong>Request ini tetap diteruskan.</strong>
-      Mode shadow hanya mencatat. Bila mode enforce diaktifkan, Waffle akan {{ $wouldVerbs[$event->would] ?? 'menindak' }} request ini.
+      <strong>Diteruskan (shadow).</strong> Pada enforce request ini akan {{ $wouldLabels[$event->would] ?? 'ditindak' }}.
     @else
-      <strong>Request ini dicatat, tidak diblokir.</strong>
-      Skornya belum melewati ambang blokir. Tinjau apakah ini temuan yang wajar atau perlu pengecualian.
+      <strong>Dicatat saja.</strong> Skor di bawah ambang blokir.
     @endif
   </div>
   <div class="actions">
-    <a class="btn small" href="{{ route('waffle.events', ['ip' => $event->ip]) }}">Semua event IP ini</a>
+    <a class="btn small" href="{{ route('waffle.events', ['ip' => $event->ip]) }}">Event IP ini</a>
     @if ($event->class)<a class="btn small" href="{{ route('waffle.events', ['class' => $event->class]) }}">Kelas {{ $event->class }}</a>@endif
   </div>
 </div>
@@ -55,13 +51,14 @@
     <div class="card-header"><h2 id="quick-h">Tinjau cepat</h2><span class="aside">temuan paling berat</span></div>
     @if ($top)
       <div class="chips">
-        <div class="fact"><span>Kelas</span><b class="mono">{{ $top['class'] ?? ($event->class ?? '—') }}</b></div>
+        <div class="fact"><span>Kelas</span><b>@include('waffle::panel.partials.cls', ['c' => $top['class'] ?? $event->class])</b></div>
         <div class="fact"><span>Skor</span><b>{{ $top['score'] ?? $event->score }}</b></div>
         <div class="fact"><span>Lokasi</span><b>{{ $top['location'] ?? '—' }}</b></div>
         <div class="fact"><span>Parameter</span><b class="mono">{{ $top['param'] ?? '—' }}</b></div>
       </div>
       <figure class="payload">
-        <figcaption>Nilai yang cocok{{ $topTruncated ? ' (dipotong, '.number_format($top['bytes']).' byte asli)' : '' }}</figcaption>
+        <figcaption style="display:flex;align-items:center;gap:8px">Nilai yang cocok{{ $topTruncated ? ' (dipotong, '.number_format($top['bytes']).' byte asli)' : '' }}
+          @if ($topValue !== '')<button type="button" class="copy" data-copy="{{ $topValue }}" title="Salin nilai" style="margin-left:auto">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">Salin nilai</span></button>@endif</figcaption>
         <pre><code>{{ $topValue !== '' ? $topValue : '—' }}</code></pre>
       </figure>
       @if (! empty($top['rules']))
@@ -80,7 +77,7 @@
   </section>
 
   <section class="card a-detail" aria-labelledby="req-h">
-    <div class="card-header"><h2 id="req-h">Detail request</h2><span class="aside"><time datetime="{{ $created->toIso8601String() }}">{{ $created->format('d M Y H:i:s') }}</time></span></div>
+    <div class="card-header"><h2 id="req-h">Detail request</h2><span class="aside"><time datetime="{{ $created->toIso8601String() }}">{{ $created->translatedFormat('d M Y H:i:s') }}</time></span></div>
     <dl class="kv">
       <dt>Request</dt><dd class="mono"><span class="method">{{ $event->method }}</span>{{ $event->path }}</dd>
       <dt>User-Agent</dt><dd class="mono">{{ $event->user_agent ?: '—' }}</dd>
@@ -106,7 +103,7 @@
             <tr role="row">
               <td role="cell" data-label="Lokasi">{{ $f['location'] ?? '—' }}</td>
               <td role="cell" class="mono" data-label="Parameter">{{ $f['param'] ?? '—' }}</td>
-              <td role="cell" class="mono" data-label="Kelas">{{ $f['class'] ?? '—' }}</td>
+              <td role="cell" data-label="Kelas">@include('waffle::panel.partials.cls', ['c' => $f['class'] ?? null])</td>
               <td role="cell" class="num" data-label="Skor"><span class="score">{{ $f['score'] ?? 0 }}</span></td>
               <td role="cell" class="mono" data-label="Aturan">{{ implode(', ', $f['rules'] ?? []) }}</td>
               <td role="cell" class="mono" data-label="Nilai">{{ $f['value'] ?? '' }}@if (($f['bytes'] ?? 0) > strlen($f['value'] ?? ''))<span class="muted"> … ({{ number_format($f['bytes']) }} byte)</span>@endif</td>
@@ -120,7 +117,7 @@
 
   <aside class="a-side" aria-label="Keputusan untuk IP ini">
     <div class="card" style="margin-bottom:20px">
-      <div class="card-header"><h2>IP</h2><span class="mono">{{ $event->ip }}</span></div>
+      <div class="card-header"><h2>IP</h2><span class="mono" style="margin-left:auto">{{ $event->ip }}</span><button type="button" class="copy" data-copy="{{ $event->ip }}" title="Salin IP">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">Salin IP</span></button></div>
       <p class="small muted" style="margin-top:0">
         Sumber: <b>{{ $event->ip_source ?? 'remote_addr' }}</b>@if ($event->remote_ip && $event->remote_ip !== $event->ip), lewat proxy <span class="mono">{{ $event->remote_ip }}</span>@endif.
       </p>
@@ -135,7 +132,7 @@
       @endif
       <p class="small">Reputasi saat ini: <b>{{ number_format($reputation, 1) }}</b> poin.</p>
       @if ($ban)
-        <p><span class="pill ban">di-ban</span> {{ $ban['expires_at'] ? 'sampai '.\Illuminate\Support\Carbon::createFromTimestamp($ban['expires_at'], config('app.timezone'))->format('d M H:i') : 'permanen' }}</p>
+        <p><span class="pill ban">di-ban</span> {{ $ban['expires_at'] ? 'sampai '.\Illuminate\Support\Carbon::createFromTimestamp($ban['expires_at'], config('app.timezone'))->translatedFormat('d M H:i') : 'permanen' }}</p>
         <form method="post" action="{{ route('waffle.unban') }}" onsubmit="return confirm('Cabut ban untuk IP ini?')">
           @csrf
           <input type="hidden" name="ip" value="{{ $event->ip }}">
@@ -158,12 +155,11 @@
           <button class="btn danger">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban IP ini</button>
         </form>
       @endif
-      <p class="hint" style="margin-top:12px">Ban memblokir semua request dari IP atau jaringan tersebut, bukan hanya path ini.</p>
     </div>
 
     <div class="card">
       <div class="card-header"><h2>Salah tandai?</h2></div>
-      <p class="small muted">Bila request ini sah, jangan ban. Kecualikan path-nya atau naikkan ambang blokir di pengaturan.</p>
+      <p class="small muted">Jangan ban pengguna sah: kecualikan path atau naikkan ambang.</p>
       <div class="actions">
         <a class="btn small" href="{{ route('waffle.settings') }}#f-except__paths">Kecualikan path</a>
         <a class="btn small" href="{{ route('waffle.settings') }}#f-block_threshold">Ubah ambang</a>
@@ -172,5 +168,5 @@
   </aside>
 </div>
 
-<p style="margin-top:20px"><a class="btn" href="{{ route('waffle.events') }}">@include('waffle::panel.partials.icon', ['n' => 'arrow-left'])Kembali ke daftar event</a></p>
+<p style="margin-top:20px"><a class="btn" href="{{ route('waffle.events') }}">@include('waffle::panel.partials.icon', ['n' => 'arrow-left'])Kembali</a></p>
 @endsection
