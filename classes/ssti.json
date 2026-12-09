@@ -62,7 +62,7 @@
       "family": "tpl_walk",
       "weight": 2,
       "view": "n",
-      "pattern": "\\{\\{\\s*(?:(?:config|self|_self|request|application|settings|cycler|joiner|namespace|lipsum|app|_context)\\b|dump\\s*\\()"
+      "pattern": "\\{\\{\\s*(?:(?:config|self|_self|request|application|settings|cycler|joiner|namespace|lipsum|_context)\\b|app\\s*\\.\\s*(?:request|session|user|environment|debug|token|flashes)\\b|dump\\s*\\()"
     },
     {
       "id": "ssti.tpl_filter_exec",
@@ -83,7 +83,7 @@
       "family": "tpl_engine_misc",
       "weight": 3,
       "view": "n",
-      "pattern": "\\{\\$smarty\\.|\\{/?php\\}|\\{%\\s*debug\\s*%\\}|\\{\\{#with\\s[^}]{0,60}\\bas\\s*\\||\\{%\\s*print\\s*\\(?\\s*\\d+\\s*[*+/-]\\s*\\d+|@\\(\\s*\\d+\\s*[*+/-]\\s*\\d+\\s*\\)|\\$\\{\\{\\s*<%\\s*\\["
+      "pattern": "\\{\\$smarty\\.|\\{/?php\\}|\\{%\\s*debug\\s*%\\}|\\{\\{#with\\s[^}]{0,60}\\bas\\s*\\||\\{%\\s*print\\s*\\(?\\s*\\d+\\s*[*+/-]\\s*\\d+|@\\(\\s*\\d+\\s*\\*\\s*\\d+\\s*\\)|\\$\\{\\{\\s*<%\\s*\\["
     }
   ]
 }

@@ -97,6 +97,10 @@
    [
     "q",
     "%E5%98%8A%E5%98%8DSet-Cookie:x=1"
+   ],
+   [
+    "q",
+    "嘊嘍Set-Cookie:x=1"
    ]
   ]
  },
@@ -159,6 +163,14 @@
   [
    "q",
    "Notes:\nRefresh the page please"
+  ],
+  [
+   "q",
+   "Hi,\nContent-Type: text/plain\nContent-Disposition: attachment; filename=a.txt"
+  ],
+  [
+   "q",
+   "Thanks!\nLink: <https://docs.example/a>"
   ]
  ]
 }

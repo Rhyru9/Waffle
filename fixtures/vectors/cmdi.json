@@ -225,6 +225,10 @@
    [
     "q",
     ";id #"
+   ],
+   [
+    "q",
+    ";id#"
    ]
   ],
   "cmdi.sleep": [
@@ -727,6 +731,22 @@
   [
    "q",
    "/bin/ folder listing"
+  ],
+  [
+   "q",
+   "Invoice; ID #4521"
+  ],
+  [
+   "q",
+   "salt & pepper; cat #adorable"
+  ],
+  [
+   "q",
+   "Order; ls #2 tray"
+  ],
+  [
+   "q",
+   "Dog & cat #2 winner"
   ]
  ]
 }

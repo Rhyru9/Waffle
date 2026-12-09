@@ -6,7 +6,7 @@
       "family": "redir_proto_rel",
       "weight": 3,
       "view": "g",
-      "pattern": "^\\s*(?:[/\\\\]{2,}|/\\\\|\\\\/|/[%\\t\\n ]\\w{0,2}/)"
+      "pattern": "^\\s*(?:[/\\\\]{2,}|/\\\\|\\\\/|/[%\\t\\n]\\w{0,2}/)"
     },
     {
       "id": "redirect.redir_userinfo",
@@ -28,6 +28,14 @@
       "weight": 3,
       "view": "g",
       "pattern": "^\\s*https?:/(?!/)|^\\s*https?:[^/\\s\\\\]|^\\s*https?:\\\\"
+    },
+    {
+      "id": "redirect.redir_ws_slash",
+      "family": "redir_proto_rel",
+      "weight": 3,
+      "view": "r",
+      "key": "^(?:next|url|uri|redirect(?:_?(?:uri|url|to))?|return(?:_?(?:to|url|path))?|continue|dest(?:ination)?|goto|target|forward|callback|back|returnurl|redirecturl)$",
+      "pattern": "^\\s*/(?:[\\t\\r\\n]|%0[9ad]){1,20}[/\\\\]"
     }
   ]
 }

@@ -9,14 +9,6 @@
    [
     " next ",
     " //x"
-   ],
-   [
-    "next",
-    "/%09/evil.example"
-   ],
-   [
-    "next",
-    "/%0d/evil.example"
    ]
   ],
   "redirect.redir_userinfo": [
@@ -64,6 +56,20 @@
     "next",
     "http:\\\\evil.example"
    ]
+  ],
+  "redirect.redir_ws_slash": [
+   [
+    "next",
+    "/\t/evil.example"
+   ],
+   [
+    "next",
+    "/\r\n/evil.example"
+   ],
+   [
+    "next",
+    "/%09/evil.example"
+   ]
   ]
  },
  "detect": [
@@ -102,6 +108,10 @@
   [
    "next",
    "/ dashboard"
+  ],
+  [
+   "next",
+   "/ /dashboard"
   ]
  ]
 }
