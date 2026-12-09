@@ -22,30 +22,52 @@ final class PanelController extends Controller
     {
     }
 
-    public function dashboard(Stats $stats, Engine $engine): View
+    /** Rentang yang dapat dipilih di panel: kunci query => [jam, label]. Penghitung per jam disimpan 8 hari (Stats). */
+    private const RANGES = ['24h' => [24, '24 jam'], '7d' => [168, '7 hari']];
+
+    public function dashboard(Request $request, Stats $stats, Engine $engine): View
     {
-        $since = now()->subDay();
-        $hourly = $stats->hourly(24);
+        $range = array_key_exists((string) $request->query('range'), self::RANGES) ? (string) $request->query('range') : '24h';
+        $hours = self::RANGES[$range][0];
+        $since = now()->subHours($hours);
+        // 24 jam: periode sebelumnya (24 jam sebelumnya) ikut diambil untuk perbandingan; 7 hari: tidak ada data 14 hari.
+        $withPrev = $hours * 2 <= 192;
+        $series = $stats->hourly($withPrev ? $hours * 2 : $hours);
+        $hourly = array_slice($series, -$hours);
+        $prev = $withPrev ? array_slice($series, 0, $hours) : null;
+        $sum = fn (?array $rows, string $k) => $rows === null ? null : array_sum(array_column($rows, $k));
         $events = $this->db()->table('waffle_events')->where('created_at', '>=', $since);
+        $prevEvents = $this->db()->table('waffle_events')->where('created_at', '>=', now()->subHours($hours * 2))->where('created_at', '<', $since);
 
         return view('waffle::panel.dashboard', [
             'mode' => $this->settings->get('mode'),
             'version' => $engine->version(),
+            'range' => $range,
+            'ranges' => array_map(fn ($r) => $r[1], self::RANGES),
             'hourly' => $hourly,
             'totals' => [
-                'requests' => array_sum(array_column($hourly, 'requests')),
-                'flagged' => array_sum(array_column($hourly, 'flagged')),
-                'blocked' => array_sum(array_column($hourly, 'blocked')),
+                'requests' => $sum($hourly, 'requests'),
+                'flagged' => $sum($hourly, 'flagged'),
+                'blocked' => $sum($hourly, 'blocked'),
                 'bans' => $this->bans->activeQuery()->count(),
             ],
+            'previous' => $withPrev ? [
+                'requests' => $sum($prev, 'requests'),
+                'flagged' => $sum($prev, 'flagged'),
+                'blocked' => $sum($prev, 'blocked'),
+                'would' => (clone $prevEvents)->whereIn('would', ['block', 'ban'])->count(),
+            ] : null,
             'classes' => (clone $events)->whereNotNull('class')
                 ->select('class', DB::raw('count(*) as n'))->groupBy('class')->orderByDesc('n')->limit(8)->get(),
             'ips' => (clone $events)
                 ->select('ip', DB::raw('count(*) as n'), DB::raw('max(score) as top'), DB::raw('max(created_at) as last'))
-                ->groupBy('ip')->orderByDesc('n')->limit(10)->get(),
-            'recent' => (clone $events)->orderByDesc('id')->limit(10)->get(),
+                ->groupBy('ip')->orderByDesc('n')->limit(6)->get(),
+            'recent' => (clone $events)->orderByDesc('id')->limit(8)->get(),
             'activeIps' => $this->bans->activeQuery()->pluck('ip')->flip(),
             'wouldBlock' => (clone $events)->whereIn('would', ['block', 'ban'])->count(),
+            // Contoh untuk kartu status: yang akan diblokir (shadow) atau yang sudah diblokir (enforce).
+            'examples' => (clone $events)->whereIn($this->settings->get('mode') === 'enforce' ? 'action' : 'would', ['block', 'ban'])
+                ->orderByDesc('score')->orderByDesc('id')->limit(3)->get(),
         ]);
     }
 
@@ -75,18 +97,83 @@ final class PanelController extends Controller
         ]);
     }
 
+    /** Rentang waktu filter event: kunci => [detik atau null, label]. */
+    private const EVENT_RANGES = ['1h' => [3600, '1 jam'], '24h' => [86400, '24 jam'], '7d' => [604800, '7 hari'], 'all' => [null, 'Semua']];
+
     public function events(Request $request): View
     {
-        $q = $this->db()->table('waffle_events')->orderByDesc('id');
-        foreach (['ip', 'class', 'action', 'would'] as $filter) {
-            if ($request->filled($filter)) {
-                $q->where($filter, (string) $request->query($filter));
+        $filters = $request->only(['q', 'ip', 'class', 'action', 'would', 'range']);
+        $filters = array_map(fn ($v) => is_string($v) ? trim($v) : '', $filters);
+        if (($filters['range'] ?? '') !== '' && ! array_key_exists($filters['range'], self::EVENT_RANGES)) {
+            unset($filters['range']);
+        }
+        $range = ($filters['range'] ?? '') !== '' ? $filters['range'] : 'all';
+        $seconds = self::EVENT_RANGES[$range][0];
+
+        // Filter dasar (tanpa tindakan): dipakai untuk jumlah per tindakan di tombol segmen.
+        $base = $this->db()->table('waffle_events');
+        if ($seconds !== null) {
+            $base->where('created_at', '>=', now()->subSeconds($seconds));
+        }
+        foreach (['ip', 'class'] as $f) {
+            if (($filters[$f] ?? '') !== '') {
+                $base->where($f, $filters[$f]);
+            }
+        }
+        $q = $filters['q'] ?? '';
+        if ($q !== '') {
+            if (preg_match('/^#?(\d{1,18})$/', $q, $m) === 1) {
+                $base->where('id', (int) $m[1]);
+            } elseif (IpRanges::normalize($q) !== null) {
+                $base->where('ip', $q);
+            } else {
+                $like = '%'.$q.'%'; // % dan _ dari pengguna sengaja tidak di-escape: hanya melebarkan pencarian
+                $base->where(fn ($w) => $w->where('path', 'like', $like)->orWhere('ip', 'like', $like)->orWhere('user_agent', 'like', $like));
+            }
+        }
+        $counts = [
+            'all' => (clone $base)->count(),
+            'would' => (clone $base)->whereIn('would', ['block', 'ban'])->count(),
+            'block' => (clone $base)->whereIn('action', ['block', 'ban'])->count(),
+            'flag' => (clone $base)->where('action', 'flag')->count(),
+        ];
+        $list = clone $base;
+        if (($filters['action'] ?? '') !== '') {
+            $list->where('action', $filters['action']);
+        }
+        if (($filters['would'] ?? '') !== '') {
+            $list->where('would', $filters['would']);
+        }
+
+        // Linimasa untuk filter aktif: per jam (<= 24 jam) atau per hari, dari waktu event (maks. 20.000 baris).
+        $from = $seconds !== null ? time() - $seconds : null;
+        $times = (clone $list)->orderByDesc('id')->limit(20000)->pluck('created_at');
+        if ($from === null) {
+            $oldest = $times->min();
+            $from = $oldest !== null ? strtotime((string) $oldest) : time() - 7 * 86400;
+            $from = max($from, time() - 60 * 86400);
+        }
+        $span = time() - $from;
+        $bucket = $span <= 3600 ? 300 : ($span <= 2 * 86400 ? 3600 : 86400);
+        $tz = new \DateTimeZone((string) config('app.timezone', 'UTC'));
+        $offset = $tz->getOffset(new \DateTimeImmutable('now', $tz));
+        $start = intdiv($from + $offset, $bucket) * $bucket - $offset;
+        $nBuckets = max(1, min(120, intdiv(time() - $start, $bucket) + 1));
+        $timeline = array_fill(0, $nBuckets, 0);
+        foreach ($times as $t) {
+            $i = intdiv(strtotime((string) $t) - $start, $bucket);
+            if ($i >= 0 && $i < $nBuckets) {
+                $timeline[$i]++;
             }
         }
 
         return view('waffle::panel.events', [
-            'events' => $q->paginate(50)->withQueryString(),
-            'filters' => $request->only(['ip', 'class', 'action', 'would']),
+            'events' => $list->orderByDesc('id')->paginate(50)->withQueryString(),
+            'filters' => array_filter($filters, fn ($v) => $v !== ''),
+            'counts' => $counts,
+            'range' => $range,
+            'ranges' => array_map(fn ($r) => $r[1], self::EVENT_RANGES),
+            'timeline' => ['start' => $start, 'bucket' => $bucket, 'values' => $timeline],
             'classes' => $this->db()->table('waffle_events')->whereNotNull('class')
                 ->distinct()->orderBy('class')->pluck('class'),
         ]);

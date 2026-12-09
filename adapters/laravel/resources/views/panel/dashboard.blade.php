@@ -1,287 +1,273 @@
 @extends('waffle::panel.layout')
 @section('title', 'Ringkasan')
+@section('live', '1')
 @section('content')
 @php
   $tz = config('app.timezone');
-  $hourLabel = fn ($ts) => \Illuminate\Support\Carbon::createFromTimestamp($ts, $tz)->format('H:00');
-  $totalRequests = array_sum(array_column($hourly, 'requests'));
-  $totalFlagged = array_sum(array_column($hourly, 'flagged'));
-  $reqRows = array_map(fn ($h) => [
-      'label' => $hourLabel($h['hour']),
-      'tip' => $hourLabel($h['hour']).' — '.number_format($h['requests']).' request',
-      'parts' => [[$h['requests'], '--series-1']],
-  ], $hourly);
-  $detRows = array_map(fn ($h) => [
-      'label' => $hourLabel($h['hour']),
-      'tip' => $hourLabel($h['hour']).' — ditandai '.number_format($h['flagged']).', diblokir '.number_format($h['blocked']),
-      'parts' => [[$h['flagged'], '--series-2'], [$h['blocked'], '--series-7']],
-  ], $hourly);
-  $maxClass = max(1, (int) ($classes->max('n') ?? 1));
+  $is7 = $range === '7d';
+  $at = fn ($ts) => \Illuminate\Support\Carbon::createFromTimestamp($ts, $tz);
+  $periodText = $ranges[$range];
+  $prevText = $is7 ? null : '24 jam sebelumnya';
 
-  // Ringkasan keputusan "aman pindah ke enforce?" dari data yang sudah ada.
+  // Perubahan terhadap periode sebelumnya: null bila tidak ada pembanding.
+  $delta = function (?int $prev, int $cur) {
+      if ($prev === null) return null;
+      if ($prev === 0) return $cur === 0 ? ['pct' => 0, 'text' => '0%'] : ['pct' => null, 'text' => 'baru'];
+      $p = ($cur - $prev) / $prev * 100;
+      return ['pct' => $p, 'text' => ($p > 0 ? '+' : '').number_format($p, abs($p) < 10 ? 1 : 0, ',', '.').'%'];
+  };
+  $n = fn ($v) => number_format((int) $v, 0, ',', '.');
+
+  // Data grafik (dibaca app.js); tabel di bawah grafik adalah alternatif tekstual.
+  $labels = array_map(fn ($h) => $is7 ? $at($h['hour'])->translatedFormat('d M') : $at($h['hour'])->format('H:00'), $hourly);
+  $tips = array_map(fn ($h) => $at($h['hour'])->translatedFormat($is7 ? 'D d M, H:00' : 'H:00').'–'.$at($h['hour'] + 3600)->format('H:00'), $hourly);
+  $traffic = ['labels' => $labels, 'tips' => $tips, 'height' => 170, 'xEvery' => $is7 ? 24 : 3,
+      'aria' => 'Request per jam, '.$periodText.' terakhir',
+      'series' => [['name' => 'Request', 'color' => '--series-1', 'type' => 'area', 'values' => array_column($hourly, 'requests')]]];
+  $found = ['labels' => $labels, 'tips' => $tips, 'height' => 110, 'xEvery' => $is7 ? 24 : 3,
+      'aria' => 'Temuan per jam: ditandai dan diblokir',
+      'series' => [['name' => 'Ditandai', 'color' => '--series-2', 'type' => 'bar', 'values' => array_column($hourly, 'flagged')],
+                   ['name' => 'Diblokir', 'color' => '--series-7', 'type' => 'bar', 'values' => array_column($hourly, 'blocked')]]];
+  $reqRows = array_map(fn ($h, $l, $t) => ['label' => $l, 'tip' => $t.' — '.$n($h['requests']).' request', 'parts' => [[$h['requests'], '--series-1']]], $hourly, $labels, $tips);
+  $detRows = array_map(fn ($h, $l, $t) => ['label' => $l, 'tip' => $t.' — ditandai '.$n($h['flagged']).', diblokir '.$n($h['blocked']), 'parts' => [[$h['flagged'], '--series-2'], [$h['blocked'], '--series-7']]], $hourly, $labels, $tips);
+
   $pct = $totals['requests'] > 0 ? $wouldBlock / $totals['requests'] * 100 : 0;
-  $pctText = $pct > 0 && $pct < 0.1 ? '< 0.1' : number_format($pct, $pct < 10 ? 1 : 0);
-  $meterW = $wouldBlock > 0 ? max(1.5, min(100, $pct)) : 0;
+  $pctText = $pct > 0 && $pct < 0.1 ? '< 0,1' : number_format($pct, $pct < 10 ? 1 : 0, ',', '.');
+  $bpct = $totals['requests'] > 0 ? $totals['blocked'] / $totals['requests'] * 100 : 0;
+  $bpctText = $bpct > 0 && $bpct < 0.1 ? '< 0,1' : number_format($bpct, $bpct < 10 ? 1 : 0, ',', '.');
   $topClass = $classes->first();
   $topIp = $ips->first();
-  $examples = collect($recent)->filter(fn ($e) => in_array($e->would, ['block', 'ban'], true))->take(3);
+  $classTotal = max(1, (int) $classes->sum('n'));
+  $maxIp = max(1, (int) ($ips->max('n') ?? 1));
+  $q = fn (array $p) => route('waffle.events', $p + ($is7 ? ['range' => '7d'] : ['range' => '24h']));
+
+  $kpis = [
+      ['Request', 'activity', 't-req', $totals['requests'], $previous['requests'] ?? null, null, false, array_column($hourly, 'requests')],
+      ['Ditandai', 'flag', 't-flag', $totals['flagged'], $previous['flagged'] ?? null, $q(['action' => 'flag']), true, array_column($hourly, 'flagged')],
+      $mode === 'shadow'
+          ? ['Akan diblokir', 'radar', 't-would would', $wouldBlock, $previous['would'] ?? null, $q(['would' => 'block']), true, null]
+          : ['Diblokir', 'shield', 't-block', $totals['blocked'], $previous['blocked'] ?? null, $q(['action' => 'block']), true, array_column($hourly, 'blocked')],
+      ['Ban aktif', 'ban', 't-ban', $totals['bans'], null, route('waffle.bans'), false, null],
+  ];
 @endphp
 
 <div class="page-head">
-  <h1>Ringkasan 24 jam</h1>
-  <span class="pill {{ $mode }}">mode {{ $mode }}</span>
-  <span class="chip">@include('waffle::panel.partials.icon', ['n' => 'clock'])24 jam terakhir</span>
-  <span class="muted small">paket aturan {{ $version }}</span>
-  <p class="sub">Pantau apakah Waffle hanya mencatat atau sudah memblokir. Semua angka adalah 24 jam terakhir.</p>
+  <h1>Ringkasan</h1>
+  <div class="ph-right">
+    <nav class="seg" aria-label="Rentang waktu">
+      @foreach ($ranges as $key => $label)
+        <a href="{{ route('waffle.dashboard', $key === '24h' ? [] : ['range' => $key]) }}" @if ($range === $key) aria-current="true" @endif>{{ $label }}</a>
+      @endforeach
+    </nav>
+  </div>
 </div>
 
-@if ($mode === 'shadow')
-  <section class="hero shadow" aria-labelledby="hero-title">
-    <div class="hero-main">
-      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'eye'])Mode shadow · hanya mencatat</p>
-      <h2 id="hero-title">Mode shadow: belum ada yang diblokir.</h2>
-      <p>Waffle mencatat request yang mencurigakan. Kolom “jika enforce” menunjukkan apa yang akan terjadi bila Anda beralih ke mode enforce.</p>
-      <div class="actions">
-        <a class="btn primary" href="{{ route('waffle.events', ['would' => 'block']) }}">Lihat yang akan diblokir @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
-        <a class="btn" href="{{ route('waffle.settings') }}">Buka pengaturan</a>
-      </div>
-    </div>
-    <div class="hero-stat">
-      <p class="hs-label">@include('waffle::panel.partials.icon', ['n' => 'radar'])Akan diblokir / di-ban bila enforce</p>
-      <p class="hs-value"><a href="{{ route('waffle.events', ['would' => 'block']) }}">{{ number_format($wouldBlock) }}</a></p>
-      <div class="meter" role="img" aria-label="{{ $pctText }}% dari request akan diblokir"><span style="width:{{ $meterW }}%"></span></div>
-      <p class="hs-foot">
-        @if ($totals['requests'] > 0)
-          {{ $pctText }}% dari {{ number_format($totals['requests']) }} request. Prediksi bila mode enforce diaktifkan sekarang.
-        @else
-          Prediksi bila mode enforce diaktifkan sekarang. Belum ada trafik untuk dinilai.
-        @endif
-      </p>
-    </div>
-    <div class="hero-check">
-      <h3>Sebelum pindah ke enforce, periksa tiga hal</h3>
-      <ul class="checks">
-        <li class="{{ $wouldBlock > 0 ? 'attn' : 'ok' }}">
-          @include('waffle::panel.partials.icon', ['n' => $wouldBlock > 0 ? 'alert' : 'check-circle'])
-          <div>
-            <b>Dampak ke trafik</b>
-            <span>
-              @if ($totals['requests'] === 0)
-                Belum ada trafik tercatat. Tunggu sampai ada request sebelum menilai.
-              @elseif ($wouldBlock === 0)
-                Tidak ada request yang akan diblokir dalam 24 jam. Tetap pantau beberapa hari.
-              @else
-                {{ number_format($wouldBlock) }} request ({{ $pctText }}%) akan ditolak. Pastikan semuanya memang serangan.
-              @endif
-            </span>
-          </div>
-        </li>
-        <li class="{{ $topClass ? 'attn' : 'idle' }}">
-          @include('waffle::panel.partials.icon', ['n' => $topClass ? 'flag' : 'check-circle'])
-          <div>
-            <b>Kelas dominan</b>
-            <span>
-              @if ($topClass)
-                <a class="mono" href="{{ route('waffle.events', ['class' => $topClass->class]) }}">{{ $topClass->class }}</a> — {{ number_format($topClass->n) }} event. Periksa apakah ini pola yang wajar untuk aplikasi Anda.
-              @else
-                Belum ada temuan, jadi belum ada pola untuk ditinjau.
-              @endif
-            </span>
-          </div>
-        </li>
-        <li class="{{ $topIp ? 'attn' : 'idle' }}">
-          @include('waffle::panel.partials.icon', ['n' => $topIp ? 'radar' : 'check-circle'])
-          <div>
-            <b>Sumber teratas</b>
-            <span>
-              @if ($topIp)
-                <a class="mono" href="{{ route('waffle.events', ['ip' => $topIp->ip]) }}">{{ $topIp->ip }}</a> — {{ number_format($topIp->n) }} event{{ $activeIps->has($topIp->ip) ? ', sudah di-ban' : '' }}. Satu IP yang dominan biasanya satu pemindai, bukan pengguna sah.
-              @else
-                Belum ada IP yang memicu temuan.
-              @endif
-            </span>
-          </div>
-        </li>
-      </ul>
-      @if ($examples->isNotEmpty())
-        <p class="examples-title">Contoh event yang akan diblokir</p>
-        <ul class="examples">
-          @foreach ($examples as $ex)
-            <li><a href="{{ route('waffle.event', $ex->id) }}"><span class="pill would plain">#{{ $ex->id }}</span><span class="mono">{{ $ex->method }} {{ \Illuminate\Support\Str::limit($ex->path, 48) }}</span>@if ($ex->class)<span class="muted">· {{ $ex->class }}</span>@endif</a></li>
-          @endforeach
-        </ul>
+<section class="kpis" aria-label="Angka utama, {{ $periodText }} terakhir">
+  @foreach ($kpis as [$label, $icon, $tone, $value, $prev, $href, $upBad, $spark])
+    @php $d = $delta($prev, (int) $value); @endphp
+    <{{ $href ? 'a' : 'div' }} class="kpi {{ $tone }}" @if ($href) href="{{ $href }}" @endif>
+      <span class="k-label">@include('waffle::panel.partials.icon', ['n' => $icon]){{ $label }}</span>
+      <span class="k-value">{{ $n($value) }}</span>
+      @if ($d)
+        <span class="k-delta {{ $upBad && ($d['pct'] === null || $d['pct'] > 0) ? 'up-bad' : ($upBad && $d['pct'] < 0 ? 'down-good' : '') }}" title="Dibanding {{ $prevText }} ({{ $n($prev) }})">
+          @if ($d['pct'] === null || $d['pct'] != 0)@include('waffle::panel.partials.icon', ['n' => ($d['pct'] ?? 1) > 0 ? 'trend-up' : 'trend-down'])@endif{{ $d['text'] }}
+        </span>
+      @else
+        <span class="k-delta">{{ $label === 'Ban aktif' ? 'saat ini' : $periodText }}</span>
       @endif
-    </div>
-  </section>
-@elseif ($mode === 'off')
-  <section class="hero off" aria-labelledby="hero-title">
-    <div class="hero-main">
-      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'power'])Nonaktif</p>
-      <h2 id="hero-title">Waffle sedang nonaktif.</h2>
-      <p>Tidak ada request yang diperiksa dan tidak ada event yang dicatat. Aktifkan minimal mode shadow untuk mulai mencatat.</p>
-      <div class="actions"><a class="btn primary" href="{{ route('waffle.settings') }}">Aktifkan @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a></div>
-    </div>
-    <div class="hero-stat">
-      <p class="hs-label">Request diperiksa</p>
-      <p class="hs-value">{{ number_format($totals['requests']) }}</p>
-      <p class="hs-foot">Hanya sisa angka dari sebelum Waffle dinonaktifkan.</p>
-    </div>
-  </section>
-@else
-  <section class="hero enforce" aria-labelledby="hero-title">
-    <div class="hero-main">
-      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])Mode enforce · melindungi</p>
-      <h2 id="hero-title">Mode enforce aktif.</h2>
-      <p>Request yang melewati ambang blokir akan ditolak, dan IP berulang dapat di-ban otomatis. Tinjau event yang diblokir untuk memastikan tidak ada pengguna sah yang tertahan.</p>
-      <div class="actions">
-        <a class="btn primary" href="{{ route('waffle.events', ['action' => 'block']) }}">Lihat yang diblokir @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
-        <a class="btn" href="{{ route('waffle.settings') }}">Tinjau pengaturan</a>
+      @if ($spark)@include('waffle::panel.partials.spark', ['values' => $spark])@endif
+    </{{ $href ? 'a' : 'div' }}>
+  @endforeach
+</section>
+
+<div class="dash">
+  <section class="card span-8" aria-labelledby="act-h">
+    <div class="card-header"><h2 id="act-h">@include('waffle::panel.partials.icon', ['n' => 'activity'])Aktivitas</h2><span class="aside">per jam · {{ $periodText }}</span></div>
+    <div class="chart" data-chart data-sync="act">
+      <script type="application/json">@json($traffic)</script>
+      <div class="fallback">
+        @if (array_sum(array_column($hourly, 'requests')) === 0)
+          <div class="empty compact"><strong>Belum ada trafik.</strong></div>
+        @else
+          @include('waffle::panel.partials.columns', ['rows' => $reqRows, 'title' => 'Request per jam', 'h' => 120, 'labels' => false])
+        @endif
       </div>
     </div>
-    <div class="hero-stat">
-      <p class="hs-label">@include('waffle::panel.partials.icon', ['n' => 'shield'])Diblokir dalam 24 jam</p>
-      <p class="hs-value"><a href="{{ route('waffle.events', ['action' => 'block']) }}">{{ number_format($totals['blocked']) }}</a></p>
-      <p class="hs-foot">dari {{ number_format($totals['requests']) }} request · {{ number_format($totals['bans']) }} ban IP aktif. Sudah ditolak oleh firewall.</p>
-    </div>
-  </section>
-@endif
-
-<div class="stats">
-  <div class="card stat t-req">
-    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'activity'])Request diperiksa</div>
-    <div class="row"><div class="value">{{ number_format($totals['requests']) }}</div>@include('waffle::panel.partials.spark', ['values' => array_column($hourly, 'requests')])</div>
-    <div class="foot">Seluruh request dalam 24 jam terakhir.</div>
-  </div>
-  <div class="card stat t-flag">
-    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'flag'])Ditandai</div>
-    <div class="row"><div class="value"><a href="{{ route('waffle.events', ['action' => 'flag']) }}">{{ number_format($totals['flagged']) }}</a></div>@include('waffle::panel.partials.spark', ['values' => array_column($hourly, 'flagged')])</div>
-    <div class="foot">Cocok dengan aturan. Belum tentu serangan — perlu ditinjau.</div>
-  </div>
-  <div class="card stat t-block">
-    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'shield'])Diblokir</div>
-    <div class="row"><div class="value"><a href="{{ route('waffle.events', ['action' => 'block']) }}">{{ number_format($totals['blocked']) }}</a></div>@include('waffle::panel.partials.spark', ['values' => array_column($hourly, 'blocked')])</div>
-    <div class="foot">{{ $mode === 'enforce' ? 'Sudah ditolak oleh firewall.' : 'Hanya terjadi pada mode enforce.' }}</div>
-  </div>
-  @if ($mode !== 'shadow' && $wouldBlock > 0)
-    <div class="card stat would t-would">
-      <div class="label">@include('waffle::panel.partials.icon', ['n' => 'radar'])Akan diblokir / di-ban</div>
-      <div class="row"><div class="value"><a href="{{ route('waffle.events', ['would' => 'block']) }}">{{ number_format($wouldBlock) }}</a></div></div>
-      <div class="foot">Prediksi yang dicatat saat mode shadow, masih dalam 24 jam terakhir.</div>
-    </div>
-  @endif
-  <div class="card stat t-ban">
-    <div class="label">@include('waffle::panel.partials.icon', ['n' => 'ban'])Ban IP aktif</div>
-    <div class="row"><div class="value"><a href="{{ route('waffle.bans') }}">{{ number_format($totals['bans']) }}</a></div></div>
-    <div class="foot">IP atau jaringan yang sedang diblokir.</div>
-  </div>
-</div>
-
-<details class="disclosure">
-  <summary>@include('waffle::panel.partials.icon', ['n' => 'info'])Cara membaca panel ini @include('waffle::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
-  <div class="disc-body">
-    <div class="grid cols-2">
-      <div>
-        <p class="small"><b>Ditandai</b> berarti ada parameter request yang cocok dengan salah satu aturan. Ini sinyal untuk diperiksa, bukan bukti serangan berhasil.</p>
-        <p class="small"><b>Diblokir</b> hanya terjadi di mode enforce. Di mode shadow, angka ini tetap 0; gunakan kolom “akan diblokir” untuk melihat dampaknya.</p>
-        <p class="small" style="margin:0"><b>Ban</b> memblokir seluruh request dari satu IP atau jaringan, biasanya karena reputasinya menumpuk.</p>
-      </div>
-      <div>
-        <p class="small"><b>Kelas</b> adalah jenis tanda tangan yang cocok. Yang paling sering:</p>
-        <ul class="gloss">
-          <li><code>sqli</code> injeksi SQL</li>
-          <li><code>xss</code> skrip lintas situs</li>
-          <li><code>cmdi</code> injeksi perintah sistem</li>
-          <li><code>traversal</code> akses berkas di luar folder</li>
-          <li><code>ssrf</code> server diminta mengakses alamat lain</li>
-          <li><code>crlf</code> penyisipan baris pada header</li>
-        </ul>
+    <p class="chart-sub"><span>Temuan</span><span class="num">{{ $n($totals['flagged']) }} ditandai · {{ $n($totals['blocked']) }} diblokir</span></p>
+    <div class="chart" data-chart data-sync="act">
+      <script type="application/json">@json($found)</script>
+      <div class="fallback">
+        @if ($totals['flagged'] === 0 && $totals['blocked'] === 0)
+          <div class="empty compact"><strong>Belum ada temuan.</strong></div>
+        @else
+          @include('waffle::panel.partials.columns', ['rows' => $detRows, 'title' => 'Temuan per jam', 'h' => 88, 'labels' => ! $is7])
+        @endif
       </div>
     </div>
-  </div>
-</details>
-
-<div class="grid cols-21 mb">
-  <div class="card">
-    <div class="card-header"><h2>Aktivitas per jam</h2><span class="aside">24 jam terakhir</span></div>
-    <div class="legend">
-      <span><i style="background:var(--series-1)"></i>Request</span>
-      <span><i style="background:var(--series-2)"></i>Ditandai</span>
-      <span><i style="background:var(--series-7)"></i>Diblokir</span>
-    </div>
-    <div class="chart-title"><span>Request per jam</span><span class="num">{{ number_format($totalRequests) }} total</span></div>
-    @if ($totalRequests === 0)
-      <div class="empty compact"><strong>Belum ada trafik tercatat.</strong><p>Pastikan mode bukan “off” dan aplikasi menerima request.</p></div>
-    @else
-      @include('waffle::panel.partials.columns', ['rows' => $reqRows, 'title' => 'Request per jam, 24 jam terakhir', 'h' => 104, 'labels' => false])
-    @endif
-    <div class="chart-title"><span>Temuan per jam</span><span class="num">{{ number_format($totalFlagged) }} ditandai · {{ number_format($totals['blocked']) }} diblokir</span></div>
-    @if ($totalFlagged === 0 && $totals['blocked'] === 0)
-      <div class="empty compact"><strong>Belum ada temuan.</strong><p>Ini normal bila trafik masih sedikit atau aturan belum cocok.</p></div>
-    @else
-      @include('waffle::panel.partials.columns', ['rows' => $detRows, 'title' => 'Temuan per jam: ditandai dan diblokir', 'h' => 88])
-    @endif
     <details class="inline">
-      <summary>Tabel data per jam @include('waffle::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
+      <summary>Data per jam @include('waffle::panel.partials.icon', ['n' => 'chevron-down', 'iclass' => 'chev'])</summary>
       <div class="table-wrap">
         <table class="tbl">
-          <caption class="sr-only">Jumlah request, temuan, dan blokir per jam selama 24 jam terakhir</caption>
+          <caption class="sr-only">Request, temuan, dan blokir per jam</caption>
           <thead><tr><th scope="col">Jam</th><th scope="col" class="num">Request</th><th scope="col" class="num">Ditandai</th><th scope="col" class="num">Diblokir</th></tr></thead>
           <tbody>
-          @foreach (array_reverse($hourly) as $h)
-            <tr><td>{{ $hourLabel($h['hour']) }}</td><td class="num">{{ number_format($h['requests']) }}</td><td class="num">{{ number_format($h['flagged']) }}</td><td class="num">{{ number_format($h['blocked']) }}</td></tr>
+          @foreach (array_reverse($hourly, true) as $i => $h)
+            <tr><td>{{ $tips[$i] }}</td><td class="num">{{ $n($h['requests']) }}</td><td class="num">{{ $n($h['flagged']) }}</td><td class="num">{{ $n($h['blocked']) }}</td></tr>
           @endforeach
           </tbody>
         </table>
       </div>
     </details>
-  </div>
+  </section>
 
-  <div class="grid">
-    <div class="card">
-      <div class="card-header"><h2>Kelas serangan</h2><span class="aside">8 teratas</span></div>
-      @forelse ($classes as $c)
-        <div class="hbar">
-          <a class="mono" href="{{ route('waffle.events', ['class' => $c->class]) }}">{{ $c->class }}</a>
-          <div class="track" aria-hidden="true"><div class="fill" style="width:{{ round($c->n / $maxClass * 100, 1) }}%"></div></div>
-          <span class="count">{{ number_format($c->n) }}</span>
-        </div>
-      @empty
-        <div class="empty compact">
-          <span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])</span>
-          <strong>Belum ada temuan dalam 24 jam.</strong>
-          <p>Kelas serangan akan muncul di sini setelah ada request yang cocok dengan aturan.</p>
-        </div>
-      @endforelse
-    </div>
-
-    <div class="card flush">
-      <div class="card-header"><h2>IP teratas</h2><span class="aside">paling sering ditandai</span></div>
-      <div class="table-wrap">
-        <table class="tbl stack ident" role="table">
-          <caption class="sr-only">IP yang paling sering memicu temuan dalam 24 jam terakhir</caption>
-          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">IP</th><th scope="col" role="columnheader" class="num">Event</th><th scope="col" role="columnheader" class="num">Skor maks</th></tr></thead>
-          <tbody role="rowgroup">
-          @forelse ($ips as $row)
-            <tr role="row">
-              <td role="cell" data-label="IP"><a class="mono" href="{{ route('waffle.events', ['ip' => $row->ip]) }}">{{ $row->ip }}</a> @if ($activeIps->has($row->ip))<span class="pill ban">di-ban</span>@endif<span class="sub when">terakhir {{ \Illuminate\Support\Carbon::parse($row->last)->diffForHumans() }}</span></td>
-              <td role="cell" class="num" data-label="Event">{{ number_format($row->n) }}</td>
-              <td role="cell" class="num" data-label="Skor maks"><span class="score">{{ $row->top }}</span></td>
-            </tr>
-          @empty
-            <tr role="row" class="tbl-empty"><td role="cell" colspan="3" class="no-label">Belum ada IP yang memicu temuan.</td></tr>
-          @endforelse
-          </tbody>
-        </table>
+  @if ($mode === 'shadow')
+    <section class="card status shadow span-4" aria-labelledby="st-h">
+      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'eye'])Shadow · hanya mencatat</p>
+      <div>
+        <h2 id="st-h" class="sr-only">Kesiapan pindah ke enforce</h2>
+        <div class="big"><b><a href="{{ $q(['would' => 'block']) }}">{{ $n($wouldBlock) }}</a></b><span>akan diblokir bila enforce</span></div>
+        <div class="meter" role="img" aria-label="{{ $pctText }}% dari request"><span style="width:{{ $wouldBlock > 0 ? max(1.5, min(100, $pct)) : 0 }}%"></span></div>
+        <p class="hint" style="margin-top:6px">{{ $pctText }}% dari {{ $n($totals['requests']) }} request</p>
       </div>
-    </div>
-  </div>
-</div>
+      <ul class="checks" aria-label="Periksa sebelum enforce">
+        <li>
+          <a class="{{ $wouldBlock > 0 ? 'attn' : ($totals['requests'] > 0 ? 'ok' : 'idle') }}" href="{{ $q(['would' => 'block']) }}">
+            @include('waffle::panel.partials.icon', ['n' => $wouldBlock > 0 ? 'alert' : 'check-circle'])
+            <span>{{ $wouldBlock > 0 ? 'Pastikan semuanya serangan' : ($totals['requests'] > 0 ? 'Tidak ada yang akan diblokir' : 'Belum ada trafik') }}</span>
+            <small>tinjau →</small>
+          </a>
+        </li>
+        <li>
+          @if ($topClass)
+            <a class="attn" href="{{ $q(['class' => $topClass->class]) }}">@include('waffle::panel.partials.icon', ['n' => 'pie'])<span>Kelas dominan @include('waffle::panel.partials.cls', ['c' => $topClass->class, 'link' => false])</span><small>{{ $n($topClass->n) }}</small></a>
+          @else
+            <div class="idle">@include('waffle::panel.partials.icon', ['n' => 'check-circle'])<span>Belum ada temuan</span></div>
+          @endif
+        </li>
+        <li>
+          @if ($topIp)
+            <a class="attn" href="{{ $q(['ip' => $topIp->ip]) }}">@include('waffle::panel.partials.icon', ['n' => 'radar'])<span>Sumber teratas <span class="mono">{{ $topIp->ip }}</span>@if ($activeIps->has($topIp->ip)) <span class="pill ban">di-ban</span>@endif</span><small>{{ $n($topIp->n) }}</small></a>
+          @else
+            <div class="idle">@include('waffle::panel.partials.icon', ['n' => 'check-circle'])<span>Belum ada sumber mencurigakan</span></div>
+          @endif
+        </li>
+      </ul>
+      @if ($examples->isNotEmpty())
+        <div class="ex">
+          <p class="ex-title">Contoh yang akan diblokir</p>
+          <ul class="ex-list">
+            @foreach ($examples as $ex)
+              <li><a href="{{ route('waffle.event', $ex->id) }}"><span class="sev high">{{ $ex->score }}</span><span class="mono">{{ $ex->method }} {{ $ex->path }}</span>@include('waffle::panel.partials.cls', ['c' => $ex->class, 'link' => false])</a></li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+      <div class="actions">
+        <a class="btn primary" href="{{ $q(['would' => 'block']) }}">Tinjau @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a>
+        <a class="btn" href="{{ route('waffle.settings') }}#sec-mode">Ubah mode</a>
+      </div>
+    </section>
+  @elseif ($mode === 'enforce')
+    <section class="card status enforce span-4" aria-labelledby="st-h">
+      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])Enforce · melindungi</p>
+      <div>
+        <h2 id="st-h" class="sr-only">Perlindungan aktif</h2>
+        <div class="big"><b><a href="{{ $q(['action' => 'block']) }}">{{ $n($totals['blocked']) }}</a></b><span>request diblokir</span></div>
+        <div class="meter solid" role="img" aria-label="{{ $bpctText }}% dari request"><span style="width:{{ $totals['blocked'] > 0 ? max(1.5, min(100, $bpct)) : 0 }}%"></span></div>
+        <p class="hint" style="margin-top:6px">{{ $bpctText }}% dari {{ $n($totals['requests']) }} request</p>
+      </div>
+      <ul class="checks">
+        <li><a class="{{ $totals['bans'] > 0 ? 'attn' : 'ok' }}" href="{{ route('waffle.bans') }}">@include('waffle::panel.partials.icon', ['n' => 'ban'])<span>Ban IP aktif</span><small>{{ $n($totals['bans']) }}</small></a></li>
+        <li>
+          @if ($topClass)
+            <a class="attn" href="{{ $q(['class' => $topClass->class]) }}">@include('waffle::panel.partials.icon', ['n' => 'pie'])<span>Kelas dominan @include('waffle::panel.partials.cls', ['c' => $topClass->class, 'link' => false])</span><small>{{ $n($topClass->n) }}</small></a>
+          @else
+            <div class="ok">@include('waffle::panel.partials.icon', ['n' => 'check-circle'])<span>Belum ada temuan</span></div>
+          @endif
+        </li>
+        <li>
+          @if ($topIp)
+            <a class="attn" href="{{ $q(['ip' => $topIp->ip]) }}">@include('waffle::panel.partials.icon', ['n' => 'radar'])<span>Sumber teratas <span class="mono">{{ $topIp->ip }}</span></span><small>{{ $n($topIp->n) }}</small></a>
+          @else
+            <div class="ok">@include('waffle::panel.partials.icon', ['n' => 'check-circle'])<span>Belum ada sumber mencurigakan</span></div>
+          @endif
+        </li>
+      </ul>
+      @if ($examples->isNotEmpty())
+        <div class="ex">
+          <p class="ex-title">Contoh yang diblokir</p>
+          <ul class="ex-list solid">
+            @foreach ($examples as $ex)
+              <li><a href="{{ route('waffle.event', $ex->id) }}"><span class="sev high">{{ $ex->score }}</span><span class="mono">{{ $ex->method }} {{ $ex->path }}</span>@include('waffle::panel.partials.cls', ['c' => $ex->class, 'link' => false])</a></li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+      <div class="actions"><a class="btn primary" href="{{ $q(['action' => 'block']) }}">Lihat yang diblokir @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a></div>
+    </section>
+  @else
+    <section class="card status off span-4" aria-labelledby="st-h">
+      <p class="eyebrow">@include('waffle::panel.partials.icon', ['n' => 'power'])Nonaktif</p>
+      <h2 id="st-h">Request tidak diperiksa.</h2>
+      <p class="hint">Aktifkan mode shadow untuk mulai mencatat tanpa memblokir.</p>
+      <div class="actions"><a class="btn primary" href="{{ route('waffle.settings') }}#sec-mode">Aktifkan @include('waffle::panel.partials.icon', ['n' => 'arrow-right'])</a></div>
+    </section>
+  @endif
 
-<div class="card flush mb">
-  <div class="card-header">
-    <h2>Event terbaru</h2>
-    <span class="aside"><a href="{{ route('waffle.events') }}">lihat semua →</a></span>
-  </div>
-  @include('waffle::panel.partials.event-table', ['events' => $recent])
+  <section class="card span-5" aria-labelledby="cls-h" data-donut>
+    <div class="card-header"><h2 id="cls-h">@include('waffle::panel.partials.icon', ['n' => 'pie'])Kelas serangan</h2><span class="aside">{{ $periodText }}</span></div>
+    @if ($classes->isEmpty())
+      <div class="empty compact"><span class="empty-ic">@include('waffle::panel.partials.icon', ['n' => 'shield-check'])</span><strong>Belum ada temuan.</strong></div>
+    @else
+      @php $C = 2 * M_PI * 48; $off = 0; $gap = $classes->count() > 1 ? 1.2 : 0; @endphp
+      <div class="donut-wrap">
+        <div class="donut">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="track" cx="60" cy="60" r="48"/>
+            @foreach ($classes as $c)
+              @php $len = $c->n / $classTotal * $C; @endphp
+              <a href="{{ $q(['class' => $c->class]) }}" tabindex="-1"><circle class="seg" data-c="{{ $c->class }}" cx="60" cy="60" r="48" stroke-dasharray="{{ round(max(0.5, $len - $gap), 2) }} {{ round($C, 2) }}" stroke-dashoffset="{{ round(-$off, 2) }}"/></a>
+              @php $off += $len; @endphp
+            @endforeach
+          </svg>
+          <div class="donut-c"><b>{{ $n($classTotal) }}</b><span>event</span></div>
+        </div>
+        <ul class="clist">
+          @foreach ($classes as $c)
+            @php $p = $c->n / $classTotal * 100; $pt = ($p < 1 ? '<1' : number_format($p, 0)).'%'; @endphp
+            <li><a href="{{ $q(['class' => $c->class]) }}" data-c="{{ $c->class }}" data-n="{{ $n($c->n) }}" data-pct="{{ $pt }}">
+              @include('waffle::panel.partials.cls', ['c' => $c->class, 'link' => false])<span class="pct">{{ $pt }}</span><b>{{ $n($c->n) }}</b>
+            </a></li>
+          @endforeach
+        </ul>
+      </div>
+    @endif
+  </section>
+
+  <section class="card span-7" aria-labelledby="ip-h">
+    <div class="card-header"><h2 id="ip-h">@include('waffle::panel.partials.icon', ['n' => 'users'])IP teratas</h2><span class="aside"><a href="{{ route('waffle.events') }}">semua event →</a></span></div>
+    @if ($ips->isEmpty())
+      <div class="empty compact"><strong>Belum ada IP yang memicu temuan.</strong></div>
+    @else
+      <ul class="iplist">
+        @foreach ($ips as $row)
+          <li>
+            <span class="ip">
+              <a class="mono" href="{{ $q(['ip' => $row->ip]) }}">{{ $row->ip }}</a>
+              <button type="button" class="copy" data-copy="{{ $row->ip }}" title="Salin IP">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">Salin {{ $row->ip }}</span></button>
+              @if ($activeIps->has($row->ip))<span class="pill ban">di-ban</span>@endif
+            </span>
+            <span class="n">{{ $n($row->n) }}</span>
+            <span class="bar"><i style="--w:{{ round($row->n / $maxIp * 100, 1) }}%"></i>skor maks <span class="sev {{ $row->top >= ($waffleBlock ?? 4) ? 'high' : 'mid' }}">{{ $row->top }}</span> · {{ \Illuminate\Support\Carbon::parse($row->last)->diffForHumans() }}</span>
+          </li>
+        @endforeach
+      </ul>
+    @endif
+  </section>
+
+  <section class="card flush span-12" aria-labelledby="rec-h">
+    <div class="card-header"><h2 id="rec-h">@include('waffle::panel.partials.icon', ['n' => 'list'])Event terbaru</h2><span class="aside"><a href="{{ route('waffle.events') }}">lihat semua →</a></span></div>
+    @include('waffle::panel.partials.event-table', ['events' => $recent])
+  </section>
 </div>
 @endsection
