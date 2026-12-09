@@ -153,6 +153,10 @@
    [
     "q",
     "{\"py/object\":\"subprocess.Popen\",\"args\":[\"id\"]}"
+   ],
+   [
+    "q",
+    "{\"__class__\":\"subprocess.Popen\",\"args\":[\"id\"]}"
    ]
   ],
   "deser.ruby_marshal": [

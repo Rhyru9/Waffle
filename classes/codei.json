@@ -182,6 +182,20 @@
       "weight": 3,
       "view": "s",
       "pattern": "__class__\\s*\\.\\s*__(?:mro|bases?)__|__subclasses__\\s*\\(\\s*\\)|\\b__globals__\\s*\\["
+    },
+    {
+      "id": "codei.php_mail_args",
+      "family": "php_mail_args",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\bmail\\s*\\([^)]{0,300}?['\"](?:[^'\"]{0,200}?\\s)?-[a-z]{0,4}[xoc]\\s*/"
+    },
+    {
+      "id": "codei.spring_cl_value",
+      "family": "spring_cl_value",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bclass\\s*\\.\\s*module\\s*\\.\\s*classloader\\b"
     }
   ]
 }

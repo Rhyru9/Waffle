@@ -96,6 +96,29 @@ return [
     ],
 
     /*
+    | Upload berbahaya: file yang bisa dijalankan server (shell.php, shell.php.jpg, shell.asp;.jpg, .htaccess, gambar
+    | berisi kode PHP atau stub Phar). Temuan selalu memblokir pada enforce, berapa pun block_threshold.
+    | Diperiksa: nama file asli dari klien, isi file (MIME hasil deteksi isi, dan penanda kode di dalam gambar), serta
+    | field nama file dari uploader bertahap (resumableFilename, qqfilename, flowFilename, filename, ...).
+    | Validasi tipe file di aplikasi tetap wajib (aturan validasi mimes/extensions); ini lapisan kedua.
+    */
+    'upload' => [
+        'enabled' => env('WAFFLE_UPLOAD_GUARD', true),
+        // Ekstensi yang ditolak, juga bila berada di tengah nama dan dijalankan Apache (shell.php.jpg).
+        // null = daftar bawaan (Support\UploadGuard::BLOCK_EXTENSIONS): php, php2-8, phtml, pht, phar, phps, pgif, inc,
+        // asp, aspx, asa, ashx, asmx, jsp, jspx, war, cgi, pl, shtml. Tambahkan 'cer' bila IIS Anda menjalankan .cer.
+        'block_extensions' => null,
+        // Daftar putih, mis. ['jpg', 'png', 'pdf']: ekstensi terakhir di luar daftar ini juga ditolak. null = tidak dipakai.
+        'allow_extensions' => null,
+        // Periksa isi file: MIME PHP, dan kode PHP atau stub Phar di dalam gambar (polyglot).
+        'inspect_content' => true,
+        // Bagian awal file yang dipindai untuk polyglot; file yang lebih besar juga dipindai 1 MB terakhirnya.
+        'scan_bytes' => 8388608,
+        // Route yang memang menerima file kode (mis. alat developer): pola Str::is. Pemeriksaan lain tetap berjalan.
+        'except_paths' => [],
+    ],
+
+    /*
     | Bila mesin gagal (galat PCRE pada nilai jahat), request tidak boleh dianggap aman diam-diam:
     | penyerang bisa sengaja memicu galat untuk melewati inspeksi. block = fail-closed (disarankan), allow = fail-open.
     */

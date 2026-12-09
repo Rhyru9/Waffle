@@ -34,6 +34,16 @@
     "q",
     "a:__typename b:__typename c:__typename"
    ]
+  ],
+  "graphql.gql_alias_calls": [
+   [
+    "query",
+    "mutation { a1: deleteUser(id:1) a2: deleteUser(id:2) a3: deleteUser(id:3) a4: deleteUser(id:4) a5: deleteUser(id:5) a6: deleteUser(id:6) a7: deleteUser(id:7) a8: deleteUser(id:8) a9: deleteUser(id:9) a10: deleteUser(id:10) }"
+   ],
+   [
+    "query",
+    "{a:login(u:\"a\",p:\"0\"){t} b:login(u:\"a\",p:\"1\"){t} c:login(u:\"a\",p:\"2\"){t} d:login(u:\"a\",p:\"3\"){t} e:login(u:\"a\",p:\"4\"){t} f:login(u:\"a\",p:\"5\"){t} g:login(u:\"a\",p:\"6\"){t} h:login(u:\"a\",p:\"7\"){t} i:login(u:\"a\",p:\"8\"){t} j:login(u:\"a\",p:\"9\"){t}}"
+   ]
   ]
  },
  "detect": [
@@ -51,6 +61,14 @@
   [
    "q",
    "query { a: user { id } }"
+  ],
+  [
+   "query",
+   "{ small: image(size: 1) { url } large: image(size: 3) { url } }"
+  ],
+  [
+   "query",
+   "{ a: image(size:1){url} b: image(size:2){url} c: image(size:3){url} d: image(size:4){url} e: image(size:5){url} }"
   ]
  ]
 }

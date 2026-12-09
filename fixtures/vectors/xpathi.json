@@ -102,6 +102,30 @@
     "q",
     "')] | //*[('1'='1"
    ]
+  ],
+  "xpathi.xpath_fn_path": [
+   [
+    "q",
+    "name(/*)"
+   ],
+   [
+    "q",
+    "substring(//user[1]/password,1,1)='a'"
+   ],
+   [
+    "q",
+    "string-length(//user[1]/name)=5"
+   ]
+  ],
+  "xpathi.xpath_pred_union": [
+   [
+    "q",
+    "')] | //*[('1'='1"
+   ],
+   [
+    "q",
+    "'] | //user/*[contains(*,'"
+   ]
   ]
  },
  "detect": [
@@ -123,6 +147,18 @@
   [
    "q",
    "a | b | c"
+  ],
+  [
+   "q",
+   "count the items / total"
+  ],
+  [
+   "q",
+   "name / surname"
+  ],
+  [
+   "q",
+   "count(//item) adalah fungsi XPath"
   ]
  ]
 }

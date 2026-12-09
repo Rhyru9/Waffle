@@ -56,6 +56,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\bconfig\\s+set\\s+(?:dir|dbfilename)\\s|\\b(?:slaveof|replicaof)\\s+[\\w.-]+\\s+\\d+|\\bflushall\\b|\\bmodule\\s+load\\s+/|\\bredis\\.call\\s*\\("
+    },
+    {
+      "id": "nosqli.js_where",
+      "family": "js_where",
+      "weight": 3,
+      "view": "n",
+      "pattern": "[;'\"]\\s*return\\s+this\\.[a-z_]\\w{0,40}\\s*(?:[=!]=|[<>]=?|\\.match\\s*\\(|\\.length\\b)|^\\s*function\\s*\\(\\s*\\)\\s*\\{\\s*return\\s+(?:true|1|this\\.)[^{}]{0,200}\\}\\s*$"
     }
   ]
 }

@@ -288,6 +288,22 @@
     "q",
     "f.__globals__['os']"
    ]
+  ],
+  "codei.php_mail_args": [
+   [
+    "q",
+    "mail('a','b','c','','-X/var/www/x.php')"
+   ],
+   [
+    "q",
+    "mail($t,$s,$m,'','-OQueueDirectory=/tmp -X/var/www/s.php')"
+   ]
+  ],
+  "codei.spring_cl_value": [
+   [
+    "_raw",
+    "class.module.classLoader.resources.context.parent.pipeline.first.pattern=x"
+   ]
   ]
  },
  "detect": [
@@ -373,6 +389,10 @@
   [
    "q",
    "He said \"yes\". \"No\" (laughs)"
+  ],
+  [
+   "q",
+   "send mail to the class -x list"
   ]
  ]
 }

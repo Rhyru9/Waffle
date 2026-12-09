@@ -63,6 +63,20 @@
       "weight": 2,
       "view": "n",
       "pattern": "['\"]\\s*\\)?\\s*\\]\\s*\\|\\s*/{1,2}[\\w*@]|\\|\\s*/{1,2}\\*\\s*\\|"
+    },
+    {
+      "id": "xpathi.xpath_fn_path",
+      "family": "xpath_fn_path",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\b(?:name|local-name|string-length|substring|string|normalize-space|contains|starts-with|translate|boolean|number|sum)\\s*\\(\\s*/{1,2}[\\w*@]"
+    },
+    {
+      "id": "xpathi.xpath_pred_union",
+      "family": "xpath_pred_union",
+      "weight": 1,
+      "view": "n",
+      "pattern": "['\"]\\s*\\)?\\s*\\]\\s*\\|\\s*/{1,2}[\\w*@]"
     }
   ]
 }

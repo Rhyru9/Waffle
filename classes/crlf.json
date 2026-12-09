@@ -63,6 +63,28 @@
       "weight": 3,
       "view": "r",
       "pattern": "(?:%u000[ad]){1,2}\\s{0,40}[a-z][a-z0-9-]{1,40}\\s{0,40}:|(?:%e5%98%8[ad]|[\u560a\u560d]){1,2}\\s{0,40}[a-z][a-z0-9-]{1,40}\\s{0,40}:"
+    },
+    {
+      "id": "crlf.lead_header",
+      "family": "lead_header",
+      "weight": 1,
+      "view": "n",
+      "pattern": "^[^\\S\\n]*\\n\\s{0,40}[a-z][a-z0-9-]{1,40}\\s{0,40}:\\s{0,40}\\S"
+    },
+    {
+      "id": "crlf.mail_inject",
+      "family": "mail_inject",
+      "weight": 3,
+      "view": "n",
+      "pattern": "^\\s*[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+[^\\S\\n]*\\n\\s{0,40}(?:cc|bcc|to|subject|from|reply-to|content-type|mime-version)\\s{0,40}:",
+      "key": "^(?:e[_-]?mail|mail|to|from|cc|bcc|reply[_-]?to|sender|recipient|e[_-]?mail[_-]?address|user[_-]?e?mail)$"
+    },
+    {
+      "id": "crlf.cr_header",
+      "family": "cr_header",
+      "weight": 3,
+      "view": "r",
+      "pattern": "(?:\\r(?!\\n)|%0d(?!%0a))[^\\S\\r\\n]{0,40}(?:set-cookie|location|content-type|content-length|transfer-encoding|refresh|host|access-control-allow-[a-z-]{1,30}|x-[a-z0-9-]{1,40})[^\\S\\r\\n]{0,40}:"
     }
   ]
 }

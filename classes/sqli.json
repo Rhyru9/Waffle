@@ -504,6 +504,20 @@
       "weight": 3,
       "view": "s",
       "pattern": "\\b(?:and|or|xor)\\s+(?:0x[0-9a-f]{2,}|char\\s*\\(\\s*\\d{1,3}(?:\\s*,\\s*\\d{1,3})*\\s*\\))\\s*(?:=|<>|!=|like)\\s*(?:0x[0-9a-f]{2,}|char\\s*\\()"
+    },
+    {
+      "id": "sqli.quote_eq_quote",
+      "family": "quote",
+      "weight": 3,
+      "view": "s",
+      "pattern": "'\\s*=\\s*''\\s*(?:or|and|xor|\\|\\||&&)\\s*'"
+    },
+    {
+      "id": "sqli.taut_func_cmp",
+      "family": "taut_func_cmp",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\b(?:or|and)\\s+(?:current_user|session_user|system_user|user\\s*\\(\\s*\\)|database\\s*\\(\\s*\\)|version\\s*\\(\\s*\\)|@@version)\\s*(?:like|=|<>|!=|regexp|rlike)\\s*['\"0-9]"
     }
   ]
 }

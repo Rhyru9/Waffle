@@ -91,6 +91,13 @@
       "weight": 1,
       "view": "n",
       "pattern": "<!doctype\\s+[\\w:.-]+\\s+(?:system|public\\s+['\"][^'\"]{0,200}['\"])\\s*['\"]\\s*(?:https?|ftp)://(?!(?:[\\w-]+\\.)*(?:w3\\.org|apple\\.com|sun\\.com|jcp\\.org|oasis-open\\.org|mybatis\\.org|springframework\\.org|hibernate\\.org|apache\\.org|docbook\\.org|netscape\\.com)/)"
+    },
+    {
+      "id": "xxe.xsl_probe",
+      "family": "xsl_probe",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\bsystem-property\\s*\\(\\s*['\"]xsl:(?:vendor|version|vendor-url)['\"]"
     }
   ]
 }

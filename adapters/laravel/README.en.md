@@ -89,6 +89,7 @@ change the wording, run `php artisan vendor:publish --tag=waffle-lang` and edit 
 | IP reputation ≥ `reputation.ban_threshold` (15) | recorded, "→ ban" | ban 10 min → 1 h → 1 day → 7 days |
 | Engine fails on a malicious value | recorded | 403 (fail-closed, `on_error`) |
 | Value > 128 KB or past the budget | scanned in chunks, recorded as `oversize` | follows `limits.oversize_action` (default 403) |
+| Upload of a file the server can execute | recorded as `upload`, "→ block" | 403, whatever `block_threshold` is |
 
 Reputation = the sum of finding scores, halving every 10 minutes (`reputation.half_life`). One small finding means
 nothing; a fast burst of attacks accumulates. A 403 response does not reveal the matching rule, only an incident number.
@@ -101,6 +102,13 @@ php artisan vendor:publish --tag=waffle-config
 
 The most frequently changed: `mode`, `block_threshold`, `client_ip.trusted_proxies`, `except.paths`, `except.params`
 (defaults: `password`, `_token`, ...), `except.ips` (CIDR and presets supported; empty by default), `inspect.headers`.
+
+Uploads are checked separately from the score (`upload`): executable extensions (`shell.php`, also `shell.php.jpg`,
+`shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, files containing PHP code,
+images carrying PHP code or a Phar stub, and file-name fields from chunked uploaders (`resumableFilename`,
+`qqfilename`, ...). Change the list with `upload.block_extensions`, restrict to an allowlist with
+`upload.allow_extensions`, exempt routes with `upload.except_paths`, or turn it off with `WAFFLE_UPLOAD_GUARD=false`.
+Validating file types in the application is still required.
 
 ## Real client IP (origin IP)
 

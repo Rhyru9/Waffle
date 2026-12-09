@@ -91,6 +91,7 @@ cookie этого браузера. Без выбора язык определ�
 | Репутация IP ≥ `reputation.ban_threshold` (15) | записывается, «→ ban» | бан 10 мин → 1 ч → 1 день → 7 дней |
 | Движок падает на вредоносном значении | записывается | 403 (fail-closed, `on_error`) |
 | Значение > 128 КБ или сверх бюджета | сканируется блоками, записывается как `oversize` | по `limits.oversize_action` (по умолчанию 403) |
+| Загрузка файла, который сервер может выполнить | записывается как `upload`, «→ block» | 403 при любом `block_threshold` |
 
 Репутация = сумма оценок находок, уменьшается вдвое каждые 10 минут (`reputation.half_life`). Одна мелкая находка
 ничего не значит; быстрая серия атак накапливается. Ответ 403 не раскрывает сработавшее правило, только номер
@@ -105,6 +106,13 @@ php artisan vendor:publish --tag=waffle-config
 Чаще всего меняют: `mode`, `block_threshold`, `client_ip.trusted_proxies`, `except.paths`, `except.params`
 (по умолчанию: `password`, `_token`, ...), `except.ips` (поддерживаются CIDR и пресеты; по умолчанию пусто),
 `inspect.headers`.
+
+Загрузки проверяются отдельно от оценки (`upload`): исполняемые расширения (`shell.php`, а также `shell.php.jpg`,
+`shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, файлы с PHP-кодом,
+изображения с PHP-кодом или заглушкой Phar, а также поля с именем файла у загрузчиков по частям (`resumableFilename`,
+`qqfilename`, ...). Список меняется через `upload.block_extensions`, белый список задаётся в `upload.allow_extensions`,
+исключения маршрутов в `upload.except_paths`, отключение через `WAFFLE_UPLOAD_GUARD=false`. Проверка типов файлов
+в приложении по-прежнему обязательна.
 
 ## Реальный IP клиента (origin IP)
 
