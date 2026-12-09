@@ -201,6 +201,26 @@
    [
     "q",
     "a;ls -la"
+   ],
+   [
+    "host",
+    "x;i''d"
+   ],
+   [
+    "host",
+    "x;\\i\\d"
+   ],
+   [
+    "host",
+    "x;{id,}"
+   ],
+   [
+    "host",
+    "x;$'\\x69\\x64'"
+   ],
+   [
+    "host",
+    "x;$'\\151\\144'"
    ]
   ],
   "cmdi.sleep": [
@@ -221,6 +241,10 @@
    [
     "q",
     "`id\\x60"
+   ],
+   [
+    "host",
+    "$(i''d)"
    ]
   ],
   "cmdi.files": [
@@ -370,6 +394,28 @@
     "q",
     "x & %COMSPEC% /c dir"
    ]
+  ],
+  "cmdi.dyn_exec": [
+   [
+    "host",
+    "x;$(echo id)"
+   ],
+   [
+    "host",
+    "x|`echo id`"
+   ],
+   [
+    "host",
+    "x;eval 'id'"
+   ],
+   [
+    "host",
+    "x;a=i;b=d;$a$b"
+   ],
+   [
+    "host",
+    "x&&$(base64 -d<<<aWQK)"
+   ]
   ]
  },
  "detect": [
@@ -431,6 +477,56 @@
   [
    "q",
    "/*; cat /etc/passwd*/",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;i''d",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;i\"\"d",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;\\i\\d",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;{id,}",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;$'\\x69\\x64'",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;i${IFS:0:0}d",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x|`echo id`",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;eval 'id'",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;a=i;b=d;$a$b",
+   "cmdi"
+  ],
+  [
+   "host",
+   "x;$(rev<<<di)",
    "cmdi"
   ]
  ],
@@ -502,6 +598,34 @@
   [
    "q",
    "/*; catatan*/"
+  ],
+  [
+   "q",
+   "don't stop me now"
+  ],
+  [
+   "q",
+   "Pilih {merah,biru,hijau}"
+  ],
+  [
+   "q",
+   "`echo halo` di terminal"
+  ],
+  [
+   "q",
+   "eval adalah fungsi berbahaya"
+  ],
+  [
+   "q",
+   "Total: $a$b"
+  ],
+  [
+   "q",
+   "$1 = Rp 16.000"
+  ],
+  [
+   "q",
+   "a; $HOME adalah folder rumah"
   ]
  ]
 }

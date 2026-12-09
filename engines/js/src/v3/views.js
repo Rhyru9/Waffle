@@ -7,6 +7,9 @@
 //                      reads n/h/j, which never delete attacker-controlled text (see norm.js).
 //   s2 normSqlMoved(value), or null: s with line comments moved to the end. Not a view of its own: a rule of view s
 //                      also matches when it matches s2 (score.js). Built only when the value has a line comment.
+//   x  n, for rules that target a POSIX shell (cmdi). x2 = normShell(n) or null: n without the quotes, backslashes,
+//                      empty expansions and brace lists a shell drops (norm.js). Not a view of its own: a rule of view x
+//                      also matches when it matches x2 (score.js).
 // Two v3 behaviours are reproduced on purpose (see README "Sama dengan v3"):
 //   * classify_kv(param, value) is classify(param + "\x1f" + value) and score_classes splits that string at the
 //     FIRST "\x1f", so a parameter name containing "\x1f" moves the key/value boundary;
@@ -17,7 +20,7 @@
 import { pyLower } from "../py/lower.js";
 import { pyStrip } from "../py/strip.js";
 import { unescapeHtml } from "../py/html.js";
-import { norm, sqlViews } from "./norm.js";
+import { norm, normShell, sqlViews } from "./norm.js";
 import { unwrap } from "./unwrap.js";
 
 export const SEP = "\x1f";
@@ -50,5 +53,7 @@ export function buildViews(param, value, redirectKey) {
     g: k !== null && redirectKey.test(pyStrip(k)) ? n : null,
     s: sql.s,
     s2: sql.s2,
+    x: n,
+    x2: normShell(n),
   };
 }
