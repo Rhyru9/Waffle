@@ -65,6 +65,20 @@ The panel time zone follows `WAFFLE_TIMEZONE`, then `APP_TIMEZONE`, then `app.ti
 set `'timezone' => 'UTC'` in `config/app.php`, so the app ignores `APP_TIMEZONE`; the panel still uses it. Data is
 still stored in `app.timezone`. The zone in use is shown in the panel footer.
 
+The panel is available in Indonesian, English, Chinese and Russian. Pick a language in the panel footer; the choice is
+stored in a cookie for that browser. Without a choice, the language follows `WAFFLE_PANEL_LOCALE` (default `auto`: the
+browser language, then `app.locale`, then English).
+
+### Block page
+
+Blocked visitors see a page with the incident ID, time, IP and HTTP status; the reason and attack class are never
+sent. There are three variants: blocked (403), banned IP (403) and rate limited (429, with a countdown from
+`Retry-After`). JSON clients still receive `{message, incident}`.
+
+The page is available in Indonesian, English, Chinese and Russian. The language is picked from the visitor's
+`Accept-Language`, then `app.locale`, then English. To pin one language, set `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`. To
+change the wording, run `php artisan vendor:publish --tag=waffle-lang` and edit `lang/vendor/waffle/{locale}/blocked.php`.
+
 ## How decisions are made
 
 | Step | Shadow | Enforce |

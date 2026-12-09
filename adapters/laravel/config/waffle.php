@@ -135,6 +135,9 @@ return [
         'enabled' => true,
         'path' => 'waf',
         'middleware' => ['web'],
+        // Bahasa panel: auto (pilihan pengelola di panel, lalu Accept-Language, lalu app.locale, lalu en) atau id | en | zh | ru.
+        // Pilihan di panel (cookie) selalu menang. Teks: php artisan vendor:publish --tag=waffle-lang.
+        'locale' => env('WAFFLE_PANEL_LOCALE', 'auto'),
         // Zona waktu tampilan panel. Kosong = APP_TIMEZONE, lalu app.timezone. Data tetap disimpan dalam app.timezone;
         // opsi ini berguna karena skeleton Laravel terbaru menulis 'timezone' => 'UTC' di config/app.php sehingga
         // APP_TIMEZONE di .env tidak dipakai aplikasi.
@@ -163,6 +166,10 @@ return [
 
     'response' => [
         'status' => 403,
+        // Pesan JSON. Di halaman HTML, pesan ini menggantikan teks bawaan bila diubah dari nilai ini.
         'message' => 'Request diblokir oleh firewall.',
+        // Bahasa halaman blokir: auto (Accept-Language pengunjung, lalu app.locale, lalu en) atau id | en | zh | ru.
+        // Teks dapat ditimpa di lang/vendor/waffle/{locale}/blocked.php (php artisan vendor:publish --tag=waffle-lang).
+        'locale' => env('WAFFLE_BLOCK_LOCALE', 'auto'),
     ],
 ];

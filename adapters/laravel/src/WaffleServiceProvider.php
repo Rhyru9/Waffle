@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Waffle\Laravel\Http\Middleware\WaffleFirewall;
+use Waffle\Laravel\Support\PanelLang;
 use Waffle\Laravel\Http\Middleware\WafflePanelAuth;
 use Waffle\Laravel\State\CacheState;
 use Waffle\Laravel\State\RedisState;
@@ -53,6 +54,7 @@ final class WaffleServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(self::ROOT.'/resources/views', 'waffle');
+        $this->loadTranslationsFrom(self::ROOT.'/resources/lang', 'waffle');
         $this->loadMigrationsFrom(self::ROOT.'/database/migrations');
 
         // Semua halaman panel butuh mode aktif untuk badge di header.
@@ -60,8 +62,20 @@ final class WaffleServiceProvider extends ServiceProvider
             $settings = $this->app->make(Settings::class);
             $view->with('waffleMode', $settings->get('mode'));
             $view->with('waffleBlock', (int) $settings->get('block_threshold', 4));
-            // Panel berbahasa Indonesia: "5 menit yang lalu", bukan "5 minutes ago".
-            \Illuminate\Support\Carbon::setLocale('id');
+            // Bahasa panel (id, en, zh, ru): teks, angka, dan tanggal ("5 menit yang lalu" / "5 minutes ago").
+            $locale = PanelLang::locale();
+            \Illuminate\Support\Carbon::setLocale(PanelLang::carbon($locale));
+            $view->with('panelLocale', $locale);
+            $view->with('tr', fn (string $key, array $replace = []) => PanelLang::t($key, $replace, $locale));
+            $view->with('tc', fn (string $key, int|float $count, array $replace = []) => trans_choice(
+                'waffle::panel.'.$key, (int) $count, ['n' => PanelLang::num($count, 0, $locale)] + $replace, $locale,
+            ));
+            // Teks yang di-escape lalu placeholder-nya diganti markup yang sudah aman (mis. <b>, <code>).
+            $view->with('trh', fn (string $key, array $html) => strtr(
+                e(PanelLang::t($key, [], $locale)),
+                array_combine(array_map(fn ($k) => ':'.$k, array_keys($html)), array_values($html)),
+            ));
+            $view->with('num', fn (int|float|string|null $value, int $decimals = 0) => PanelLang::num($value, $decimals, $locale));
         });
         // Angka di navigasi samping (hanya layout, sekali per halaman).
         View::composer('waffle::panel.layout', function ($view): void {
@@ -125,6 +139,7 @@ final class WaffleServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishes([self::ROOT.'/config/waffle.php' => config_path('waffle.php')], 'waffle-config');
             $this->publishes([self::ROOT.'/database/migrations' => database_path('migrations')], 'waffle-migrations');
+            $this->publishes([self::ROOT.'/resources/lang' => $this->app->langPath('vendor/waffle')], 'waffle-lang');
             $this->commands([
                 Console\BanCommand::class,
                 Console\UnbanCommand::class,
