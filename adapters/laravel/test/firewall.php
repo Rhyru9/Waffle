@@ -237,6 +237,30 @@ if (class_exists(ZipArchive::class)) {
     ] as $what => $bytes) {
         $check("upload lewat: $what", $upload(['f' => $file('archive.zip', $bytes)]), ['status' => 200, 'action' => 'allow']);
     }
+    // Zip yang didahului data lain, dengan offset disesuaikan (seperti `zip -A`): ZipArchive tetap membukanya.
+    $prefixed = function (string $prefix, string $zip): string {
+        $n = strlen($prefix);
+        $eocd = strrpos($zip, "PK\x05\x06");
+        $cd = unpack('V', $zip, $eocd + 16)[1];
+        $zip = substr_replace($zip, pack('V', $cd + $n), $eocd + 16, 4);
+        for ($at = $cd; ($at = strpos($zip, "PK\x01\x02", $at)) !== false && $at < $eocd; $at += 46) {
+            $zip = substr_replace($zip, pack('V', unpack('V', $zip, $at + 42)[1] + $n), $at + 42, 4);
+        }
+
+        return $prefix.$zip;
+    };
+    $slip = $zipOf(['../../public/shell.php' => '<?php system($_GET[0]); '.str_repeat('/* pad */ ', 400)]);
+    foreach (['1 byte' => "\n", 'JPEG' => $jpeg] as $what => $prefix) {
+        $check("upload ditolak: zip slip didahului $what (theme.zip)", $upload(['f' => $file('theme.zip', $prefixed($prefix, $slip))]), $blocked);
+    }
+    $check('upload ditolak: zip slip berprefiks base64 di JSON', $raw('application/json', json_encode(['file' => $b64($prefixed("\n", $slip))])), $blocked);
+    $check('upload lewat: JPEG dengan "PK\x05\x06" kebetulan di ujung', $upload(['f' => $file('photo.jpg', $jpeg."PK\x05\x06".str_repeat("\0", 18))]), ['status' => 200, 'action' => 'allow']);
+    config(['waffle.upload.archive_max_entries' => 5]);
+    app(Settings::class)->flush();
+    $check('upload ditolak: arsip di atas archive_max_entries', $upload(['f' => $file('archive.zip', $zipOf(['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x', 'e' => 'x', 'f' => 'x']))]), $blocked);
+    $check('upload lewat: arsip tepat archive_max_entries', $upload(['f' => $file('archive.zip', $zipOf(['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x', 'e' => 'x']))]), ['status' => 200, 'action' => 'allow']);
+    config(['waffle.upload.archive_max_entries' => 20000]);
+    app(Settings::class)->flush();
     config(['waffle.upload.inspect_archives' => false]);
     app(Settings::class)->flush();
     $check('upload lewat: inspect_archives false', $upload(['f' => $file('archive.zip', $zipOf(['shell.php' => 'x']))]), $allowed);
@@ -292,6 +316,9 @@ foreach ([
 ] as $qs) {
     $check("redirect ditolak: $qs", $query($qs), $blocked);
 }
+$deep = fn (array $leaf) => array_reduce(range(1, 20), fn ($carry) => ['d' => $carry], $leaf);
+$check('upload ditolak: resumableFilename di kedalaman 21', $raw('application/json', json_encode($deep(['resumableFilename' => 'shell.php']))), $blocked);
+$check('redirect ditolak: next di kedalaman 21', $raw('application/json', json_encode($deep(['next' => 'https://evil.example']))), $blocked);
 $check('redirect ditolak: return_url bersarang di JSON', $raw('application/json', json_encode(['data' => ['return_url' => 'https://evil.example']])), $blocked);
 $check('redirect ditolak: block_threshold 20', (function () use ($query) {
     config(['waffle.block_threshold' => 20]);

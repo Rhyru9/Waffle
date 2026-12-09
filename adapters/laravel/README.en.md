@@ -106,8 +106,8 @@ The most frequently changed: `mode`, `block_threshold`, `client_ip.trusted_proxi
 
 Uploads are checked separately from the score (`upload`): executable extensions (`shell.php`, also `shell.php.jpg`,
 `shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, files containing PHP code,
-images carrying PHP code or a Phar stub, zip archive contents (zip slip, symlinks, executable files;
-`upload.inspect_archives`), files sent as `data:` URIs or base64, file-name fields from chunked uploaders
+images carrying PHP code or a Phar stub, zip archive contents, also when other data precedes the archive (zip slip, symlinks, executable files;
+archives with more than `upload.archive_max_entries` entries, 20,000 by default, are blocked whole; `upload.inspect_archives`), files sent as `data:` URIs or base64, file-name fields from chunked uploaders
 (`resumableFilename`, `qqfilename`, ...) and, when the request carries a file, `name`, `path`, `key`, `ext`, ... fields
 used to name it. Change the list with `upload.block_extensions`, restrict to an allowlist with
 `upload.allow_extensions`, exempt routes with `upload.except_paths`, or turn it off with `WAFFLE_UPLOAD_GUARD=false`.

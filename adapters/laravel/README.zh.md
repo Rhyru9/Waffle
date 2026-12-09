@@ -99,8 +99,8 @@ php artisan vendor:publish --tag=waffle-config
 （默认：`password`、`_token` 等）、`except.ips`（支持 CIDR 和预设；默认为空）、`inspect.headers`。
 
 上传独立于评分检查（`upload`）：可执行扩展名（`shell.php`，以及 `shell.php.jpg`、`shell.asp;.jpg`、`shell.php::$DATA`、
-`shell.php.`）、`.htaccess`/`.user.ini`/`web.config`、含 PHP 代码的文件、含 PHP 代码或 Phar 存根的图片、zip 压缩包内容（zip slip、
-符号链接、可执行文件；`upload.inspect_archives`）、以 `data:` URI 或 base64 发送的文件、分块上传器的文件名字段
+`shell.php.`）、`.htaccess`/`.user.ini`/`web.config`、含 PHP 代码的文件、含 PHP 代码或 Phar 存根的图片、zip 压缩包内容（包括前面附加了其他数据的压缩包；zip slip、
+符号链接、可执行文件；条目数超过 `upload.archive_max_entries`（默认 20,000）的压缩包整体拦截；`upload.inspect_archives`）、以 `data:` URI 或 base64 发送的文件、分块上传器的文件名字段
 （`resumableFilename`、`qqfilename` 等），以及请求携带文件时用于命名的 `name`、`path`、`key`、`ext` 等字段。用 `upload.block_extensions` 修改列表，用 `upload.allow_extensions`
 限定白名单，用 `upload.except_paths` 排除路由，或用 `WAFFLE_UPLOAD_GUARD=false` 关闭。应用内的文件类型校验仍然必需。
 

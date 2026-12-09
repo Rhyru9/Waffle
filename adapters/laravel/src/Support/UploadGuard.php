@@ -16,9 +16,11 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *   4. nama konfigurasi server: .htaccess, .user.ini, web.config
  *   5. isi: MIME hasil deteksi isi adalah PHP, atau isinya diawali tag PHP
  *   6. isi gambar (polyglot): penanda kode PHP atau stub Phar di dalam data gambar
- *   7. isi arsip zip (dikenali dari isinya, bukan namanya): entri yang keluar folder (../, /abs, C:\), symlink, dan entri
- *      yang melanggar 2-4 dengan daftar sempit (run.pl atau config.inc di arsip proyek tidak dijalankan web server);
- *      hanya direktori pusat yang dibaca, tidak ada yang diekstrak
+ *   7. isi arsip zip (dikenali dari isinya, bukan namanya: tanda tangan di awal ATAU record akhir di ujung file, sehingga
+ *      zip yang didahului data lain ikut terbaca seperti oleh ZipArchive): entri yang keluar folder (../, /abs, C:\),
+ *      symlink, dan entri yang melanggar 2-4 dengan daftar sempit (run.pl atau config.inc di arsip proyek tidak
+ *      dijalankan web server); arsip di atas archive_max_entries diblokir utuh; hanya direktori pusat yang dibaca,
+ *      tidak ada yang diekstrak
  *   8. field nama file dari uploader bertahap (resumableFilename, qqfilename, ...), karena file-nya disusun belakangan
  *   9. upload sebagai teks di form/JSON: data: URI dan base64 yang isinya diawali tanda tangan file, diperiksa seperti 5-7
  *  10. bila request membawa file (1-9), field yang biasa dipakai aplikasi untuk menamai atau menaruh file (name, path, key,
@@ -73,8 +75,15 @@ final class UploadGuard
     /** Bagian akhir file yang ikut diperiksa bila file lebih besar dari scan_bytes. */
     private const TAIL_BYTES = 1048576;
 
-    /** Entri arsip yang diperiksa paling banyak (direktori pusat zip bisa berisi jutaan entri). */
+    /** Batas bawaan jumlah entri arsip (archive_max_entries); arsip yang lebih besar diblokir, bukan diperiksa sebagian. */
     private const ARCHIVE_ENTRIES = 20000;
+
+    /**
+     * Ujung file tempat record akhir zip (EOCD, "PK\x05\x06") dicari: 22 byte record + komentar paling panjang 65.535 byte.
+     * ZipArchive membuka arsip dari record ini, bukan dari awal file, jadi zip yang didahului data lain (gambar, satu
+     * byte, stub) tetap zip bagi aplikasi yang mengekstraknya.
+     */
+    private const EOCD_WINDOW = 65557;
 
     /** @param array<string,mixed> $config waffle.upload */
     public function __construct(private array $config)
@@ -100,7 +109,7 @@ final class UploadGuard
         }
 
         $body = $request->isJson() ? $request->json()->all() : $request->request->all();
-        $strings = iterator_to_array($this->strings($body, '', '', 0), false);
+        $strings = iterator_to_array($this->strings($body, '', ''), false);
         $budget = $this->scanBytes();
         foreach ($strings as [$name, , $value]) {
             if ($budget <= 0) {
@@ -221,10 +230,12 @@ final class UploadGuard
             $mime = '';
         }
         $head = (string) @file_get_contents($path, false, null, 0, 64);
+        $size = (int) @filesize($path);
+        $tail = (string) @file_get_contents($path, false, null, max(0, $size - self::EOCD_WINDOW));
         if (in_array($mime, self::PHP_MIME, true) || preg_match(self::PHP_START, $head) === 1) {
             return 'upload.php_content';
         }
-        if (str_starts_with($head, "PK\x03\x04") && ($rule = $this->archive($path)) !== null) {
+        if (self::zipLike($head, $tail) && ($rule = $this->archive($path)) !== null) {
             return $rule;
         }
         $parts = explode('.', strtolower($original));
@@ -252,7 +263,7 @@ final class UploadGuard
                 return 'upload.php_content';
             }
         }
-        if ($complete && str_starts_with($bytes, "PK\x03\x04")) {
+        if ($complete && self::zipLike($bytes, substr($bytes, -self::EOCD_WINDOW))) {
             $tmp = tempnam(sys_get_temp_dir(), 'waffle-zip');
             if ($tmp !== false) {
                 try {
@@ -292,12 +303,13 @@ final class UploadGuard
         }
         // Tanda tangan dulu dari 64 byte pertama: base64 yang bukan file tidak di-decode seluruhnya.
         [$head] = self::base64(substr(ltrim($value), 0, 88), 64);
-        $file = self::imageMagic($head) || str_starts_with($head, "PK\x03\x04") || str_starts_with($head, '%PDF-')
-            || preg_match(self::PHP_START, $head) === 1;
+        $zip = self::zipLike($head, self::base64Tail($value, self::EOCD_WINDOW));
+        $file = $zip || self::imageMagic($head) || str_starts_with($head, '%PDF-') || preg_match(self::PHP_START, $head) === 1;
         if (! $file) {
             return null;
         }
-        [$bytes, $complete] = self::base64($value, $limit);
+        // Zip didecode utuh berapa pun scan_bytes: isi arsip hanya terbaca dari direktori pusat di ujung file.
+        [$bytes, $complete] = self::base64($value, $zip ? strlen($value) : $limit);
 
         return ['mime' => '', 'bytes' => $bytes, 'complete' => $complete];
     }
@@ -314,6 +326,21 @@ final class UploadGuard
         }
 
         return [(string) base64_decode($chunk, false), $complete];
+    }
+
+    /** Zip menurut tanda tangan di awal, atau record akhir (EOCD) di ujung, yang dipakai ZipArchive untuk membukanya. */
+    private static function zipLike(string $head, string $tail): bool
+    {
+        return str_starts_with($head, "PK\x03\x04") || str_contains($tail, "PK\x05\x06");
+    }
+
+    /** Paling banyak $bytes byte terakhir hasil decode base64, dari posisi kelipatan 4 supaya decode tetap selaras. */
+    private static function base64Tail(string $data, int $bytes): string
+    {
+        $data = strtr((string) preg_replace('/\s+/', '', $data), '-_', '+/');
+        $start = intdiv(max(0, strlen($data) - intdiv($bytes + 2, 3) * 4), 4) * 4;
+
+        return (string) base64_decode(rtrim(substr($data, $start), '='), false);
     }
 
     private static function imageMagic(string $bytes): bool
@@ -333,8 +360,12 @@ final class UploadGuard
             return null;
         }
         try {
-            $count = min($zip->numFiles, self::ARCHIVE_ENTRIES);
-            for ($i = 0; $i < $count; $i++) {
+            // Arsip yang lebih besar dari batas diblokir: memeriksa sebagian saja meloloskan entri berbahaya di ujungnya,
+            // sementara extractTo() mengekstrak semuanya.
+            if ($zip->numFiles > max(1, (int) ($this->config['archive_max_entries'] ?? self::ARCHIVE_ENTRIES))) {
+                return 'upload.archive_too_many';
+            }
+            for ($i = 0; $i < $zip->numFiles; $i++) {
                 $name = $zip->getNameIndex($i, \ZipArchive::FL_UNCHANGED);
                 if (! is_string($name)) {
                     continue;
@@ -412,17 +443,14 @@ final class UploadGuard
      * @param array<mixed> $data
      * @return \Generator<array{0:string,1:string,2:string}>
      */
-    private function strings(array $data, string $prefix, string $parentKey, int $depth): \Generator
+    private function strings(array $data, string $prefix, string $parentKey): \Generator
     {
-        if ($depth > 16) {
-            return;
-        }
         foreach ($data as $key => $value) {
             $name = $prefix === '' ? (string) $key : $prefix.'.'.$key;
             // Elemen daftar (files[0]) mewarisi kunci induknya: filenames: ["a.php"] tetap field nama file.
             $leaf = is_int($key) ? $parentKey : str_replace(['_', '-'], '', strtolower((string) $key));
             if (is_array($value)) {
-                yield from $this->strings($value, $name, $leaf, $depth + 1);
+                yield from $this->strings($value, $name, $leaf);
             } elseif (is_string($value)) {
                 yield [$name, $leaf, $value];
             }

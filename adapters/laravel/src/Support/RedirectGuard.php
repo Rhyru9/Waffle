@@ -65,7 +65,7 @@ final class RedirectGuard
         $hits = [];
         $sources = ['query' => $request->query->all(), 'body' => $request->isJson() ? $request->json()->all() : $request->request->all()];
         foreach ($sources as $location => $data) {
-            foreach ($this->fields($data, '', 0) as [$name, $value]) {
+            foreach ($this->fields($data, '') as [$name, $value]) {
                 if (($host = $this->offsiteHost($value)) !== null) {
                     $hits[] = ['location' => $location, 'name' => $name, 'value' => $value, 'host' => $host];
                 }
@@ -156,15 +156,12 @@ final class RedirectGuard
      * @param array<mixed> $data
      * @return \Generator<array{0:string,1:string}>
      */
-    private function fields(array $data, string $prefix, int $depth): \Generator
+    private function fields(array $data, string $prefix): \Generator
     {
-        if ($depth > 16) {
-            return;
-        }
         foreach ($data as $key => $value) {
             $name = $prefix === '' ? (string) $key : $prefix.'.'.$key;
             if (is_array($value)) {
-                yield from $this->fields($value, $name, $depth + 1);
+                yield from $this->fields($value, $name);
             } elseif (is_string($value) && in_array(self::key((string) $key), $this->params, true)) {
                 yield [$name, $value];
             }

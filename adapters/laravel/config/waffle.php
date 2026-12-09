@@ -117,6 +117,8 @@ return [
         // Isi arsip zip (dikenali dari isinya): entri ../ atau path absolut (zip slip), symlink, .htaccess, dan file yang
         // bisa dijalankan (php, phtml, phar, asp(x), jsp(x), shtml, cgi). Butuh ext-zip; tanpa itu dilewati.
         'inspect_archives' => true,
+        // Arsip dengan entri lebih banyak dari ini diblokir utuh (memeriksa sebagian meloloskan entri di ujungnya).
+        'archive_max_entries' => 20000,
         // Bagian awal file yang dipindai untuk polyglot; file yang lebih besar juga dipindai 1 MB terakhirnya.
         'scan_bytes' => 8388608,
         // Route yang memang menerima file kode (mis. alat developer): pola Str::is. Pemeriksaan lain tetap berjalan.

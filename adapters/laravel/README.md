@@ -109,7 +109,8 @@ kalibrasi ada di [`docs/REPUTATION.md`](../../docs/REPUTATION.md).
 
 Upload diperiksa terpisah dari skor (`upload`): ekstensi yang bisa dijalankan (`shell.php`, juga `shell.php.jpg`,
 `shell.asp;.jpg`, `shell.php::$DATA`, `shell.php.`), `.htaccess`/`.user.ini`/`web.config`, file berisi kode PHP, gambar
-berisi kode PHP atau stub Phar, isi arsip zip (zip slip, symlink, file yang bisa dijalankan; `upload.inspect_archives`),
+berisi kode PHP atau stub Phar, isi arsip zip, juga bila didahului data lain (zip slip, symlink, file yang bisa dijalankan; arsip di atas
+`upload.archive_max_entries` entri, bawaan 20.000, diblokir utuh; `upload.inspect_archives`),
 file yang dikirim sebagai `data:` URI atau base64, field nama file dari uploader bertahap (`resumableFilename`,
 `qqfilename`, ...), dan bila request membawa file: field `name`, `path`, `key`, `ext`, ... yang dipakai untuk menamainya.
 Atur daftar lewat `upload.block_extensions`, batasi ke daftar putih lewat `upload.allow_extensions`, kecualikan route
