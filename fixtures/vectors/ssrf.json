@@ -63,6 +63,10 @@
    [
     "url",
     "http://customer1.app.localhost.my.company.127.0.0.1.nip.io/"
+   ],
+   [
+    "url",
+    "http://localhost./"
    ]
   ],
   "ssrf.ssrf_private": [
@@ -164,6 +168,48 @@
    ],
    [
     "url",
+    "http://169\u3002254\u3002169\u3002254/latest/"
+   ],
+   [
+    "url",
+    "http://user@\uff11\uff12\uff17.0.0.1/"
+   ],
+   [
+    "url",
+    "http://\uff12\uff11\uff13\uff10\uff17\uff10\uff16\uff14\uff13\uff13/"
+   ],
+   [
+    "url",
+    "http://\uff10/"
+   ],
+   [
+    "url",
+    "http://\uff10x7f000001/"
+   ],
+   [
+    "url",
+    "http://127.0.0.\u2488/"
+   ],
+   [
+    "url",
+    "\\\\\uff11\uff12\uff17.0.0.1\\share"
+   ],
+   [
+    "url",
+    "http://\ud835\udfcf\ud835\udfd0\ud835\udfd5.0.0.1/"
+   ],
+   [
+    "url",
+    "http://\u246027.0.0.1/"
+   ],
+   [
+    "url",
+    "//127\u30020\u30020\u30021\u3002/"
+   ]
+  ],
+  "ssrf.ssrf_unicode_localhost": [
+   [
+    "url",
     "http://\uff4c\uff4f\uff43\uff41\uff4c\uff48\uff4f\uff53\uff54/"
    ],
    [
@@ -172,11 +218,23 @@
    ],
    [
     "url",
-    "http://169\u3002254\u3002169\u3002254/latest/"
+    "http://\ud835\udc25\ud835\udc28\ud835\udc1c\ud835\udc1a\ud835\udc25\ud835\udc21\ud835\udc28\ud835\udc2c\ud835\udc2d/"
    ],
    [
     "url",
-    "http://user@\uff11\uff12\uff17.0.0.1/"
+    "http://\u2113ocalhost/"
+   ],
+   [
+    "url",
+    "http://localho\u017ft:80/"
+   ],
+   [
+    "url",
+    "http://\uff4c\uff4f\uff43\uff41\uff4c\uff48\uff4f\uff53\uff54\u3002/"
+   ],
+   [
+    "url",
+    "https://user:pw@\u24db\u24de\u24d2\u24d0\u24db\u24d7\u24de\u24e2\u24e3/x"
    ]
   ]
  },
@@ -294,6 +352,34 @@
   [
    "url",
    "https://\u4f8b\u3048.jp/"
+  ],
+  [
+   "q",
+   "\u5358\u4fa1@\uff11\uff12\uff0e\uff15\uff10"
+  ],
+  [
+   "q",
+   "\uff11\uff12\uff13\uff14"
+  ],
+  [
+   "url",
+   "https://shop.example/item/\uff11\uff12\uff13"
+  ],
+  [
+   "url",
+   "https://\uff45\uff58\uff41\uff4d\uff50\uff4c\uff45\uff0e\uff43\uff4f\uff4d/"
+  ],
+  [
+   "url",
+   "https://\ud835\udc1e\ud835\udc31\ud835\udc1a\ud835\udc26\ud835\udc29\ud835\udc25\ud835\udc1e.com/"
+  ],
+  [
+   "url",
+   "http://localhost.example.com/"
+  ],
+  [
+   "url",
+   "https://cafe.example/\uff11\uff12\uff17\u3002\uff10"
   ]
  ]
 }
