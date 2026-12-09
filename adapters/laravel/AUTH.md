@@ -1,3 +1,5 @@
+<sub>[Waffle](../../README.md) › [Panduan Laravel](README.md) › Autentikasi dasbor</sub>
+
 # Auth panel Waffle
 
 **Bahasa Indonesia** · [English](AUTH.en.md) · [中文](AUTH.zh.md) · [Русский](AUTH.ru.md)

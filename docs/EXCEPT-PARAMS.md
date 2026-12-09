@@ -1,3 +1,5 @@
+<sub>[Waffle](../README.en.md) › [Documentation](README.md) › Field bersintaks</sub>
+
 # Preset `except.params` (field bersintaks)
 
 Dokumen ini menjelaskan cara memakai `except.params` untuk field yang **memang** berisi sintaks

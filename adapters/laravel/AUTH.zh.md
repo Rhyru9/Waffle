@@ -1,3 +1,5 @@
+<sub>[Waffle](../../README.zh.md) › [Laravel 指南](README.zh.md) › 仪表盘认证</sub>
+
 # Waffle 面板认证
 
 [Bahasa Indonesia](AUTH.md) · [English](AUTH.en.md) · **中文** · [Русский](AUTH.ru.md)

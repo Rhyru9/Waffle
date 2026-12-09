@@ -1,9 +1,13 @@
+<sub>[Waffle](../../README.en.md) › Laravel guide</sub>
+
 # Waffle for Laravel
 
 [Bahasa Indonesia](README.md) · **English** · [中文](README.zh.md) · [Русский](README.ru.md)
 
+**On this page:** [Install](#install) · [Rollout](#recommended-rollout) · [Panel](#panel) · [Decisions](#how-decisions-are-made) · [Configuration](#configuration) · [Client IP](#real-client-ip-origin-ip) · [Redis](#redis) · [Bans](#bans) · [Commands](#commands) · [Notes](#behavior-notes)
+
 Web Application Firewall inside the Laravel application: it inspects every request parameter (query, form, JSON,
-cookies, selected headers, path segments) against 267 rules (21 classes), blocks attacks, bans IPs in escalating
+cookies, selected headers, path segments) against 335 rules (21 classes), blocks attacks, bans IPs in escalating
 steps, and ships an analytics panel at `/waf`.
 
 No Python, Node, or external service required. Laravel 11, 12, 13; PHP 8.2+ 64-bit with `mbstring`.
@@ -18,9 +22,8 @@ php artisan waffle:cache        # verify + compile the rules; also run this on e
 
 Pin the version with `composer require rhyru9/waffle:^0.5`.
 
-<!-- temporary: remove once the malware flag is cleared -->
-> Composer 2.10+ refuses versions flagged by malware scanners. Waffle ships attack signatures as detection data.
-> See [SECURITY.md](../../SECURITY.md) if installation is refused.
+> [!NOTE]
+> If Composer refuses the installation because of a malware-scanner flag, see [SECURITY.md](../../SECURITY.md#flagged-by-malware-scanners).
 
 Package discovery registers the service provider and installs the firewall on every request. The starting mode is
 **shadow**: everything is recorded, nothing is blocked.
@@ -33,6 +36,11 @@ Package discovery registers the service provider and installs the firewall on ev
 3. Switch to enforce from the panel (Settings) or with `WAFFLE_MODE=enforce`.
 
 ## Panel
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/screenshots/dashboard-en-dark.webp">
+  <img src="../../docs/screenshots/dashboard-en.webp" alt="Waffle dashboard" width="100%">
+</picture>
 
 `/waf` (change via `panel.path`). By default it only opens in the `local` environment. For production, pick one:
 
@@ -61,6 +69,29 @@ Contents: 24-hour summary (requests, flagged, blocked, active bans, hourly chart
 with filters, per-parameter finding details, manual ban/lift, and settings (mode, thresholds, reputation, failure
 policy, exclusions). Panel settings override `config/waffle.php`.
 
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/events-en.webp" alt="Events"><br>
+<sub><b>Events</b> · filter by status, class and time</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/event-en.webp" alt="Event detail"><br>
+<sub><b>Event detail</b> · matched value, rules and client IP</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/bans-en.webp" alt="IP bans"><br>
+<sub><b>IP bans</b> · automatic and manual bans</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/settings-en.webp" alt="Settings"><br>
+<sub><b>Settings</b> · mode, thresholds and exclusions without a deploy</sub>
+</td>
+</tr>
+</table>
+
 The panel time zone follows `WAFFLE_TIMEZONE`, then `APP_TIMEZONE`, then `app.timezone`. Recent Laravel skeletons
 set `'timezone' => 'UTC'` in `config/app.php`, so the app ignores `APP_TIMEZONE`; the panel still uses it. Data is
 still stored in `app.timezone`. The zone in use is shown in the panel footer.
@@ -74,6 +105,11 @@ browser language, then `app.locale`, then English).
 Blocked visitors see a page with the incident ID, time, IP and HTTP status; the reason and attack class are never
 sent. There are three variants: blocked (403), banned IP (403) and rate limited (429, with a countdown from
 `Retry-After`). JSON clients still receive `{message, incident}`.
+
+<p align="center">
+<img src="../../docs/screenshots/blocked-en.webp" alt="What a blocked visitor sees: an incident ID, never the matched rule." width="560"><br>
+<sub>What a blocked visitor sees: an incident ID, never the matched rule.</sub>
+</p>
 
 The page is available in Indonesian, English, Chinese and Russian. The language is picked from the visitor's
 `Accept-Language`, then `app.locale`, then English. To pin one language, set `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`. To
@@ -202,16 +238,17 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 - `waffle_bans`, `waffle_settings`.
 - Fast state (reputation, ban status, rate limit, counters): Redis or the Laravel cache, see the Redis section.
 
-## Known limits
+## Behavior notes
 
-- Only detects injection signatures. On CSIC 2010 (test split, 9,713 parameterized attacks): detection recall 28.0%, block recall 27.0%, 0 false positives out of 8,039 normal requests; parameter tampering without an injection signature is not detected. Through this adapter (path, cookies and User-Agent also inspected; `password` excluded by default), over all 12,490 attacks: detection 31.7%, block 20.8%, 0 false positives out of 18,021 normal requests.
-- Multipart bodies: the injection rules read only the file name; the upload guard checks contents for executable code and archives (`upload` under Configuration), not for injection payloads. Binary bodies (`application/octet-stream`,
+- **Multipart bodies.** The injection rules read only the file name; the upload guard checks contents for executable
+  code and archives (`upload` under [Configuration](#configuration)). Binary bodies (`application/octet-stream`,
   `image/*`, ...) are not inspected; text bodies (XML, `text/plain`, JSON under any Content-Type) are inspected as `_raw`.
-- `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips only cookies
-  whose content is Laravel-encrypted; other cookies with a matching name are still inspected.
-- Values of parameters named like a password, token or card data (`new_password`, `user[pass]`, `api_key`, `otp`,
-  `cvv`, ...) are still inspected, but stored in events as `[redacted]`.
-- With the `database` or `file` cache, the dashboard's request counter is sampled (one request in ten writes) and is an
-  estimate; flagged and blocked counts stay exact. Redis counts every request.
-- An application firewall does not replace input validation, parameterized queries, or authentication. The built-in
-  rate limit is coarse (per IP); per-account/per-endpoint limits remain the application's job.
+- **Exceptions.** `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips
+  only cookies whose content is Laravel-encrypted; other cookies with a matching name are still inspected.
+- **Sensitive fields.** Values of parameters named like a password, token or card data (`new_password`, `user[pass]`,
+  `api_key`, `otp`, `cvv`, ...) are still inspected, but stored in events as `[redacted]`.
+- **Request counter.** With the `database` or `file` cache, the dashboard's request counter is sampled (one request in
+  ten writes) and is an estimate; flagged and blocked counts stay exact. Redis counts every request.
+- **Rate limit.** The built-in rate limit is per IP; per-account or per-endpoint limits belong in the application.
+
+Measured accuracy and size limits: [docs/COVERAGE.md](../../docs/COVERAGE.md).

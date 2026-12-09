@@ -1,3 +1,5 @@
+<sub>[Waffle](../../README.en.md) › [Laravel guide](README.en.md) › Dashboard authentication</sub>
+
 # Waffle panel auth
 
 [Bahasa Indonesia](AUTH.md) · **English** · [中文](AUTH.zh.md) · [Русский](AUTH.ru.md)

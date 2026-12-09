@@ -1,3 +1,5 @@
+<sub>[Waffle](../../README.ru.md) › [Руководство по Laravel](README.ru.md) › Аутентификация панели</sub>
+
 # Аутентификация панели Waffle
 
 [Bahasa Indonesia](AUTH.md) · [English](AUTH.en.md) · [中文](AUTH.zh.md) · **Русский**

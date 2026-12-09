@@ -1,7 +1,14 @@
+<sub>[Waffle](../README.en.md) › [Documentation](README.md) › Kalibrasi reputasi</sub>
+
 # Kalibrasi reputasi & ban
 
 Dokumen ini menjelaskan model reputasi yang **benar-benar berjalan** di adapter Laravel, angka
 ambangnya, dan cara mengalibrasi bila field bersintaks (kode, log, markdown) memicu poin.
+
+<p align="center">
+<img src="screenshots/bans-id.webp" alt="Halaman Ban IP" width="820"><br>
+<sub>Halaman Ban IP: ban otomatis dari reputasi berdampingan dengan ban manual.</sub>
+</p>
 
 ## Model (dari kode, bukan asumsi)
 

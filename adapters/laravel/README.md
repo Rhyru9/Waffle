@@ -1,9 +1,13 @@
+<sub>[Waffle](../../README.md) › Panduan Laravel</sub>
+
 # Waffle untuk Laravel
 
 **Bahasa Indonesia** · [English](README.en.md) · [中文](README.zh.md) · [Русский](README.ru.md)
 
+**Di halaman ini:** [Pasang](#pasang) · [Peluncuran](#alur-yang-disarankan) · [Panel](#panel) · [Keputusan](#cara-memutuskan) · [Konfigurasi](#konfigurasi) · [IP klien](#ip-asli-klien-origin-ip) · [Redis](#redis) · [Ban](#ban) · [Perintah](#perintah) · [Catatan](#catatan-perilaku)
+
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
-header terpilih, segmen path) dengan 267 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
+header terpilih, segmen path) dengan 335 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
 menyediakan panel analytics di `/waf`.
 
 Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ 64-bit dengan `mbstring`.
@@ -19,8 +23,8 @@ php artisan waffle:cache        # verifikasi + kompilasi aturan; jalankan juga d
 Kunci versi dengan `composer require rhyru9/waffle:^0.5`.
 
 <!-- sementara: hapus setelah flag malware dicabut -->
-> Composer 2.10+ menolak versi yang ditandai scanner malware. Waffle memuat signature serangan sebagai data deteksi.
-> Lihat [SECURITY.md](../../SECURITY.md) bila instalasi ditolak.
+> [!NOTE]
+> Bila Composer menolak instalasi karena tanda dari pemindai malware, lihat [SECURITY.md](../../SECURITY.md#flagged-by-malware-scanners).
 
 Package discovery mendaftarkan service provider dan memasang firewall ke semua request. Mode awal adalah **shadow**:
 semua dicatat, tidak ada yang diblokir.
@@ -32,6 +36,11 @@ semua dicatat, tidak ada yang diblokir.
 3. Pindah ke enforce dari panel (Pengaturan) atau `WAFFLE_MODE=enforce`.
 
 ## Panel
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/screenshots/dashboard-id-dark.webp">
+  <img src="../../docs/screenshots/dashboard-id.webp" alt="Dasbor Waffle" width="100%">
+</picture>
 
 `/waf` (ubah lewat `panel.path`). Bawaan hanya terbuka di environment `local`. Untuk produksi, pilih salah satu:
 
@@ -60,6 +69,29 @@ Isi: ringkasan 24 jam (request, ditandai, diblokir, ban aktif, grafik per jam, k
 event dengan filter, detail temuan per parameter, ban/cabut ban manual, dan pengaturan (mode, ambang, reputasi,
 kebijakan kegagalan, pengecualian). Pengaturan di panel menimpa `config/waffle.php`.
 
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/events-id.webp" alt="Event"><br>
+<sub><b>Event</b> · saring menurut status, kelas, dan waktu</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/event-id.webp" alt="Detail event"><br>
+<sub><b>Detail event</b> · nilai yang cocok, aturan, dan IP klien</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/bans-id.webp" alt="Ban IP"><br>
+<sub><b>Ban IP</b> · ban otomatis dan manual</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/settings-id.webp" alt="Pengaturan"><br>
+<sub><b>Pengaturan</b> · mode, ambang, dan pengecualian tanpa deploy</sub>
+</td>
+</tr>
+</table>
+
 Zona waktu panel mengikuti `WAFFLE_TIMEZONE`, lalu `APP_TIMEZONE`, lalu `app.timezone`. Skeleton Laravel terbaru
 menulis `'timezone' => 'UTC'` di `config/app.php`, sehingga `APP_TIMEZONE` diabaikan aplikasi; panel tetap
 memakainya. Data tetap disimpan dalam `app.timezone`. Zona yang dipakai tampil di footer panel.
@@ -73,6 +105,11 @@ browser, lalu `app.locale`, lalu Inggris).
 Pengunjung yang diblokir melihat halaman dengan kode insiden, waktu, IP, dan status HTTP; alasan dan kelas serangan
 tidak pernah dikirim. Ada tiga jenis: diblokir (403), IP di-ban (403), dan rate limit (429, dengan hitung mundur dari
 `Retry-After`). Klien JSON tetap menerima `{message, incident}`.
+
+<p align="center">
+<img src="../../docs/screenshots/blocked-id.webp" alt="Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok." width="560"><br>
+<sub>Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok.</sub>
+</p>
 
 Halaman tersedia dalam bahasa Indonesia, Inggris, Mandarin, dan Rusia. Bahasanya dipilih dari `Accept-Language`
 pengunjung, lalu `app.locale`, lalu Inggris. Untuk mengunci satu bahasa, set `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`. Teks
@@ -204,19 +241,17 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 - `waffle_bans`, `waffle_settings`.
 - State cepat (reputasi, status ban, rate limit, penghitung): Redis atau cache Laravel, lihat bagian Redis.
 
-## Batas yang diketahui
+## Catatan perilaku
 
-- Hanya mendeteksi tanda tangan injeksi. Pada CSIC 2010 (split test, 9.713 serangan berparameter): recall
-  deteksi 28,0%, recall blok 27,0%, 0 false positive dari 8.039 request normal; parameter tampering tanpa tanda
-  injeksi belum terdeteksi. Lewat adapter ini (path, cookie, User-Agent ikut diperiksa; `password` dikecualikan
-  bawaan), dari seluruh 12.490 serangan: deteksi 31,7%, blok 20,8%, 0 false positive dari 18.021 request normal.
-- Body multipart: aturan injeksi hanya membaca nama file; guard upload memeriksa isi untuk kode yang bisa dijalankan dan arsip (`upload` di bagian Konfigurasi), bukan untuk payload injeksi. Body biner (`application/octet-stream`, `image/*`, ...)
-  tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
-- `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies` hanya melewati
-  cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
-- Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`, `user[pass]`, `api_key`, `otp`,
-  `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.
-- Dengan cache `database` atau `file`, penghitung request di dasbor dicuplik (satu dari sepuluh request menulis) dan
-  jumlahnya perkiraan; jumlah yang ditandai dan diblokir tetap tepat. Redis menghitung setiap request.
-- Firewall aplikasi tidak menggantikan validasi input, query terparameter, atau autentikasi. Rate limit bawaan
-  bersifat kasar (per IP); batas per akun/endpoint tetap urusan aplikasi.
+- **Body multipart.** Aturan injeksi hanya membaca nama file; penjaga upload memeriksa isi untuk kode yang bisa
+  dijalankan dan arsip (`upload` di [Konfigurasi](#konfigurasi)). Body biner (`application/octet-stream`, `image/*`,
+  ...) tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
+- **Pengecualian.** `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies`
+  hanya melewati cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
+- **Field sensitif.** Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`,
+  `user[pass]`, `api_key`, `otp`, `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.
+- **Penghitung request.** Dengan cache `database` atau `file`, penghitung request di dasbor dicuplik (satu dari sepuluh
+  request menulis) dan jumlahnya perkiraan; jumlah yang ditandai dan diblokir tetap tepat. Redis menghitung setiap request.
+- **Rate limit.** Rate limit bawaan dihitung per IP; batas per akun atau per endpoint menjadi tugas aplikasi.
+
+Akurasi terukur dan batas ukuran: [docs/COVERAGE.md](../../docs/COVERAGE.md).
