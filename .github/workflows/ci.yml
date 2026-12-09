@@ -128,6 +128,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # adapters/laravel/test/firewall.php (in composer test) needs laravel/framework from require-dev.
+      - run: composer install --no-interaction --no-progress --prefer-dist
       - run: composer test
       - run: npm test
   jit-off:
@@ -143,6 +145,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # adapters/laravel/test/firewall.php (in composer test) needs laravel/framework from require-dev.
+      - run: composer install --no-interaction --no-progress --prefer-dist
       - run: composer test
         env:
           WAFFLE_SKIP_TIMING: "1"
