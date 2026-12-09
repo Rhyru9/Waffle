@@ -83,6 +83,7 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 | IP 信誉 ≥ `reputation.ban_threshold`（15） | 记录，"→ ban" | 封禁 10 分钟 → 1 小时 → 1 天 → 7 天 |
 | 引擎在恶意值上失败 | 记录 | 403（fail-closed，`on_error`） |
 | 值 > 128 KB 或超出预算 | 分块扫描，记录为 `oversize` | 按 `limits.oversize_action` 处理（默认 403） |
+| 上传服务器可执行的文件 | 记录为 `upload`，“→ block” | 403，与 `block_threshold` 无关 |
 
 信誉 = 命中分数之和，每 10 分钟减半（`reputation.half_life`）。一次小的命中意义不大；短时间内连续攻击会快速累积。
 403 响应不会透露匹配的规则，只给出事件编号。
@@ -95,6 +96,11 @@ php artisan vendor:publish --tag=waffle-config
 
 最常修改的项：`mode`、`block_threshold`、`client_ip.trusted_proxies`、`except.paths`、`except.params`
 （默认：`password`、`_token` 等）、`except.ips`（支持 CIDR 和预设；默认为空）、`inspect.headers`。
+
+上传独立于评分检查（`upload`）：可执行扩展名（`shell.php`，以及 `shell.php.jpg`、`shell.asp;.jpg`、`shell.php::$DATA`、
+`shell.php.`）、`.htaccess`/`.user.ini`/`web.config`、含 PHP 代码的文件、含 PHP 代码或 Phar 存根的图片，以及分块上传器的
+文件名字段（`resumableFilename`、`qqfilename` 等）。用 `upload.block_extensions` 修改列表，用 `upload.allow_extensions`
+限定白名单，用 `upload.except_paths` 排除路由，或用 `WAFFLE_UPLOAD_GUARD=false` 关闭。应用内的文件类型校验仍然必需。
 
 ## 真实客户端 IP（origin IP）
 

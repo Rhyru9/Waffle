@@ -12,6 +12,7 @@ use Waffle\Laravel\Support\Extractor;
 use Waffle\Laravel\Support\IpRanges;
 use Waffle\Laravel\Support\Settings;
 use Waffle\Laravel\Support\Stats;
+use Waffle\Laravel\Support\UploadGuard;
 
 /**
  * Satu keputusan per request:
@@ -19,6 +20,7 @@ use Waffle\Laravel\Support\Stats;
  *   1. subjek di-ban?                       -> 403 (enforce)
  *   2. melewati rate limit?                 -> 429 (enforce) + poin reputasi
  *   3. periksa tiap parameter dengan mesin  -> temuan (skor >= detect_threshold)
+ *      dan setiap file upload (UploadGuard)   -> temuan upload, selalu memblokir pada enforce
  *   4. skor tertinggi >= block_threshold    -> 403 (enforce)
  *   5. poin ke reputasi subjek (skor bila >= block_threshold, selain itu flag_points) -> ban bertingkat bila >= ban_threshold (enforce)
  * Pada shadow, langkah 1, 2, 4 dan 5 hanya dicatat sebagai "would".
@@ -120,6 +122,23 @@ final class Firewall
                 }
             }
         }
+        // Upload berbahaya (UploadGuard): file yang bisa dijalankan server. Selalu memblokir pada enforce, berapa pun
+        // block_threshold, seperti oversize: nama file adalah konteks yang pasti, bukan tebakan dari teks.
+        $uploadHit = null;
+        $upload = $s['upload'] ?? [];
+        if ($upload['enabled'] ?? true) {
+            $guard = new UploadGuard($upload);
+            if (! $guard->excludes($request->path())) {
+                foreach ($guard->inspect($request) as $hit) {
+                    $f = $this->finding($hit, 'upload', self::UPLOAD_SCORE, [$hit['rule']], $snippet);
+                    $findings[] = $f;
+                    $uploadHit ??= $f;
+                    if ($top === null || $f['score'] > $top['score']) {
+                        $top = $f;
+                    }
+                }
+            }
+        }
         if ($extractor->truncated) {
             $findings[] = ['location' => 'request', 'param' => '', 'class' => 'limit', 'score' => 0, 'rules' => ['max_params/max_depth'], 'bytes' => 0, 'value' => ''];
         }
@@ -130,6 +149,7 @@ final class Firewall
 
         $score = $top['score'] ?? 0;
         $wouldBlock = $score >= $block
+            || $uploadHit !== null
             || ($error && ($s['on_error'] ?? 'block') === 'block')
             || ($oversize && $oversizeAction === 'block')
             || $limited
@@ -137,6 +157,7 @@ final class Firewall
         $reason = match (true) {
             $ban !== null => 'ip di-ban: '.$ban['reason'],
             $score >= $block => "{$top['class']} skor {$score} pada {$top['location']}:{$top['param']}",
+            $uploadHit !== null => "upload {$uploadHit['rules'][0]} pada {$uploadHit['location']}:{$uploadHit['param']}",
             $error => 'mesin gagal memeriksa nilai (fail-closed)',
             $oversize && $oversizeAction === 'block' => 'nilai melebihi batas ukuran',
             $limited => 'melewati rate limit',
@@ -201,6 +222,9 @@ final class Firewall
 
         return preg_match($this->engine->pack()['redirectRx'], $leaf) === 1 ? $leaf : null;
     }
+
+    /** Skor temuan upload: setara aturan berbobot 4 (dicatat dan menambah reputasi seperti serangan yang memblokir). */
+    private const UPLOAD_SCORE = 4;
 
     /** Ukuran yang selalu dipindai utuh tanpa memakan anggaran (batas lama per nilai). */
     private const FREE_BYTES = 8192;

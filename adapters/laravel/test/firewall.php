@@ -6,7 +6,7 @@ declare(strict_types=1);
 // reputation and bans of one case never leak into another.
 // Covers the bypasses that once passed with HTTP 200 (oversize padding, max_params, max_depth, raw XML/text bodies,
 // JSON sent as form or octet-stream, XML in UTF-16, payload in key names, password[$ne], nested redirect fields,
-// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), the benign requests that must stay allowed, and the panel
+// spoofed CF-Connecting-IP and X-Real-IP, look-alike *_session cookies, payload split by long padding), executable uploads, the benign requests that must stay allowed, and the panel
 // settings (atomic save, .env not frozen, refresh across long-lived workers, Retry-After from the panel value).
 // Run: php adapters/laravel/test/firewall.php (needs `composer install`, which installs laravel/framework).
 
@@ -155,6 +155,61 @@ $check('password skalar berisi SQL', $req('POST', ['email' => 'a@b.c', 'password
 $check('user[password] skalar bersarang', $req('POST', ['user' => ['password' => '<script>pw']], $ip()), ['status' => 200, 'action' => 'allow']);
 $check('kunci JSON Unicode dan spasi', $raw('application/json', json_encode(['nama lengkap' => 'Budi', 'ラベル' => 'x'])), ['status' => 200, 'action' => 'allow']);
 $check('kunci $schema', $raw('application/json', json_encode(['$schema' => 'https://json-schema.org/draft/2020-12/schema'])), ['status' => 200, 'action' => 'allow']);
+
+// --- upload: file yang bisa dijalankan server ditolak, berapa pun block_threshold; file biasa tetap lewat
+$tmpFile = function (string $content) use ($base): string {
+    $path = tempnam($base, 'up');
+    file_put_contents($path, $content);
+
+    return $path;
+};
+$file = fn (string $name, string $content = 'hello') => new Illuminate\Http\UploadedFile($tmpFile($content), $name, null, null, true);
+$upload = fn (array $files, array $params = []) => Request::create('/probe', 'POST', $params, [], $files, $ip());
+$jpeg = "\xFF\xD8\xFF\xE0\0\x10JFIF\0".random_bytes(4096)."\xFF\xD9";
+foreach (['shell.php', 'SHELL.PhP', 'shell.php.', 'shell.php . .', 'shell.php::$DATA', 'shell.php%00.jpg', "shell.php\0.jpg", 'shell.asp;.jpg',
+    'shell.php:.jpg', 'shell.php.jpg', 'shell.phtml', 'shell.phar', 'x.jsp', 'cmd.aspx', '.htaccess', '.user.ini', 'Web.config', '../../shell.php5'] as $name) {
+    $check('upload ditolak: '.addcslashes($name, "\0"), $upload(['f' => $file($name)]), $blocked);
+}
+$check('upload: kode PHP dengan nama .jpg', $upload(['avatar' => $file('avatar.jpg', "<?php system(\$_GET['c']); ?>\n")]), $blocked);
+$check('upload: GIF polyglot', $upload(['avatar' => $file('a.gif', "GIF89a\x01\0\x01\0\0\0\0;<?php echo 1; ?>")]), $blocked);
+$check('upload: JPEG polyglot di akhir file', $upload(['avatar' => $file('a.jpg', $jpeg.'<?= `id` ?>')]), $blocked);
+$check('upload: stub Phar di dalam JPEG', $upload(['avatar' => $file('a.jpg', $jpeg.'<?php __HALT_COMPILER(); ?>')]), $blocked);
+$check('upload: array file bersarang', $upload(['docs' => [$file('a.pdf'), $file('b.php')]]), $blocked);
+$check('upload: resumableFilename di body', $upload([], ['resumableFilename' => 'shell.php', 'resumableChunkNumber' => '1']), $blocked);
+$check('upload: fileName di JSON', $raw('application/json', json_encode(['upload' => ['fileName' => 'x.php5', 'size' => 10]])), $blocked);
+$check('upload: enforce dengan block_threshold 20 tetap menolak', (function () use ($upload, $file) {
+    config(['waffle.block_threshold' => 20]);
+    app(Settings::class)->flush();
+
+    return $upload(['f' => $file('shell.php')]);
+})(), $blocked);
+config(['waffle.block_threshold' => 4]);
+app(Settings::class)->flush();
+
+foreach (['photo.jpg' => $jpeg, 'My.Report.v2.final.pdf' => '%PDF-1.7', 'ASP.NET guide.pdf' => '%PDF-1.4', 'invoice;2024.pdf' => '%PDF-1.4',
+    'readme.txt' => "Use <?php echo \$x ?> in templates\n", 'data.csv' => "a,b\n1,2\n", 'photo:1.jpg' => $jpeg] as $name => $content) {
+    $check("upload lewat: $name", $upload(['f' => $file($name, $content)]), ['status' => 200, 'action' => 'allow']);
+}
+$check('upload lewat: field filename berisi .pdf', $upload([], ['filename' => 'report.pdf']), ['status' => 200, 'action' => 'allow']);
+$check('query ?file=index.php tetap lewat', $req('GET', ['file' => 'index.php'], $ip()), ['status' => 200, 'action' => 'allow']);
+
+config(['waffle.upload.scan_bytes' => 2048]);
+app(Settings::class)->flush();
+$check('upload: file > scan_bytes, polyglot di 1 MB terakhir', $upload(['avatar' => $file('a.jpg', $jpeg.'<?php system($_GET[0]);')]), $blocked);
+$check('upload: file > scan_bytes, JPEG biasa', $upload(['avatar' => $file('b.jpg', $jpeg)]), $allowed);
+config(['waffle.upload.scan_bytes' => 8388608]);
+config(['waffle.upload.allow_extensions' => ['jpg', 'png']]);
+app(Settings::class)->flush();
+$check('upload: di luar allow_extensions', $upload(['f' => $file('report.pdf', '%PDF-1.4')]), $blocked);
+$check('upload: di dalam allow_extensions', $upload(['f' => $file('photo.jpg', $jpeg)]), $allowed);
+config(['waffle.upload.allow_extensions' => null, 'waffle.upload.except_paths' => ['probe']]);
+app(Settings::class)->flush();
+$check('upload: except_paths', $upload(['f' => $file('shell.php')]), $allowed);
+config(['waffle.upload.except_paths' => [], 'waffle.upload.enabled' => false]);
+app(Settings::class)->flush();
+$check('upload: enabled false', $upload(['f' => $file('shell.php')]), $allowed);
+config(['waffle.upload.enabled' => true]);
+app(Settings::class)->flush();
 
 // --- IP klien
 $check('nginx lokal + CF-Connecting-IP palsu', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9']), ['ip' => '9.9.9.9']);
