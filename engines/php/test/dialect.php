@@ -46,6 +46,18 @@ foreach ($accepted as $pattern) {
         $failed++;
     }
 }
+// A pattern PCRE cannot compile must name the compiler's reason, not only preg_last_error_msg()'s "Internal error":
+// that was all a Windows CI log showed when a rule outgrew the bundled PCRE2 there.
+try {
+    Dialect::compile("a{2,1}", "test.order");
+    fwrite(STDERR, "compile() accepted a{2,1}\n");
+    $failed++;
+} catch (\RuntimeException $error) {
+    if (!str_contains($error->getMessage(), "Compilation failed") || !str_contains($error->getMessage(), "test.order")) {
+        fwrite(STDERR, "compile() error does not carry the PCRE reason: {$error->getMessage()}\n");
+        $failed++;
+    }
+}
 if ($failed > 0) {
     exit(1);
 }

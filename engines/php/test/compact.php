@@ -27,8 +27,11 @@ foreach ($pack['classes'] as $class) {
                 $failures++;
                 continue;
             }
+            error_clear_last();
             if (@preg_match($compact, '') === false) {
-                fwrite(STDERR, "compact gagal: {$rule['id']} ({$kind}): ".preg_last_error_msg().PHP_EOL);
+                $warning = error_get_last()['message'] ?? '';
+                fwrite(STDERR, "compact gagal: {$rule['id']} ({$kind}): ".preg_last_error_msg()
+                    .($warning !== '' ? " [{$warning}]" : '').PHP_EOL);
                 $failures++;
             }
         }
