@@ -135,6 +135,18 @@
    [
     "path",
     "/wp-config.php.old"
+   ],
+   [
+    "path",
+    "/backups.old"
+   ],
+   [
+    "path",
+    "/config.inc"
+   ],
+   [
+    "path",
+    "/.ssh/id_rsa~"
    ]
   ],
   "recon.backup_archive": [
@@ -337,6 +349,22 @@
   [
    "path",
    "/api/v1/users/42"
+  ],
+  [
+   "path",
+   "/~alice/index.html"
+  ],
+  [
+   "path",
+   "/static/js/app.inc.js"
+  ],
+  [
+   "path",
+   "/files/readme.old.pdf"
+  ],
+  [
+   "path",
+   "/blog/the-old-days"
   ]
  ]
 }

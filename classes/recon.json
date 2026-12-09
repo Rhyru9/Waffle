@@ -62,7 +62,7 @@
       "family": "backup",
       "weight": 3,
       "view": "n",
-      "pattern": "\\.(?:bak|backup|orig|save|swp|swo|sav)(?:[?#]|$)|\\.(?:php|inc|asp|aspx|jsp|ini|conf|config|ya?ml|json|xml|env|sql)(?:~|\\.(?:bak|old|orig|save|swp|txt|dist|sample|example|zip|gz|tar))(?:[?#]|$)",
+      "pattern": "\\.(?:bak|backup|orig|save|swp|swo|sav)(?:[?#]|$)|\\.(?:php|inc|asp|aspx|jsp|ini|conf|config|ya?ml|json|xml|env|sql)(?:~|\\.(?:bak|old|orig|save|swp|txt|dist|sample|example|zip|gz|tar))(?:[?#]|$)|\\.(?:old|inc)(?:[?#]|$)|[^/~]~(?:[?#]|$)",
       "key": "^path$"
     },
     {

@@ -1,14 +1,14 @@
 {
   "algorithm": "sha256",
-  "pack": "9c83c5353126040230dbf2cec9ec3c54c7cb9f2af76427b51f970d8c22e8f387",
+  "pack": "df5c683f910bb359ca7c88e5377265ed0a9e413d5dc953691032bce94ddcefb7",
   "files": {
-    "fixtures/regression.json": "5cab03b02d26a6f24c5c31b2da10919ef026a259389a5a10db96e46dcab423d3",
+    "fixtures/regression.json": "96c5e6c9b6a614b418693a6f8244b635b0e8588dfa960529ac77dbd6130a47a5",
     "fixtures/catalog/openapi3.json": "a6026c865028b35a142027a9d41bef6d0290da28eb182624bef16de8edc445a2",
     "fixtures/catalog/swagger2.json": "ad5858cb8bacbfc53aad398bc47323b318f3da9b6ba6f15fc3d076cb7c0fdd34",
     "fixtures/catalog/sample.har.json": "5eb6a58b59ea6b0c59892fbac917f04cb5348ecde7b804c73610d5f3bdab4277",
     "fixtures/catalog/paramlog.json": "b59441b94f6cc9864823383517f1c1a9fcc002f629295779b9d7fe78ffbb49df",
     "fixtures/vectors/common.json": "71b0a275a094d0305eda0ed0c415a5c90c4804169a3d48b00cc4be420af3da41",
-    "fixtures/vectors/sqli.json": "f5731f525e98c7fd6377c2c630b0eaf138714f6033b1a7528fa15800ca78cf59",
+    "fixtures/vectors/sqli.json": "a6392f41c6a04efee960b209397ac0e253a0878d242dcfb848494206b3c56e14",
     "fixtures/vectors/cmdi.json": "999683fea331b92909c9d0354aa685f204ae74cc7ca9c4cdd7b0d07c35911de2",
     "fixtures/vectors/xss.json": "acef456e920b1ec41f4b9baf231a6a4ad410d462bc1a535d1ac393c5c9bc3732",
     "fixtures/vectors/traversal.json": "a3a71120919022ea365cbc89718da37b5ad43e6fc2db447ee50ee93b8395c658",
@@ -28,6 +28,6 @@
     "fixtures/vectors/csvi.json": "e3424ff7fb72972c35c1a0970b6de79fa4538ca19eb76085f3a39e1f2ad547f0",
     "fixtures/vectors/fuzz.json": "6dca21feb211f0a1c93ede95f370c2e0861234d070f299b2275c68d3de2a966f",
     "fixtures/vectors/redirect.json": "732104c88323cd9ad105b6066af27c01e8a2d22757ab4dc86543cb531588f46c",
-    "fixtures/vectors/recon.json": "4db187411e7bf3d9559908b98210dda37271716323dd72aeba04127e0c6a4e20"
+    "fixtures/vectors/recon.json": "919ba31a93483a59941cedcb7a2eec482b7a6910e173074e52ca93f1a9ed7710"
   }
 }
