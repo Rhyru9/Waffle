@@ -13,7 +13,7 @@
       "family": "file",
       "weight": 3,
       "view": "n",
-      "pattern": "/etc/(?:passwd|shadow|group|hosts|issue)\\b|/proc/self/\\w+|\\bboot\\.ini\\b|\\bwin\\.ini\\b|windows[\\\\/]system32|\\binetpub\\b|\\bwwwroot\\b|\\bweb\\.config\\b|\\.htaccess|\\.htpasswd|\\bglobal\\.asa\\b|web-inf[\\\\/]web\\.xml"
+      "pattern": "/etc/+(?:\\./+)*(?:passwd|shadow|group|hosts|issue)\\b|/proc/self/\\w+|\\bboot\\.ini\\b|\\bwin\\.ini\\b|windows[\\\\/]system32|\\binetpub\\b|\\bwwwroot\\b|\\bweb\\.config\\b|\\.htaccess|\\.htpasswd|\\bglobal\\.asa\\b|web-inf[\\\\/]web\\.xml"
     },
     {
       "id": "traversal.file_scheme",
@@ -140,6 +140,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "(?:^|[/\\\\])\\.(?:bash_history|bash_profile|bashrc|zsh_history|mysql_history|psql_history|netrc|npmrc|pgpass|viminfo|ssh[/\\\\]|aws[/\\\\])"
+    },
+    {
+      "id": "traversal.php_filter",
+      "family": "php_filter",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\bphp://filter/[^\\s]{0,200}?\\bresource\\s*=|\\bexpect://\\w"
     }
   ]
 }

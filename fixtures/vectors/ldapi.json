@@ -64,6 +64,16 @@
     "q",
     "uid=*)(|mail=*"
    ]
+  ],
+  "ldapi.ldap_true": [
+   [
+    "q",
+    "admin)(&)"
+   ],
+   [
+    "q",
+    "admin)(%26)"
+   ]
   ]
  },
  "detect": [
@@ -147,6 +157,10 @@
   [
    "q",
    "(|(cn=alpha)(mail=beta@example.com))"
+  ],
+  [
+   "q",
+   "call f(x)(&y)"
   ]
  ]
 }

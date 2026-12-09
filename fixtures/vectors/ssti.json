@@ -21,6 +21,14 @@
    [
     "q",
     "{{{42*42}}}"
+   ],
+   [
+    "q",
+    "{{7*'7'}}"
+   ],
+   [
+    "q",
+    "${7*'7'}"
    ]
   ],
   "ssti.tpl_walk": [
@@ -113,6 +121,60 @@
    [
     "q",
     "{{request}}"
+   ],
+   [
+    "q",
+    "{{dump(app)}}"
+   ],
+   [
+    "q",
+    "{{app.request.server.all|join(',')}}"
+   ]
+  ],
+  "ssti.tpl_filter_exec": [
+   [
+    "q",
+    "{{['id']|filter('system')}}"
+   ],
+   [
+    "q",
+    "{{['id']|map('system')|join}}"
+   ],
+   [
+    "q",
+    "{{_self.env.registerUndefinedFilterCallback(\"exec\")}}"
+   ]
+  ],
+  "ssti.tpl_obf": [
+   [
+    "q",
+    "{{''|attr(request.args.c)}}"
+   ],
+   [
+    "q",
+    "{{ ''['__cl'+'ass__'] }}"
+   ]
+  ],
+  "ssti.tpl_engine_misc": [
+   [
+    "q",
+    "{$smarty.version}"
+   ],
+   [
+    "q",
+    "{% debug %}"
+   ],
+   [
+    "q",
+    "{%print(7*7)%}"
+   ],
+   [
+    "q",
+    "@(7*7)"
+   ],
+   [
+    "q",
+    "{{#with \"s\" as |string|}}{{string.sub \"constructor\"}}{{/with}}"
    ]
   ]
  },
@@ -187,6 +249,14 @@
   [
    "q",
    "{{ user.name }}"
+  ],
+  [
+   "q",
+   "email me @ 7pm (7*7=49)"
+  ],
+  [
+   "q",
+   "{{ user.name }} joined"
   ]
  ]
 }

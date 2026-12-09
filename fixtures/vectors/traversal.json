@@ -19,6 +19,14 @@
    [
     "q",
     "FiLe:///eTC/hOSts"
+   ],
+   [
+    "q",
+    "/etc/./passwd"
+   ],
+   [
+    "q",
+    "..//..//etc//passwd"
    ]
   ],
   "traversal.file_scheme": [
@@ -236,6 +244,16 @@
     "file",
     "../.ssh/id_rsa"
    ]
+  ],
+  "traversal.php_filter": [
+   [
+    "q",
+    "php://filter/convert.base64-encode/resource=index.php"
+   ],
+   [
+    "q",
+    "expect://id"
+   ]
   ]
  },
  "detect": [
@@ -320,6 +338,10 @@
   [
    "q",
    "a /* b */ c"
+  ],
+  [
+   "q",
+   "PHP filter extension docs"
   ]
  ]
 }

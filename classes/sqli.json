@@ -490,6 +490,20 @@
       "weight": 3,
       "view": "s",
       "pattern": "\\b(?:and|or|xor)\\s+(?:isnull|ifnull|nullif|coalesce|exp|abs)?\\s*\\(\\s*1\\s*/\\s*0\\s*\\)"
+    },
+    {
+      "id": "sqli.quote_logic_num",
+      "family": "quote",
+      "weight": 3,
+      "view": "s",
+      "pattern": "^[\\w-]{0,20}'\\s*(?:or|xor|div)\\s*'?\\d"
+    },
+    {
+      "id": "sqli.taut_hex",
+      "family": "taut_hex",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\b(?:and|or|xor)\\s+(?:0x[0-9a-f]{2,}|char\\s*\\(\\s*\\d{1,3}(?:\\s*,\\s*\\d{1,3})*\\s*\\))\\s*(?:=|<>|!=|like)\\s*(?:0x[0-9a-f]{2,}|char\\s*\\()"
     }
   ]
 }

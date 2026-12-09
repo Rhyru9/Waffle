@@ -13,7 +13,7 @@
       "family": "java_hex",
       "weight": 3,
       "view": "n",
-      "pattern": "\\baced0005\\b"
+      "pattern": "\\baced0005(?:7[0-9a-e]|\\b)"
     },
     {
       "id": "deser.php_serial",
@@ -91,6 +91,34 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\bc:[+ ]?\\d+:\"[\\w\\\\]+\":[+ ]?\\d+:\\{"
+    },
+    {
+      "id": "deser.pickle_v4",
+      "family": "pickle_v4",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\bgasv[\\w+/]{16,}"
+    },
+    {
+      "id": "deser.json_poly",
+      "family": "json_poly",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\[\\s*[\"'](?:ch\\.qos\\.logback|org\\.apache|com\\.sun|org\\.springframework|com\\.zaxxer|javax|java|oracle\\.jdbc|org\\.hibernate|com\\.mchange|net\\.sf\\.ehcache|org\\.jboss)\\.[\\w.$]*[\"']\\s*,\\s*[{\\[]|[\"']py/(?:object|reduce|function|type|newobj)[\"']\\s*:"
+    },
+    {
+      "id": "deser.ruby_marshal",
+      "family": "ruby_marshal",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bbahv[\\w+/]{10,}"
+    },
+    {
+      "id": "deser.dotnet_viewstate",
+      "family": "dotnet_viewstate",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|[^\\w+/])/wey[\\w+/]{20,}"
     }
   ]
 }

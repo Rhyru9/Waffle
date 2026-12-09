@@ -342,10 +342,15 @@ final class Dialect
         $errors = [];
         foreach ([false, true] as $compact) {
             $rx = self::delimit($pattern, $compact);
+            error_clear_last();
             if (@preg_match($rx, "") !== false) {
                 return $rx;
             }
-            $errors[] = ($compact ? "compact" : "normal") . ": " . preg_last_error_msg();
+            // preg_last_error_msg() only says "Internal error" when compilation fails; the PCRE compiler's own
+            // message (e.g. "regular expression is too large at offset N") is in the suppressed warning.
+            $warning = error_get_last()['message'] ?? '';
+            $errors[] = ($compact ? "compact" : "normal") . ": " . preg_last_error_msg()
+                . ($warning !== '' ? " [" . preg_replace('/^preg_match\(\): /', '', $warning) . "]" : '');
         }
 
         throw new \RuntimeException("pola gagal dikompilasi: {$what} (" . implode("; ", $errors) . ")");

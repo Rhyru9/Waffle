@@ -21,6 +21,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\b__(?:define|lookup)(?:getter|setter)__\\b|\\bconstructor\\s*(?:\\.|\\[\\s*['\"]?)\\s*constructor\\b"
+    },
+    {
+      "id": "protopol.proto_assign",
+      "family": "proto_assign",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bobject\\s*\\.\\s*prototype\\s*\\.\\s*\\w+\\s*=(?!=)|\\bobject\\s*\\.\\s*prototype\\s*\\["
     }
   ]
 }

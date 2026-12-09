@@ -270,6 +270,34 @@
     "path",
     "/sites/default/settings.php"
    ]
+  ],
+  "recon.infra_secret": [
+   [
+    "path",
+    "/.dockerenv"
+   ],
+   [
+    "path",
+    "/terraform.tfstate"
+   ],
+   [
+    "path",
+    "/.kube/config"
+   ]
+  ],
+  "recon.debug_endpoint": [
+   [
+    "path",
+    "/elmah.axd"
+   ],
+   [
+    "path",
+    "/rails/info/properties"
+   ],
+   [
+    "path",
+    "/.github/workflows/deploy.yml"
+   ]
   ]
  },
  "detect": [
@@ -365,6 +393,18 @@
   [
    "path",
    "/blog/the-old-days"
+  ],
+  [
+   "path",
+   "/blog/terraform-tips"
+  ],
+  [
+   "path",
+   "/docs/debugging"
+  ],
+  [
+   "path",
+   "/api/secrets-management-guide"
   ]
  ]
 }

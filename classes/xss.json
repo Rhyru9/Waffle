@@ -27,7 +27,7 @@
       "family": "scheme",
       "weight": 3,
       "view": "h",
-      "pattern": "j\\s*a\\s*v\\s*a\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t\\s*:"
+      "pattern": "j(?:\\s|&(?:tab|newline);)*a(?:\\s|&(?:tab|newline);)*v(?:\\s|&(?:tab|newline);)*a(?:\\s|&(?:tab|newline);)*s(?:\\s|&(?:tab|newline);)*c(?:\\s|&(?:tab|newline);)*r(?:\\s|&(?:tab|newline);)*i(?:\\s|&(?:tab|newline);)*p(?:\\s|&(?:tab|newline);)*t(?:\\s|&(?:tab|newline);)*:"
     },
     {
       "id": "xss.css_expr",
@@ -119,6 +119,13 @@
       "weight": 1,
       "view": "h",
       "pattern": "\\b(?:eval|settimeout|setinterval|alert|prompt|confirm)\\s*/\\*[\\s\\S]{0,12}?\\*/\\s*\\("
+    },
+    {
+      "id": "xss.tag_load_ext",
+      "family": "tag_load_ext",
+      "weight": 2,
+      "view": "h",
+      "pattern": "<\\s*base\\b[^>]{0,200}\\bhref\\s*=|<\\s*link\\b[^>]{0,200}\\bhref\\s*=\\s*['\"]?\\s*//|@import\\s*(?:url\\s*\\(\\s*)?['\"]?\\s*(?:https?:)?//"
     }
   ]
 }

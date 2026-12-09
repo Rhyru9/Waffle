@@ -120,6 +120,22 @@
       "view": "n",
       "pattern": "(?:^|/)(?:wp-(?:login|config|admin/(?:install|setup-config)|content/(?:debug\\.log|uploads/\\.)|json/wp/v2/users)|xmlrpc\\.php|administrator/(?:index\\.php|components)|user/register\\?|sites/default/(?:settings|files)|core/install\\.php)",
       "key": "^path$"
+    },
+    {
+      "id": "recon.infra_secret",
+      "family": "infra_secret",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|/)(?:\\.dockerenv|\\.?terraform\\.tfstate(?:\\.backup)?|\\.kube/config|\\.s3cfg|\\.boto|\\.pypirc|\\.ftpconfig|\\.docker/config\\.json)(?:[?#]|$)|(?:^|/)\\.terraform/",
+      "key": "^path$"
+    },
+    {
+      "id": "recon.debug_endpoint",
+      "family": "debug_endpoint",
+      "weight": 3,
+      "view": "n",
+      "pattern": "(?:^|/)(?:elmah\\.axd|trace\\.axd|rails/info/(?:properties|routes)|app_dev\\.php|debug/default/view|meta-inf/manifest\\.mf|\\.circleci/config\\.ya?ml|\\.github/workflows/[\\w.-]+\\.ya?ml|(?:php|nginx|httpd)\\.(?:ini|conf)|secrets?\\.json)(?:[?#]|$)|(?:^|/)(?:__debug__|meta-inf/maven)(?:/|$)",
+      "key": "^path$"
     }
   ]
 }
