@@ -54,7 +54,7 @@ Mode awal `shadow`: semua dicatat, tidak ada yang diblokir. Buka `/waf`, lalu se
 
 Service provider terdaftar otomatis dan firewall berlaku untuk semua request. Untuk route tertentu saja, set `WAFFLE_GLOBAL=false` dan pakai `Route::middleware('waffle')`.
 
-Kunci versi dengan `composer require rhyru9/waffle:^0.2`. Setelah update dan di setiap deploy, jalankan `php artisan waffle:cache`; tanpa itu request pertama memuat dan mengompilasi aturan (±160 ms).
+Kunci versi dengan `composer require rhyru9/waffle:^0.3`. Setelah update dan di setiap deploy, jalankan `php artisan waffle:cache`; tanpa itu request pertama memuat dan mengompilasi aturan (±160 ms).
 
 <!-- sementara: hapus setelah flag malware dicabut -->
 > Composer 2.10+ menolak versi yang ditandai scanner malware. Waffle memuat signature serangan sebagai data deteksi. Lihat [SECURITY.md](SECURITY.md) bila instalasi ditolak.
