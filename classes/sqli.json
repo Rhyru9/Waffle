@@ -387,6 +387,20 @@
       "pattern": "['\"][\\s)]*(?:and|or|xor|&&|\\|\\|)[\\s(]+(?:not\\s+)?[a-z_][\\w.]{0,40}[\\s)]*(?:=\\s*\\(*\\s*['\"]|like\\s+['\"][^'\"]{0,40}%|is\\s+(?:not\\s+)?null\\s*(?:;|--|#|\\)|$|and\\b|or\\b)|in\\s*\\(\\s*(?:['\"]|select\\b)|r?like\\s+\\(?\\s*select\\b|regexp\\s+['\"])"
     },
     {
+      "id": "sqli.quote_logic_end",
+      "family": "quote_logic_end",
+      "weight": 2,
+      "view": "s",
+      "pattern": "['\"][\\s)]*(?:(?:x?or|and)\\b|\\|\\||&&)[\\s(]*(?=[^'\";]{0,60}?[\\d!~<>=])[^'\";]{1,60}?(?:--[\\s+-]*$|#\\s*$)"
+    },
+    {
+      "id": "sqli.quote_concat_or",
+      "family": "quote_concat_or",
+      "weight": 1,
+      "view": "s",
+      "pattern": "['\"]\\s*\\|\\|[^'\"|]{1,60}\\|\\|\\s*['\"]"
+    },
+    {
       "id": "sqli.quote_concat",
       "family": "function",
       "weight": 3,

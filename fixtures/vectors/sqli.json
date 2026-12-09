@@ -551,6 +551,30 @@
     "' or user like '%"
    ]
   ],
+  "sqli.quote_logic_end": [
+   [
+    "q",
+    "x' or 1 between 0 and 2#"
+   ],
+   [
+    "q",
+    "x' or !0 -- "
+   ],
+   [
+    "q",
+    "x' xor 1<=>1#"
+   ]
+  ],
+  "sqli.quote_concat_or": [
+   [
+    "q",
+    "x'||1 in (1)||'"
+   ],
+   [
+    "q",
+    "x'||!0||'"
+   ]
+  ],
   "sqli.quote_concat": [
    [
     "q",
@@ -833,6 +857,14 @@
   [
    "q",
    "trade union\n-- select your plan"
+  ],
+  [
+   "q",
+   "It's 'now' or never --"
+  ],
+  [
+   "q",
+   "He said 'yes' or no #win"
   ]
  ]
 }
