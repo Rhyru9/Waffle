@@ -35,6 +35,11 @@ Package discovery 会注册 service provider，并把防火墙挂到所有请求
 
 ## 面板
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/screenshots/dashboard-zh-dark.webp">
+  <img src="../../docs/screenshots/dashboard-zh.webp" alt="Waffle 仪表盘" width="100%">
+</picture>
+
 `/waf`（可通过 `panel.path` 修改）。默认只在 `local` 环境开放。生产环境请任选其一：
 
 **通过 `.env` 的 Basic auth**（无需用户表）：
@@ -61,6 +66,29 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 按参数展示的命中详情、手动封禁/解封，以及设置（模式、阈值、信誉、失败策略、例外）。面板中的设置会覆盖
 `config/waffle.php`。
 
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/events-zh.webp" alt="事件"><br>
+<sub><b>事件</b> · 按状态、类别和时间筛选</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/event-zh.webp" alt="事件详情"><br>
+<sub><b>事件详情</b> · 命中的值、规则和客户端 IP</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/bans-zh.webp" alt="IP 封禁"><br>
+<sub><b>IP 封禁</b> · 自动与手动封禁</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/settings-zh.webp" alt="设置"><br>
+<sub><b>设置</b> · 无需部署即可调整模式、阈值和排除项</sub>
+</td>
+</tr>
+</table>
+
 面板时区依次取 `WAFFLE_TIMEZONE`、`APP_TIMEZONE`、`app.timezone`。较新的 Laravel 骨架在 `config/app.php` 中写死
 `'timezone' => 'UTC'`，应用因此忽略 `APP_TIMEZONE`；面板仍会使用它。数据仍按 `app.timezone` 存储。当前使用的时区
 显示在面板页脚。
@@ -72,6 +100,11 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 
 被拦截的访客会看到包含事件编号、时间、IP 和 HTTP 状态的页面；拦截原因和攻击类别绝不会发送给客户端。页面分三种：
 已拦截（403）、IP 被封禁（403）和限流（429，按 `Retry-After` 倒计时）。JSON 客户端仍收到 `{message, incident}`。
+
+<p align="center">
+<img src="../../docs/screenshots/blocked-zh.webp" alt="被拦截的访客看到的页面：只有事件编号，不会显示命中的规则。" width="560"><br>
+<sub>被拦截的访客看到的页面：只有事件编号，不会显示命中的规则。</sub>
+</p>
 
 页面支持印尼语、英语、中文和俄语。语言依次取访客的 `Accept-Language`、`app.locale`、英语。如需固定语言，设置
 `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`。如需修改文案，运行 `php artisan vendor:publish --tag=waffle-lang`，然后编辑

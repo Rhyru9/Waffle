@@ -20,6 +20,13 @@ Waffle 在应用内部检查每一个请求参数，拦截注入攻击、危险�
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · **中文** · [Русский](README.ru.md)
 
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-zh-dark.webp">
+  <img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-zh.webp" alt="Waffle 仪表盘" width="900">
+</picture>
+
 </div>
 
 ---
@@ -86,6 +93,11 @@ flowchart LR
 ```
 
 每个值都会按攻击类别获得一个分数。在 `enforce` 模式下，分数达到 `block_threshold`（默认 4）的请求会被拦截，访客看到的是带事件编号的拦截页面，而不是命中的规则。重复攻击会提高客户端的信誉分，直到其 IP 被封禁：10 分钟，然后 1 小时、1 天和 7 天。
+
+<p align="center">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/blocked-zh.webp" alt="被拦截的访客看到的页面：只有事件编号，不会显示命中的规则。" width="560"><br>
+<sub>被拦截的访客看到的页面：只有事件编号，不会显示命中的规则。</sub>
+</p>
 
 > [!TIP]
 > Waffle 是一层纵深防御。请继续在应用中校验输入、使用参数化查询并检查授权。
@@ -157,6 +169,29 @@ Waffle 以检测数据的形式包含攻击特征，部分恶意软件扫描器�
 ## 仪表盘
 
 `/waf` 仪表盘展示随时间变化的活动、攻击类别与主要来源、每个事件及触发它的参数、手动封禁，以及无需部署即可修改的设置。支持印度尼西亚语、英语、中文和俄语。
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/events-zh.webp" alt="事件"><br>
+<sub><b>事件</b> · 按状态、类别和时间筛选</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/event-zh.webp" alt="事件详情"><br>
+<sub><b>事件详情</b> · 命中的值、规则和客户端 IP</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/bans-zh.webp" alt="IP 封禁"><br>
+<sub><b>IP 封禁</b> · 自动与手动封禁</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/settings-zh.webp" alt="设置"><br>
+<sub><b>设置</b> · 无需部署即可调整模式、阈值和排除项</sub>
+</td>
+</tr>
+</table>
 
 在 `local` 环境之外，仪表盘默认关闭，直到你启用 Basic 认证：
 

@@ -20,6 +20,13 @@ lalu menampilkan setiap keputusan di dasbor bawaan. Tanpa proxy, tanpa layanan e
 
 **Bahasa Indonesia** · [English](README.en.md) · [中文](README.zh.md) · [Русский](README.ru.md)
 
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-id-dark.webp">
+  <img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-id.webp" alt="Dasbor Waffle" width="900">
+</picture>
+
 </div>
 
 ---
@@ -86,6 +93,11 @@ flowchart LR
 ```
 
 Setiap nilai mendapat skor per kelas serangan. Skor yang mencapai `block_threshold` (bawaan 4) memblokir request dalam mode `enforce`, dan pengunjung melihat halaman blokir dengan ID insiden, bukan aturan yang cocok. Serangan berulang menaikkan reputasi klien sampai IP-nya di-ban: 10 menit, lalu 1 jam, 1 hari, dan 7 hari.
+
+<p align="center">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/blocked-id.webp" alt="Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok." width="560"><br>
+<sub>Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok.</sub>
+</p>
 
 > [!TIP]
 > Waffle menambah satu lapis pertahanan. Tetap validasi input, pakai query terparameter, dan periksa otorisasi di aplikasi Anda.
@@ -157,6 +169,29 @@ Waffle membawa tanda tangan serangan sebagai data deteksi, dan sebagian pemindai
 ## Dasbor
 
 Dasbor di `/waf` menampilkan aktivitas dari waktu ke waktu, kelas serangan dan sumber teratas, setiap event beserta parameter pemicunya, ban manual, dan pengaturan yang bisa diubah tanpa deploy. Tersedia dalam bahasa Indonesia, Inggris, Tionghoa, dan Rusia.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/events-id.webp" alt="Event"><br>
+<sub><b>Event</b> · saring menurut status, kelas, dan waktu</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/event-id.webp" alt="Detail event"><br>
+<sub><b>Detail event</b> · nilai yang cocok, aturan, dan IP klien</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/bans-id.webp" alt="Ban IP"><br>
+<sub><b>Ban IP</b> · ban otomatis dan manual</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/settings-id.webp" alt="Pengaturan"><br>
+<sub><b>Pengaturan</b> · mode, ambang, dan pengecualian tanpa deploy</sub>
+</td>
+</tr>
+</table>
 
 Di luar environment `local`, dasbor tertutup sampai Anda menyalakan Basic auth:
 

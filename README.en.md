@@ -20,6 +20,13 @@ and shows each decision in a built-in dashboard. No proxy, no external service.
 
 **English** · [Bahasa Indonesia](README.md) · [中文](README.zh.md) · [Русский](README.ru.md)
 
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-en-dark.webp">
+  <img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-en.webp" alt="Waffle dashboard" width="900">
+</picture>
+
 </div>
 
 ---
@@ -86,6 +93,11 @@ flowchart LR
 ```
 
 Each value gets a score per attack class. A score at or above `block_threshold` (4 by default) blocks the request in `enforce` mode, and the visitor sees a block page with an incident ID instead of the matched rule. Repeated attacks raise the client's reputation until the IP is banned: 10 minutes, then 1 hour, 1 day and 7 days.
+
+<p align="center">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/blocked-en.webp" alt="What a blocked visitor sees: an incident ID, never the matched rule." width="560"><br>
+<sub>What a blocked visitor sees: an incident ID, never the matched rule.</sub>
+</p>
 
 > [!TIP]
 > Waffle adds a layer of defense in depth. Keep validating input, using parameterized queries and checking authorization in your application.
@@ -157,6 +169,29 @@ Waffle ships attack signatures as detection data, which some malware scanners fl
 ## Dashboard
 
 The dashboard at `/waf` shows activity over time, attack classes and top sources, every event with the parameter that triggered it, manual bans, and the settings you can change without a deploy. It is available in English, Indonesian, Chinese and Russian.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/events-en.webp" alt="Events"><br>
+<sub><b>Events</b> · filter by status, class and time</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/event-en.webp" alt="Event detail"><br>
+<sub><b>Event detail</b> · matched value, rules and client IP</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/bans-en.webp" alt="IP bans"><br>
+<sub><b>IP bans</b> · automatic and manual bans</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/settings-en.webp" alt="Settings"><br>
+<sub><b>Settings</b> · mode, thresholds and exclusions without a deploy</sub>
+</td>
+</tr>
+</table>
 
 Outside the `local` environment it stays closed until you enable Basic auth:
 

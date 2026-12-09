@@ -20,6 +20,13 @@ Waffle проверяет каждый параметр запроса внут�
 
 [Bahasa Indonesia](README.md) · [English](README.en.md) · [中文](README.zh.md) · **Русский**
 
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-ru-dark.webp">
+  <img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/dashboard-ru.webp" alt="Панель Waffle" width="900">
+</picture>
+
 </div>
 
 ---
@@ -86,6 +93,11 @@ flowchart LR
 ```
 
 Каждое значение получает оценку по каждому классу атак. В режиме `enforce` запрос с оценкой не ниже `block_threshold` (по умолчанию 4) блокируется, и посетитель видит страницу блокировки с номером инцидента, а не сработавшее правило. Повторные атаки повышают репутацию клиента, пока его IP не будет заблокирован: на 10 минут, затем на 1 час, 1 день и 7 дней.
+
+<p align="center">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/blocked-ru.webp" alt="Что видит заблокированный посетитель: номер инцидента, но не сработавшее правило." width="560"><br>
+<sub>Что видит заблокированный посетитель: номер инцидента, но не сработавшее правило.</sub>
+</p>
 
 > [!TIP]
 > Waffle добавляет ещё один уровень защиты. Продолжайте проверять ввод, использовать параметризованные запросы и проверять права доступа в приложении.
@@ -157,6 +169,29 @@ Waffle содержит сигнатуры атак как данные для �
 ## Панель
 
 Панель на `/waf` показывает активность во времени, классы атак и основные источники, каждое событие с параметром, который его вызвал, ручные блокировки и настройки, которые можно менять без деплоя. Доступна на индонезийском, английском, китайском и русском.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/events-ru.webp" alt="События"><br>
+<sub><b>События</b> · фильтры по статусу, классу и времени</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/event-ru.webp" alt="Детали события"><br>
+<sub><b>Детали события</b> · совпавшее значение, правила и IP клиента</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/bans-ru.webp" alt="Баны IP"><br>
+<sub><b>Баны IP</b> · автоматические и ручные</sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://github.com/Rhyru9/Waffle/raw/develop/docs/screenshots/settings-ru.webp" alt="Настройки"><br>
+<sub><b>Настройки</b> · режим, пороги и исключения без деплоя</sub>
+</td>
+</tr>
+</table>
 
 Вне окружения `local` панель закрыта, пока вы не включите Basic auth:
 

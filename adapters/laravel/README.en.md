@@ -37,6 +37,11 @@ Package discovery registers the service provider and installs the firewall on ev
 
 ## Panel
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/screenshots/dashboard-en-dark.webp">
+  <img src="../../docs/screenshots/dashboard-en.webp" alt="Waffle dashboard" width="100%">
+</picture>
+
 `/waf` (change via `panel.path`). By default it only opens in the `local` environment. For production, pick one:
 
 **Basic auth from `.env`** (no user table):
@@ -64,6 +69,29 @@ Contents: 24-hour summary (requests, flagged, blocked, active bans, hourly chart
 with filters, per-parameter finding details, manual ban/lift, and settings (mode, thresholds, reputation, failure
 policy, exclusions). Panel settings override `config/waffle.php`.
 
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/events-en.webp" alt="Events"><br>
+<sub><b>Events</b> · filter by status, class and time</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/event-en.webp" alt="Event detail"><br>
+<sub><b>Event detail</b> · matched value, rules and client IP</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/bans-en.webp" alt="IP bans"><br>
+<sub><b>IP bans</b> · automatic and manual bans</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/settings-en.webp" alt="Settings"><br>
+<sub><b>Settings</b> · mode, thresholds and exclusions without a deploy</sub>
+</td>
+</tr>
+</table>
+
 The panel time zone follows `WAFFLE_TIMEZONE`, then `APP_TIMEZONE`, then `app.timezone`. Recent Laravel skeletons
 set `'timezone' => 'UTC'` in `config/app.php`, so the app ignores `APP_TIMEZONE`; the panel still uses it. Data is
 still stored in `app.timezone`. The zone in use is shown in the panel footer.
@@ -77,6 +105,11 @@ browser language, then `app.locale`, then English).
 Blocked visitors see a page with the incident ID, time, IP and HTTP status; the reason and attack class are never
 sent. There are three variants: blocked (403), banned IP (403) and rate limited (429, with a countdown from
 `Retry-After`). JSON clients still receive `{message, incident}`.
+
+<p align="center">
+<img src="../../docs/screenshots/blocked-en.webp" alt="What a blocked visitor sees: an incident ID, never the matched rule." width="560"><br>
+<sub>What a blocked visitor sees: an incident ID, never the matched rule.</sub>
+</p>
 
 The page is available in Indonesian, English, Chinese and Russian. The language is picked from the visitor's
 `Accept-Language`, then `app.locale`, then English. To pin one language, set `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`. To

@@ -37,6 +37,11 @@ semua dicatat, tidak ada yang diblokir.
 
 ## Panel
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/screenshots/dashboard-id-dark.webp">
+  <img src="../../docs/screenshots/dashboard-id.webp" alt="Dasbor Waffle" width="100%">
+</picture>
+
 `/waf` (ubah lewat `panel.path`). Bawaan hanya terbuka di environment `local`. Untuk produksi, pilih salah satu:
 
 **Basic auth dari `.env`** (tanpa tabel user):
@@ -64,6 +69,29 @@ Isi: ringkasan 24 jam (request, ditandai, diblokir, ban aktif, grafik per jam, k
 event dengan filter, detail temuan per parameter, ban/cabut ban manual, dan pengaturan (mode, ambang, reputasi,
 kebijakan kegagalan, pengecualian). Pengaturan di panel menimpa `config/waffle.php`.
 
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/events-id.webp" alt="Event"><br>
+<sub><b>Event</b> · saring menurut status, kelas, dan waktu</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/event-id.webp" alt="Detail event"><br>
+<sub><b>Detail event</b> · nilai yang cocok, aturan, dan IP klien</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/bans-id.webp" alt="Ban IP"><br>
+<sub><b>Ban IP</b> · ban otomatis dan manual</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/settings-id.webp" alt="Pengaturan"><br>
+<sub><b>Pengaturan</b> · mode, ambang, dan pengecualian tanpa deploy</sub>
+</td>
+</tr>
+</table>
+
 Zona waktu panel mengikuti `WAFFLE_TIMEZONE`, lalu `APP_TIMEZONE`, lalu `app.timezone`. Skeleton Laravel terbaru
 menulis `'timezone' => 'UTC'` di `config/app.php`, sehingga `APP_TIMEZONE` diabaikan aplikasi; panel tetap
 memakainya. Data tetap disimpan dalam `app.timezone`. Zona yang dipakai tampil di footer panel.
@@ -77,6 +105,11 @@ browser, lalu `app.locale`, lalu Inggris).
 Pengunjung yang diblokir melihat halaman dengan kode insiden, waktu, IP, dan status HTTP; alasan dan kelas serangan
 tidak pernah dikirim. Ada tiga jenis: diblokir (403), IP di-ban (403), dan rate limit (429, dengan hitung mundur dari
 `Retry-After`). Klien JSON tetap menerima `{message, incident}`.
+
+<p align="center">
+<img src="../../docs/screenshots/blocked-id.webp" alt="Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok." width="560"><br>
+<sub>Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok.</sub>
+</p>
 
 Halaman tersedia dalam bahasa Indonesia, Inggris, Mandarin, dan Rusia. Bahasanya dipilih dari `Accept-Language`
 pengunjung, lalu `app.locale`, lalu Inggris. Untuk mengunci satu bahasa, set `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`. Teks

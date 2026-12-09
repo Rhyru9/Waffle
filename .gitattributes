@@ -24,3 +24,4 @@
 /fixtures/bad-packs.json    export-ignore
 /engines/php/test           export-ignore
 /integrity.test.json        export-ignore
+/docs/screenshots           export-ignore

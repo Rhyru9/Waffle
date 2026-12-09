@@ -38,6 +38,11 @@ Package discovery регистрирует service provider и вешает fire
 
 ## Панель
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/screenshots/dashboard-ru-dark.webp">
+  <img src="../../docs/screenshots/dashboard-ru.webp" alt="Панель Waffle" width="100%">
+</picture>
+
 `/waf` (меняется через `panel.path`). По умолчанию открывается только в окружении `local`. Для production выберите
 один из вариантов:
 
@@ -66,6 +71,29 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 топ IP), список событий с фильтрами, детали находок по каждому параметру, ручной бан/разбан и настройки (режим,
 пороги, репутация, политика при сбое, исключения). Настройки панели переопределяют `config/waffle.php`.
 
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/events-ru.webp" alt="События"><br>
+<sub><b>События</b> · фильтры по статусу, классу и времени</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/event-ru.webp" alt="Детали события"><br>
+<sub><b>Детали события</b> · совпавшее значение, правила и IP клиента</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/bans-ru.webp" alt="Баны IP"><br>
+<sub><b>Баны IP</b> · автоматические и ручные</sub>
+</td>
+<td width="50%" valign="top">
+<img src="../../docs/screenshots/settings-ru.webp" alt="Настройки"><br>
+<sub><b>Настройки</b> · режим, пороги и исключения без деплоя</sub>
+</td>
+</tr>
+</table>
+
 Часовой пояс панели берётся из `WAFFLE_TIMEZONE`, затем `APP_TIMEZONE`, затем `app.timezone`. В свежих скелетах
 Laravel в `config/app.php` записано `'timezone' => 'UTC'`, поэтому приложение игнорирует `APP_TIMEZONE`; панель
 всё равно его учитывает. Данные по-прежнему хранятся в `app.timezone`. Используемый пояс показан в подвале панели.
@@ -79,6 +107,11 @@ cookie этого браузера. Без выбора язык определ�
 Заблокированный посетитель видит страницу с кодом инцидента, временем, IP и HTTP-статусом; причина и класс атаки
 клиенту никогда не передаются. Вариантов три: заблокировано (403), IP забанен (403) и лимит запросов (429, с
 обратным отсчётом по `Retry-After`). JSON-клиенты по-прежнему получают `{message, incident}`.
+
+<p align="center">
+<img src="../../docs/screenshots/blocked-ru.webp" alt="Что видит заблокированный посетитель: номер инцидента, но не сработавшее правило." width="560"><br>
+<sub>Что видит заблокированный посетитель: номер инцидента, но не сработавшее правило.</sub>
+</p>
 
 Страница доступна на индонезийском, английском, китайском и русском. Язык выбирается по `Accept-Language`
 посетителя, затем по `app.locale`, затем английский. Чтобы закрепить язык, задайте `WAFFLE_BLOCK_LOCALE=id|en|zh|ru`.
