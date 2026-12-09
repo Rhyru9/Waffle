@@ -58,6 +58,7 @@ PHP is identical, with PHP module names (`engines/php/src/...`); `Inspector.php`
 | public API (`classify`, `inspect`, `scoreClasses`, `loadPack`, catalog) | `engines/js/src/index.js` | `engines/php/src/Inspector.php` | `engines/js/test/inspect.test.js`, `engines/php/test/inspect.php` | |
 | JS and PHP agree | | | `engines/js/test/crossengine.test.js`, `engines/php/test/regression.php` (answers recorded from JS) | |
 | JS and PHP stay linear on malicious input | | | `engines/js/test/engine-linear.test.js`, `engines/php/test/linear.php` | `tools/check_perf.py` |
+| Unicode look-alikes of a loopback host (`fixtures/idn-hosts.json`) are SSRF; every one that curl on the CI platform really connects through is detected | | | `engines/js/test/ssrf-idn.test.js`, `engines/php/test/idn.php` | `tools/gen_idn_hosts.py` |
 
 ## 3. Pack loader (no Python reference; the contract is the schema and the bad-pack list)
 
