@@ -369,6 +369,10 @@
   [
    "q",
    "class Foo: pass"
+  ],
+  [
+   "q",
+   "He said \"yes\". \"No\" (laughs)"
   ]
  ]
 }

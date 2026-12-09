@@ -342,13 +342,23 @@ final class Dialect
         $errors = [];
         foreach ([false, true] as $compact) {
             $rx = self::delimit($pattern, $compact);
-            error_clear_last();
-            if (@preg_match($rx, "") !== false) {
+            // preg_last_error_msg() only says "Internal error" when compilation fails; the PCRE compiler's own
+            // message (e.g. "regular expression is too large at offset N") is in the warning. Catch it with a
+            // handler of our own: it leaves error_get_last() and the host application's error handler untouched.
+            $warning = '';
+            set_error_handler(static function (int $level, string $message) use (&$warning): bool {
+                $warning = $message;
+
+                return true;
+            });
+            try {
+                $ok = preg_match($rx, "") !== false;
+            } finally {
+                restore_error_handler();
+            }
+            if ($ok) {
                 return $rx;
             }
-            // preg_last_error_msg() only says "Internal error" when compilation fails; the PCRE compiler's own
-            // message (e.g. "regular expression is too large at offset N") is in the suppressed warning.
-            $warning = error_get_last()['message'] ?? '';
             $errors[] = ($compact ? "compact" : "normal") . ": " . preg_last_error_msg()
                 . ($warning !== '' ? " [" . preg_replace('/^preg_match\(\): /', '', $warning) . "]" : '');
         }

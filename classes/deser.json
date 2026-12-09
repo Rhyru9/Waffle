@@ -118,7 +118,7 @@
       "family": "dotnet_viewstate",
       "weight": 3,
       "view": "n",
-      "pattern": "(?:^|[^\\w+/])/wey[\\w+/]{20,}"
+      "pattern": "^/wey[\\w+/]{40,}={0,2}$"
     }
   ]
 }

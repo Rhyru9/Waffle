@@ -257,6 +257,14 @@
   [
    "q",
    "{{ user.name }} joined"
+  ],
+  [
+   "q",
+   "Available @(9-5) weekdays"
+  ],
+  [
+   "q",
+   "{{ app.version }}"
   ]
  ]
 }
