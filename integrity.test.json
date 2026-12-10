@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "pack": "acae8af36bf5f9345fa871e2b0c2c6ca8ff0be9bad8483a909f76479cff633b3",
+  "pack": "33464aad0841108ff67773ad73432eb85ef21c63611148cd7a057a163b66d346",
   "files": {
     "fixtures/regression.json": "c90702e5e2ae1e25dbae7a4e9bb6a637c4c1b3b0f54288eabb7497338c7dede4",
     "fixtures/catalog/openapi3.json": "a6026c865028b35a142027a9d41bef6d0290da28eb182624bef16de8edc445a2",

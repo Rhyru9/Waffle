@@ -41,7 +41,7 @@
       "family": "proto_json",
       "weight": 1,
       "view": "n",
-      "pattern": "(?:__proto__|\\bprototype)[\"'\\]]{0,2}\\s*[\\[.:]\\s*\\{?\\s*[\"']?(?:isadmin|admin|role|roles|polluted|outputfunctionname|escapefunction|localsname|destructuredlocals|client|compiledebug|sourceurl|shell|node_options|execargv|execpath|argv0|env|exposedheaders|allowedmethods|json spaces|tostring|valueof|innerhtml|srcdoc|transport_url|preventdefault)\\b"
+      "pattern": "(?:__proto__|\\bprototype)[\"'\\]]?[\"'\\]]?\\s*[\\[.:]\\s*\\{?\\s*[\"']?(?:isadmin|admin|role|roles|polluted|outputfunctionname|escapefunction|localsname|destructuredlocals|client|compiledebug|sourceurl|shell|node_options|execargv|execpath|argv0|env|exposedheaders|allowedmethods|json spaces|tostring|valueof|innerhtml|srcdoc|transport_url|preventdefault)\\b"
     },
     {
       "id": "protopol.gadget_key",

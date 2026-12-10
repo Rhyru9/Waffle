@@ -67,6 +67,7 @@ the answers are now the package's answers, not v3's.
 | threshold changed | regression diff, `pack-load.test.js` |
 | JS and PHP answer differently | `regression.php` (answers recorded from JS), `crossengine.test.js`, `check_rules.py` |
 | `_unwrap` stops at 3 or 5 rounds instead of 4 | `v3-unwrap.test.js`, `engines/php/test/unwrap.php` |
+| PCRE2 JIT answers differently from the PCRE2 interpreter (seen with libpcre2 10.46, Ubuntu 26.04: `(?:__proto__|prototype)["']{0,2}\.x` missed `a.prototype.x`; written as `["']?["']?` instead) | `engines/php/test/regression.php` and `tools/check_rules.py` in the ubuntu CI jobs (JIT on); the `jit-off` job passes the same input |
 | a PCRE error in PHP is treated as "no match" | `engines/php/test/pcre.php` (Preg and Score) |
 | JIT fallback removed, or `pcre.jit` not restored | `engines/php/test/pcre.php` |
 | PHP accepts `(?i)`, `\Z`, `{,n}` | `engines/php/test/dialect.php`, `check_dialect.py` |
