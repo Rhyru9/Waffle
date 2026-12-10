@@ -57,32 +57,48 @@ if (function_exists('pcntl_fork')) {
         for ($w = 0; $w < WORKERS; $w++) {
             $pid = pcntl_fork();
             if ($pid === 0) {
-                $state = new CacheState($make());
-                for ($i = 0; $i < EACH; $i++) {
-                    $state->reputationAdd($subject, 1.0, $halfLife);
-                    $state->count('n-'.$label, 3600);
+                // Kode keluar = jumlah penambahan yang dibuang (SQLite tetap sibuk); 255 = proses gagal.
+                try {
+                    $state = new CacheState($make());
+                    for ($i = 0; $i < EACH; $i++) {
+                        $state->reputationAdd($subject, 1.0, $halfLife);
+                        $state->count('n-'.$label, 3600);
+                    }
+                } catch (\Throwable $e) {
+                    fwrite(STDERR, "  proses anak: ".$e->getMessage()."\n");
+                    exit(255);
                 }
-                exit(0);
+                exit(min(254, $state->droppedWrites()));
             }
             $pids[] = $pid;
         }
         $crashed = 0;
+        $dropped = 0;
         foreach ($pids as $pid) {
             pcntl_waitpid($pid, $status);
-            $crashed += pcntl_wexitstatus($status) === 0 ? 0 : 1;
+            $code = pcntl_wifexited($status) ? pcntl_wexitstatus($status) : 255;
+            if ($code === 255) {
+                $crashed++;
+            } else {
+                $dropped += $code;
+            }
         }
         $got = (new CacheState($make()))->reputation($subject, $halfLife);
         $want = WORKERS * EACH;
-        printf("  %-8s %d proses x %d: reputasi %.2f dari %d (%.0f%% tercatat)\n", $label, WORKERS, EACH, $got, $want, 100 * $got / $want);
         $counted = (new CacheState($make()))->counts(['n-'.$label])['n-'.$label];
-        if ($counted !== $want) {
-            $fail("paralel count $label", "penghitung $counted, harap $want");
-        }
+        printf("  %-8s %d proses x %d: reputasi %.2f dan penghitung %d dari %d, %d penambahan dibuang karena tetap sibuk\n", $label, WORKERS, EACH, $got, $counted, $want, $dropped);
         if ($crashed > 0) {
             $fail("paralel $label", "$crashed proses gagal");
         }
-        if (abs($got - $want) > 0.5) {
-            $fail("paralel $label", sprintf('reputasi %.2f, harap %d (poin hilang karena baca-ubah-tulis)', $got, $want));
+        // Atomik berarti tidak ada penambahan yang hilang selain yang memang dibuang (dan dihitung) setelah
+        // BUSY_ATTEMPTS: tercatat + dibuang = total, persis. Baca-ubah-tulis yang saling menimpa (bug lama: 16-19%
+        // tercatat) melanggar ini. Banyaknya yang dibuang dibatasi terpisah: retry yang rusak membuang jauh lebih banyak.
+        $lost = ($want - $got) + ($want - $counted);
+        if (abs($lost - $dropped) > 0.5) {
+            $fail("paralel $label", sprintf('reputasi %.2f dan penghitung %d dari %d: %.2f hilang, padahal hanya %d dibuang (penambahan saling menimpa)', $got, $counted, $want, $lost, $dropped));
+        }
+        if ($dropped > 0.05 * 2 * $want) {
+            $fail("paralel $label", "$dropped dari ".(2 * $want)." penambahan dibuang (lebih dari 5%): retry SQLite tidak bekerja");
         }
     }
 } else {

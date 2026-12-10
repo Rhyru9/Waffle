@@ -35,10 +35,22 @@ final class CacheState implements StateStore
     /** @var \Closure(): float */
     private \Closure $clock;
 
+    /** Penambahan yang tidak tercatat karena SQLite tetap sibuk setelah BUSY_ATTEMPTS (lihat retryBusy). */
+    private int $dropped = 0;
+
     /** @param (\Closure(): float)|null $clock jam (detik, pecahan); hanya diganti oleh tes */
     public function __construct(private Cache $cache, ?\Closure $clock = null)
     {
         $this->clock = $clock ?? fn (): float => microtime(true);
+    }
+
+    /**
+     * Jumlah penambahan (reputasi, rate limit, statistik) milik objek ini yang tidak tercatat karena database cache
+     * tetap terkunci. Selain itu tidak ada penambahan yang hilang: tes paralel memeriksa tercatat + dibuang = total.
+     */
+    public function droppedWrites(): int
+    {
+        return $this->dropped;
     }
 
     public function reputationAdd(string $subject, float $points, int $halfLife): float
@@ -127,8 +139,14 @@ final class CacheState implements StateStore
         } else {
             $value = $add();
         }
+        if (! is_int($value)) {
+            // increment() tetap sibuk (null), atau kuncinya tidak ada karena add() tetap sibuk (false): tidak tercatat.
+            $this->dropped++;
 
-        return is_int($value) ? $value : (int) $this->cache->get($key, 0);
+            return (int) $this->cache->get($key, 0);
+        }
+
+        return $value;
     }
 
     /**
