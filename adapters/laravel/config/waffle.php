@@ -217,7 +217,8 @@ return [
 
     'response' => [
         'status' => 403,
-        // Pesan JSON. Di halaman HTML, pesan ini menggantikan teks bawaan bila diubah dari nilai ini.
+        // Pesan untuk klien. Selama nilai ini tidak diubah, JSON dan halaman HTML memakai teks bawaan dalam bahasa
+        // klien (lihat locale di bawah); bila diubah, teks ini dipakai apa adanya di keduanya.
         'message' => 'Request diblokir oleh firewall.',
         // Bahasa halaman blokir: auto (Accept-Language pengunjung, lalu app.locale, lalu en) atau id | en | zh | ru.
         // Teks dapat ditimpa di lang/vendor/waffle/{locale}/blocked.php (php artisan vendor:publish --tag=waffle-lang).

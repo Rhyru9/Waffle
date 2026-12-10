@@ -24,7 +24,7 @@ return [
         'n_bans' => ':n active ban|:n active bans', 'n_events' => ':n event in 24 hours|:n events in 24 hours',
         'change_mode' => 'Change mode', 'theme' => 'Theme', 'theme_auto' => 'Match system', 'theme_light' => 'Light', 'theme_dark' => 'Dark',
         'collapse' => 'Collapse sidebar', 'search' => 'Search events', 'search_ph' => 'Search IP, path, or #id',
-        'live' => 'Refresh automatically every 30 seconds', 'off_bar' => 'Waffle is off: requests are not inspected.', 'activate' => 'Turn on →',
+        'live_label' => 'Live', 'live' => 'Refresh automatically every 30 seconds', 'off_bar' => 'Waffle is off: requests are not inspected.', 'activate' => 'Turn on →',
         'tz' => 'Panel time zone (waffle.panel.timezone)', 'private' => 'Admin panel · do not share this link', 'language' => 'Language',
     ],
     'mode' => [
@@ -187,5 +187,15 @@ return [
         'confirm_off' => 'Turn Waffle off? No requests will be inspected.',
         'v_enum' => ':field must be one of: :values.', 'v_int' => ':field must be a whole number from :min to :max.', 'v_list' => ':field could not be read as a list.',
         'flash_saved' => 'Settings saved.', 'flash_reset' => 'All settings restored to config/waffle.php.',
+    ],
+    // Finding locations, IP sources, and ban/block reasons stored by the engine (translated when shown).
+    'loc' => ['path' => 'path', 'query' => 'query string', 'body' => 'body', 'file' => 'uploaded file', 'cookie' => 'cookie', 'header' => 'header', 'request' => 'whole request'],
+    'ip_src' => ['remote_addr' => 'direct connection (REMOTE_ADDR)', 'spoofed' => 'direct connection; forwarding header ignored'],
+    'reason' => [
+        'reputation' => 'reputation :rep: :why', 'banned' => 'IP banned: :why', 'where' => ':param (:loc)',
+        'score_at' => ':class score :score in :where', 'score' => ':class score :score',
+        'upload' => 'dangerous upload (:rule) in :where', 'redirect' => 'redirect to another host in :where',
+        'error' => 'engine could not inspect a value (fail-closed)', 'oversize' => 'value over the size limit',
+        'rate' => 'rate limit exceeded', 'limit' => 'inspection limit reached',
     ],
 ];

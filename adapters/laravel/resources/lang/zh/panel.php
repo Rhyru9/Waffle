@@ -24,7 +24,7 @@ return [
         'n_bans' => ':n 个有效封禁', 'n_events' => '24 小时内 :n 个事件',
         'change_mode' => '更改模式', 'theme' => '主题', 'theme_auto' => '跟随系统', 'theme_light' => '浅色', 'theme_dark' => '深色',
         'collapse' => '收起侧栏', 'search' => '搜索事件', 'search_ph' => '搜索 IP、路径或 #编号',
-        'live' => '每 30 秒自动刷新', 'off_bar' => 'Waffle 已关闭：不检查请求。', 'activate' => '开启 →',
+        'live_label' => '实时', 'live' => '每 30 秒自动刷新', 'off_bar' => 'Waffle 已关闭：不检查请求。', 'activate' => '开启 →',
         'tz' => '面板时区（waffle.panel.timezone）', 'private' => '管理面板 · 请勿分享此链接', 'language' => '语言',
     ],
     'mode' => [
@@ -187,5 +187,15 @@ return [
         'confirm_off' => '关闭 Waffle？将不再检查任何请求。',
         'v_enum' => ':field 必须是以下之一：:values。', 'v_int' => ':field 必须是 :min–:max 之间的整数。', 'v_list' => '无法将 :field 读取为列表。',
         'flash_saved' => '设置已保存。', 'flash_reset' => '所有设置已恢复为 config/waffle.php。',
+    ],
+    // 发现位置、IP 来源，以及引擎保存的封禁/拦截原因（显示时翻译）。
+    'loc' => ['path' => '路径', 'query' => '查询字符串', 'body' => '请求体', 'file' => '上传文件', 'cookie' => 'Cookie', 'header' => '请求头', 'request' => '整个请求'],
+    'ip_src' => ['remote_addr' => '直接连接（REMOTE_ADDR）', 'spoofed' => '直接连接；已忽略转发头部'],
+    'reason' => [
+        'reputation' => '信誉 :rep：:why', 'banned' => 'IP 已封禁：:why', 'where' => ':param（:loc）',
+        'score_at' => ':class 分数 :score，位于 :where', 'score' => ':class 分数 :score',
+        'upload' => '危险上传（:rule），位于 :where', 'redirect' => '重定向到其他主机，位于 :where',
+        'error' => '引擎无法检查某个值（失败即拦截）', 'oversize' => '值超过大小限制',
+        'rate' => '超出限流', 'limit' => '达到检查上限',
     ],
 ];

@@ -104,7 +104,8 @@ browser language, then `app.locale`, then English).
 
 Blocked visitors see a page with the incident ID, time, IP and HTTP status; the reason and attack class are never
 sent. There are three variants: blocked (403), banned IP (403) and rate limited (429, with a countdown from
-`Retry-After`). JSON clients still receive `{message, incident}`.
+`Retry-After`). JSON clients still receive `{message, incident}`; unless `response.message` is changed, `message` is
+in the same language as the page (Accept-Language or `response.locale`).
 
 <p align="center">
 <img src="../../docs/screenshots/blocked-en.webp" alt="What a blocked visitor sees: an incident ID, never the matched rule." width="560"><br>

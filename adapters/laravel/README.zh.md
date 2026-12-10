@@ -99,7 +99,7 @@ Gate::define('viewWaffle', fn ($user) => $user->is_admin);
 ### 拦截页面
 
 被拦截的访客会看到包含事件编号、时间、IP 和 HTTP 状态的页面；拦截原因和攻击类别绝不会发送给客户端。页面分三种：
-已拦截（403）、IP 被封禁（403）和限流（429，按 `Retry-After` 倒计时）。JSON 客户端仍收到 `{message, incident}`。
+已拦截（403）、IP 被封禁（403）和限流（429，按 `Retry-After` 倒计时）。JSON 客户端仍收到 `{message, incident}`；只要未修改 `response.message`，`message` 与页面使用同一语言（Accept-Language 或 `response.locale`）。
 
 <p align="center">
 <img src="../../docs/screenshots/blocked-zh.webp" alt="被拦截的访客看到的页面：只有事件编号，不会显示命中的规则。" width="560"><br>

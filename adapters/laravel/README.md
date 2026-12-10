@@ -104,7 +104,8 @@ browser, lalu `app.locale`, lalu Inggris).
 
 Pengunjung yang diblokir melihat halaman dengan kode insiden, waktu, IP, dan status HTTP; alasan dan kelas serangan
 tidak pernah dikirim. Ada tiga jenis: diblokir (403), IP di-ban (403), dan rate limit (429, dengan hitung mundur dari
-`Retry-After`). Klien JSON tetap menerima `{message, incident}`.
+`Retry-After`). Klien JSON tetap menerima `{message, incident}`; selama `response.message` tidak diubah, `message`
+memakai bahasa yang sama dengan halaman (Accept-Language atau `response.locale`).
 
 <p align="center">
 <img src="../../docs/screenshots/blocked-id.webp" alt="Yang dilihat pengunjung yang diblokir: ID insiden, bukan aturan yang cocok." width="560"><br>
