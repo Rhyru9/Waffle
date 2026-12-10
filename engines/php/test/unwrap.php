@@ -22,7 +22,7 @@ function nest(string $layer, int $depth, string $core): string
 $vectors = [
     ['${lower:J}ndi', "Jndi"], ['${${lower:J}ndi:x}', '${Jndi:x}'], ['${${::-j}ndi:ldap://x/a}', '${jndi:ldap://x/a}'],
     ['${upper:a}${lower:B}', "aB"], ['${${${::-j}${::-n}di:x}}', '${${jndi:x}}'], ['${a:b-c}', "c"], ['${a:b-}', '${a:b-}'],
-    ["plain", "plain"], ['${lower:ab}', '${lower:ab}'], ['${${${${${lower:a}}}}}', '${${${${a}}}}'], ['${x:y-é}', "é"], ['${lower:😀}', "😀"],
+    ["plain", "plain"], ['${${${${${lower:a}}}}}', '${${${${a}}}}'], ['${x:y-é}', "é"], ['${lower:😀}', "😀"],
     ['${a:b-x}', "x"], ['${a:b-${a:b-${a:b-${a:b-x}}}}', "x"], ['${a:b-${a:b-${a:b-${a:b-${a:b-x}}}}}', '${a:b-x}'],
     ['${a:b-${a:b-${a:b-${a:b-${a:b-${a:b-x}}}}}}', '${a:b-${a:b-x}}'],
     ['${a:b-${a:b-${a:b-${lower:x}}}}', "x"], ['${a:b-${a:b-${a:b-${a:b-${a:b-${lower:x}}}}}}', '${a:b-x}'],
@@ -48,6 +48,31 @@ foreach (['${a:b-@}', '${::-@}', '${x:y-@}'] as $layer) {
 for ($depth = 1; $depth <= 8; $depth++) {
     $want = $depth <= 4 ? "x" : nest('${a:b-@}', $depth - 4, "x");
     $check("lower inside default, depth {$depth}", Unwrap::unwrap(nest('${a:b-@}', $depth, '${lower:x}')), $want);
+}
+// Where Unwrap deliberately differs from v3 (see engines/js/src/v3/unwrap.js); same list as v3-unwrap.test.js.
+$log4j = [
+    ['${lower:ab}', "ab"], ['${jndi:${lower:ldap}://x/a}', '${jndi:ldap://x/a}'], ['${jndi:${upper:rmi}://x/a}', '${jndi:rmi://x/a}'],
+    ['${jndi:${::-ldap}://x/a}', '${jndi:ldap://x/a}'], ['${jndi:${date:\'ldap\'}://x/a}', '${jndi:ldap://x/a}'],
+    ['${jndi:ld${lower:ap}://x/a}', '${jndi:ldap://x/a}'], ['${jndi:ld${::-}ap://x/a}', '${jndi:ldap://x/a}'],
+    ['${env:a-b:-ldap}', "ldap"], ['${::-}', ""], ['${lower:}', ""], ['${home:-/tmp}', "/tmp"], ['${a:b-cd-e}', "e"],
+    ['${jndi:ldap://x/a-b}', '${jndi:ldap://x/a-b}'], ['${jndi:ldap://x/a:-b}', '${jndi:ldap://x/a:-b}'],
+    ['${ jndi :ldap://x/a-b}', '${ jndi :ldap://x/a-b}'], ['${${::-j}ndi:ldap://x/a-b}', '${jndi:ldap://x/a-b}'],
+    ['${date:\'l\'d}', '${date:\'l\'d}'], ["\${\u{85}jndi:ldap://x/a-b}", "b"], ["\${\u{feff}jndi:ldap://x/a-b}", "b"],
+];
+foreach ($log4j as [$input, $want]) {
+    $check("log4j vector " . json_encode($input), Unwrap::unwrap($input), $want);
+}
+// Linear time on the shapes that make a lazy "[^{}]*?-([^{}]*)" quadratic (seconds at this size).
+$started = microtime(true);
+foreach (['${a:' . str_repeat("-", 100000), '${a' . str_repeat(":-", 50000), '${lower:' . str_repeat("a", 100000),
+    "\${date:'" . str_repeat("a", 100000), '${jndi:' . str_repeat("-", 100000), str_repeat('${lower:', 50000),
+    str_repeat('${a:b-', 50000)] as $shape) {
+    Unwrap::unwrap($shape);
+}
+$elapsed = (int) ((microtime(true) - $started) * 1000);
+if ($elapsed > 1500) {
+    fwrite(STDERR, "unwrap is not linear: {$elapsed} ms\n");
+    $failed++;
 }
 if ($failed > 0) {
     exit(1);

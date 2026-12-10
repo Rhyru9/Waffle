@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "pack": "dec04704966345c4ea2a203efe4befbf835bf0ad5d09e3fa23d6199fcbf062a9",
+  "pack": "acae8af36bf5f9345fa871e2b0c2c6ca8ff0be9bad8483a909f76479cff633b3",
   "files": {
     "fixtures/inspect.json": "f5b551809535bc1be9e6799503d129797f60613b207fee08a9d2aea39142bf93",
     "schema/rule-pack.schema.json": "410268dc692f50c242d5c26e96ea8a24cb8254fe2274cace5b7da61f1322f0d7",

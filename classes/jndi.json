@@ -42,6 +42,13 @@
       "weight": 2,
       "view": "n",
       "pattern": "\\$\\{[^\\s{}]{0,40}\\$\\{[^\\s]{0,160}?(?:ldaps?|rmi|dns|iiop|corba|nds|nis)://"
+    },
+    {
+      "id": "jndi.scheme_lookup",
+      "family": "scheme_lookup",
+      "weight": 4,
+      "view": "j",
+      "pattern": "\\$\\{\\s*jndi\\s*:[^\\s{}:/]{0,12}\\$\\{"
     }
   ]
 }

@@ -30,7 +30,7 @@
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "47c118672cd24a97ac3137ff42383e69f513920e41ebdcd42d114bb9bd25f548"
+      "sha256": "0939d852fa1cbe8c6eccde4691829ae7bf1c81ff404738198bc8d3558ea47d33"
     },
     {
       "id": "ssrf",
@@ -65,7 +65,7 @@
     {
       "id": "jndi",
       "file": "classes/jndi.json",
-      "sha256": "d7d2e0b3792823721b1afc6a280d96bb973c968567b850afff00a4af6c458123"
+      "sha256": "adf549b7b887781fd182229170f70f0e7e6df9df994ddf76f584c4ae4170f503"
     },
     {
       "id": "deser",

@@ -29,7 +29,8 @@ inspect(param, value)
       py/lower.js      str.lower()    <- tables from tools/gen_pydata.py (py/data.js)
     py/html.js      html.unescape     <- html (WHATWG)
     py/strip.js     str.strip()       <- for the redirect gate
-    v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x}
+    v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x} (not faithful: any length, ${date:'x'}, the first
+                                         ":-" as Log4j reads it, and ${jndi:...} itself is never opened)
   v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test; view s: s OR s2; view x: n OR x2); inspect/classify pick the
                   highest score, ties -> earliest class, and only if the score >= threshold
 pack (loaded once):
