@@ -42,6 +42,20 @@
       "weight": 3,
       "view": "r",
       "pattern": "^\\s*[=+\\-@]\\s*[a-z][\\w.-]{0,20}\\s*\\|\\s*['\"]"
+    },
+    {
+      "id": "csvi.dde_cmd",
+      "family": "csv_formula",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\b(?:cmd|powershell|pwsh|mshta|msiexec|rundll32|regsvr32|certutil|bitsadmin|wscript|cscript|msexcel)\\s*\\|\\s*['\"]"
+    },
+    {
+      "id": "csvi.exfil_concat",
+      "family": "csv_formula",
+      "weight": 1,
+      "view": "n",
+      "pattern": "^\\s*[=+\\-@][^\\n]{0,60}\\b(?:hyperlink|importxml|importdata|importhtml|importfeed|webservice|image)\\s*\\([^\\n]{0,120}(?:[\"']\\s*&\\s*\\$?[a-z]{1,3}\\$?\\d{1,6}\\b|\\bconcat(?:enate)?\\s*\\([^\\n]{0,80}\\b\\$?[a-z]{1,3}\\$?\\d{1,6}\\b)"
     }
   ]
 }

@@ -137,8 +137,46 @@ $check('XXE UTF-16 di parameter (dipangkas TrimStrings)', $req('POST', ['xml' =>
 // --- nama kunci dan operator
 $check('payload di nama parameter query', Request::create('/probe?'.rawurlencode($xss).'=1', 'GET', [], [], [], $ip()), $blocked);
 $check('payload di nama kunci JSON', $raw('application/json', json_encode([$sqli => 1])), $blocked);
-$check('password[$ne] terdeteksi (tidak dilewati except.params)', $req('POST', ['username' => 'admin', 'password' => ['$ne' => '1']], $ip()), ['action' => 'flag']);
-$check('username[$ne] dari JSON terdeteksi', $raw('application/json', json_encode(['username' => ['$ne' => 1]])), ['action' => 'flag']);
+// PHP mengganti spasi/titik di nama dengan "_" dan memotong di "[": nama mentah harus tetap diperiksa
+$form = function (string $body) use ($req, $ip) {
+    parse_str($body, $parsed);
+
+    return $req('POST', $parsed, $ip() + ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'], $body);
+};
+$check('PHP di body form tanpa "=" (nama diubah PHP)', $form("<?php exec('id',\$o);echo \$o[0]; ?>"), $blocked);
+$check('SQLi di nama parameter body form', $form(rawurlencode($sqli).'=1'), $blocked);
+$check('argumen PHP-CGI di query', Request::create('/probe?-d+allow_url_include%3d1+-d+auto_prepend_file%3dphp://input', 'GET', [], [], [], $ip()), $blocked);
+$check('argumen PHP-CGI soft hyphen (CVE-2024-4577)', Request::create('/probe?%ADd+allow_url_include%3d1+%ADd+auto_prepend_file%3dphp://input', 'GET', [], [], [], $ip()), $blocked);
+$check('wajar: flag tanpa nilai dan nama berspasi', Request::create('/probe?debug&first+name=Budi&items[0]=a&v=1.2', 'GET', [], [], [], $ip()), $allowed);
+$check('wajar: form dengan nama berspasi dan array', $form('first+name=Budi&tags[]=a&tags[]=b&note=see+you'), $allowed);
+// Operator NoSQL pada field kredensial = pola bypass login; sinyal kedua (nosqli.auth_op) menaikkan ke blokir.
+$check('password[$ne] diblokir (tidak dilewati except.params)', $req('POST', ['username' => 'admin', 'password' => ['$ne' => '1']], $ip()), $blocked);
+// except.params dicocokkan persis seperti PHP membaca nama parameter: "PASSWORD" bukan "password" bagi aplikasi
+// (model tanpa guard menulisnya ke kolom, cast hashed dan $dontFlash tidak berlaku), jadi tetap diperiksa.
+$check('wajar: nilai password dilewati except.params', $req('POST', ['email' => 'a@b.test', 'password' => $xss], $ip()), $allowed);
+$check('wajar: user[password] skalar dilewati except.params', $req('POST', ['user' => ['password' => $xss]], $ip()), $allowed);
+$check('PASSWORD (huruf besar) tetap diperiksa', $req('POST', ['email' => 'a@b.test', 'PASSWORD' => $xss], $ip()), $blocked);
+$check('Password tetap diperiksa', $req('POST', ['Password' => $xss], $ip()), $blocked);
+$check('user[Password] tetap diperiksa', $req('POST', ['user' => ['Password' => $xss]], $ip()), $blocked);
+$check('_TOKEN di query tetap diperiksa', $req('GET', ['_TOKEN' => $sqli], $ip()), $blocked);
+$check('username[$ne] dari JSON diblokir',$raw('application/json', json_encode(['username' => ['$ne' => 1]])), $blocked);
+$check('wajar: filter gaya Strapi filters[title][$eq]', $req('GET', ['filters' => ['title' => ['$eq' => 'hello']]], $ip()), $allowed);
+// Operator kueri yang bersarang di wadah filter (Strapi/Feathers/qs) tidak bisa dibedakan dari injeksi hanya dari
+// namanya: tidak ditandai, jadi juga tidak menambah reputasi (dulu skor 3: pengguna wajar ter-ban pada request ke-16).
+// Operator di nama tingkat atas (id[$ne]) tetap ditandai, dan di field login/kata sandi tetap memblokir.
+$check('wajar: filter Strapi bersarang filters[status][$ne]', $req('GET', ['filters' => ['status' => ['$ne' => 'draft']]], $ip()), ['status' => 200, 'action' => 'allow']);
+$strapi = ['REMOTE_ADDR' => '198.51.100.77'];
+for ($i = 1; $i <= 20; $i++) {
+    $check("wajar: filter Strapi berulang #$i dari IP yang sama", $req('GET', ['filters' => ['price' => ['$gt' => (string) $i]]], $strapi), ['status' => 200, 'action' => 'allow']);
+}
+$check('NoSQL: kata sandi bersarang user[password][$ne]', $req('POST', ['user' => ['email' => 'a@b.c', 'password' => ['$ne' => 'x']]], $ip()), $blocked);
+$check('NoSQL: operator tingkat atas id[$ne] ditandai', $req('GET', ['id' => ['$ne' => '1']], $ip()), ['status' => 200, 'action' => 'flag']);
+$grid = [];
+for ($i = 0; $i < 600; $i++) {
+    $grid[intdiv($i, 20)][$i % 20] = '1';
+}
+// a[i][j] diurai PHP tanpa kehilangan nama: tidak boleh dihitung dua kali (dulu 600 field sudah menembus max_params 1000).
+$check('wajar: form 600 field grid[i][j]', $req('GET', ['grid' => $grid], $ip()), ['status' => 200, 'action' => 'allow']);
 
 // Mesin aturan membaca nama daun data.next sebagai kunci redirect (RedirectGuard dimatikan agar yang diuji mesinnya).
 config(['waffle.redirect.action' => 'off']);
@@ -336,6 +374,15 @@ foreach ([
     'url=https://evil.example', 'redirect_uri=https://client.example/callback', 'callback=https://hooks.example/x', 'q=https://evil.example',
 ] as $qs) {
     $check("redirect lewat: $qs", $query($qs), ['status' => 200]);
+}
+// url/redirect_uri/callback boleh menunjuk ke luar (RedirectGuard tidak memeriksanya), tetapi userinfo yang meniru host
+// tepercaya tetap ditangkap mesin, termasuk bila disisipi TAB/CR/LF/VT/spasi yang dibuang atau di-encode peramban
+// (WHATWG URL): dulu skor 0, bahkan tidak tercatat di shadow.
+foreach ([
+    'url=http://shop.example%09@evil.example/', 'redirect_uri=ht%09tp://shop.example@evil.example/', 'callback=https:%09//shop.example%0D%0A@evil.example',
+    'url=http://shop.example%0B@evil.example/', 'url=http://shop.example%20@evil.example/', 'url=%01http://shop.example@evil.example/',
+] as $qs) {
+    $check("redirect ditolak (userinfo + byte kontrol): $qs", $query($qs), $blocked);
 }
 config(['waffle.redirect.allowed_hosts' => ['*.partner.example', 'docs.example']]);
 app(Settings::class)->flush();

@@ -19,6 +19,14 @@
    [
     "next",
     " http://%@"
+   ],
+   [
+    "url",
+    "http://trusted.example.com\t@evil.tld/"
+   ],
+   [
+    "redirect_uri",
+    "ht\ttp://trusted.example.com%0d%0a@evil.tld/"
    ]
   ],
   "redirect.redir_scheme": [
@@ -70,6 +78,46 @@
     "next",
     "/%09/evil.example"
    ]
+  ],
+  "redirect.redir_quirk": [
+   [
+    "next",
+    "/\\/evil.com"
+   ],
+   [
+    "next",
+    "https:/\\evil.com"
+   ],
+   [
+    "next",
+    "//evil。com"
+   ]
+  ],
+  "redirect.redir_userinfo_host": [
+   [
+    "next",
+    "https://good.com@evil.com"
+   ],
+   [
+    "callback",
+    "\u0001https:\t//trus\tted.example.com\u000b@evil.tld"
+   ]
+  ],
+  "redirect.redir_suffix_trick": [
+   [
+    "next",
+    "https://evil.com?.good.com"
+   ],
+   [
+    "next",
+    "http://evil.com%23.good.com/"
+   ]
+  ],
+  "redirect.redir_nested": [
+   [
+    "next",
+    "/redirect?url=//evil.com"
+   ]
   ]
  },
  "detect": [
@@ -81,6 +129,26 @@
   [
    "url",
    "https:evil.com",
+   "redirect"
+  ],
+  [
+   "next",
+   "https://evil.com?.good.com",
+   "redirect"
+  ],
+  [
+   "next",
+   "/redirect?url=//evil.com",
+   "redirect"
+  ],
+  [
+   "url",
+   "http://trusted.example.com\t@evil.tld/",
+   "redirect"
+  ],
+  [
+   "next",
+   "h\tt\tt\tp\ts\t:\t/\t/trusted.example.com\t\t@evil.tld",
    "redirect"
   ]
  ],
@@ -112,6 +180,30 @@
   [
    "next",
    "/ /dashboard"
+  ],
+  [
+   "next",
+   "/dashboard?tab=settings"
+  ],
+  [
+   "next",
+   "/login?next=/home"
+  ],
+  [
+   "next",
+   "https://example.com/path?x=1"
+  ],
+  [
+   "url",
+   "https://cdn.example.com/u/@scope/pkg"
+  ],
+  [
+   "url",
+   "https://example.com/?email=a@b.com"
+  ],
+  [
+   "next",
+   "https://example.com/#@top"
   ]
  ]
 }

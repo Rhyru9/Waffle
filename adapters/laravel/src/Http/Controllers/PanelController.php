@@ -77,7 +77,7 @@ final class PanelController extends Controller
             'wouldBlock' => (clone $events)->whereIn('would', ['block', 'ban'])->count(),
             // Contoh untuk kartu status: yang akan diblokir (shadow) atau yang sudah diblokir (enforce).
             'examples' => (clone $events)->whereIn($this->settings->get('mode') === 'enforce' ? 'action' : 'would', ['block', 'ban'])
-                ->orderByDesc('score')->orderByDesc('id')->limit(3)->get(),
+                ->orderByDesc('score')->orderByDesc('id')->limit(5)->get(),
         ]);
     }
 

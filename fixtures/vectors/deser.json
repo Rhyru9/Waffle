@@ -170,6 +170,12 @@
     "q",
     "/wEyxBEAAQAAAP////8BAAAAAAAAAAwCAAAAXk1pY3Jvc29mdC5Qb3dlclNoZWxsLkVkaXRvcg=="
    ]
+  ],
+  "deser.php_gadget": [
+   [
+    "q",
+    "O:40:\"Illuminate\\Broadcasting\\PendingBroadcast\":2:{}"
+   ]
   ]
  },
  "detect": [
@@ -181,6 +187,11 @@
   [
    "q",
    "{\"x\":\"_$$ND_FUNC$$_function(){require('child_process')}()\"}",
+   "deser"
+  ],
+  [
+   "q",
+   "O:32:\"Monolog\\Handler\\SyslogUdpHandler\":1:{}",
    "deser"
   ]
  ],
@@ -216,6 +227,10 @@
   [
    "q",
    "/weyerhaeuser/company/annual/reports"
+  ],
+  [
+   "q",
+   "Illuminate Broadcasting docs"
   ]
  ]
 }

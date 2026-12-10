@@ -204,6 +204,102 @@
     "q",
     "<style>@import'//evil.example/x.css'</style>"
    ]
+  ],
+  "xss.prop_call": [
+   [
+    "q",
+    "<script>parent['alert'](1)</script>"
+   ],
+   [
+    "q",
+    "self[\"alert\"](2)"
+   ],
+   [
+    "q",
+    "[]['constructor']['constructor']('x')()"
+   ]
+  ],
+  "xss.tagged_call": [
+   [
+    "q",
+    "<svg onload=alert`1`>"
+   ],
+   [
+    "q",
+    "x=prompt`xss`"
+   ]
+  ],
+  "xss.attr_lead_break": [
+   [
+    "q",
+    "\"onmouseover=alert(1)//"
+   ],
+   [
+    "q",
+    "x\" onerror=alert()1 a=\""
+   ],
+   [
+    "q",
+    "%22%20onfocus%3dprompt(1)%20autofocus"
+   ]
+  ],
+  "xss.semi_call_comment": [
+   [
+    "q",
+    "48e71%3balert(1)//503466e3"
+   ],
+   [
+    "q",
+    "1;prompt(document.domain)//"
+   ]
+  ],
+  "xss.script_src_rel": [
+   [
+    "q",
+    "<script src=//3334957647/1>"
+   ],
+   [
+    "q",
+    "<SCRIPT SRC=//evil.example/x.js></SCRIPT>"
+   ]
+  ],
+  "xss.js_esc_call": [
+   [
+    "q",
+    "<script>\\u0061lert(1)</script>"
+   ],
+   [
+    "q",
+    "\\u0061\\u006c\\u0065\\u0072\\u0074(1)"
+   ]
+  ],
+  "xss.script_body_call": [
+   [
+    "q",
+    "<script>print()</script>"
+   ],
+   [
+    "q",
+    "<script src=x>init()</script>"
+   ]
+  ],
+  "xss.sink_ref": [
+   [
+    "q",
+    "<script>(alert)(1)</script>"
+   ],
+   [
+    "q",
+    "\"onmouseover=[1].find(alert)//"
+   ],
+   [
+    "q",
+    "top['al'%2B'ert'](1)"
+   ],
+   [
+    "q",
+    "promise.then(confirm)"
+   ]
   ]
  },
  "detect": [
@@ -246,6 +342,26 @@
    "q",
    "ja/**/vascript:alert(1)",
    "xss"
+  ],
+  [
+   "q",
+   "<script>self['alert'](2)</script>",
+   "xss"
+  ],
+  [
+   "q",
+   "\"onmouseover=alert(1)//",
+   "xss"
+  ],
+  [
+   "q",
+   "\"onmouseover=[1].find(alert)//",
+   "xss"
+  ],
+  [
+   "q",
+   "<script>top[\"al\"+\"ert\"](1)</script>",
+   "xss"
   ]
  ],
  "benign": [
@@ -268,6 +384,46 @@
   [
    "q",
    "@import is a CSS at-rule"
+  ],
+  [
+   "q",
+   "call the `alert` function from the page"
+  ],
+  [
+   "q",
+   "obj['name'] and arr[\"total\"]"
+  ],
+  [
+   "q",
+   "price; alert level is high // note"
+  ],
+  [
+   "q",
+   "he said \"one = two\""
+  ],
+  [
+   "q",
+   "obj[\"constructor\"][\"name\"]"
+  ],
+  [
+   "q",
+   "55\" online=true"
+  ],
+  [
+   "q",
+   "{\"name\":\"\\u00e9cole\",\"x\":\"\\u003cb\\u003e\"}"
+  ],
+  [
+   "q",
+   "set severity (alert) (default)"
+  ],
+  [
+   "q",
+   "items.find(x => x.id == 2)"
+  ],
+  [
+   "q",
+   "use arr[\"a\"] + arr[\"b\"] here"
   ]
  ]
 }

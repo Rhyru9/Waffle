@@ -200,7 +200,10 @@ With Redis, reputation is computed by a single Lua script inside Redis (read, de
 using the Redis clock, so several application servers behind a load balancer share the same reputation, bans, rate
 limits, and statistics. Because the addition happens inside one script, parallel requests from the same subject do not
 overwrite each other, and every key gets its TTL in the same step so no state is left behind. The `cache` driver
-(file/database) still works, but it is not atomic and is not suitable for many servers.
+(database/file/memcached) is atomic too: reputation is kept as a weighted sum that only needs the cache's `increment()`
+(wrapped in a lock on the file store), so parallel requests do not overwrite each other. The differences: decay uses
+each application server's clock, and a database cache on SQLite has a single writer. For many parallel requests use
+Redis, or set `'transaction_mode' => 'IMMEDIATE'` (PHP >= 8.4) on the SQLite connection.
 
 | Redis key | Contents | TTL |
 |---|---|---|
@@ -243,7 +246,8 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 - **Multipart bodies.** The injection rules read only the file name; the upload guard checks contents for executable
   code and archives (`upload` under [Configuration](#configuration)). Binary bodies (`application/octet-stream`,
   `image/*`, ...) are not inspected; text bodies (XML, `text/plain`, JSON under any Content-Type) are inspected as `_raw`.
-- **Exceptions.** `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips
+- **Exceptions.** `except.params` skips scalar values with exactly the same name, case included: `password[$ne]=1`
+  and `PASSWORD=...` are still inspected. `except.cookies` skips
   only cookies whose content is Laravel-encrypted; other cookies with a matching name are still inspected.
 - **Sensitive fields.** Values of parameters named like a password, token or card data (`new_password`, `user[pass]`,
   `api_key`, `otp`, `cvv`, ...) are still inspected, but stored in events as `[redacted]`.

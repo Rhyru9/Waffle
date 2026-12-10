@@ -196,6 +196,34 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\bclass\\s*\\.\\s*module\\s*\\.\\s*classloader\\b"
+    },
+    {
+      "id": "codei.php_cgi_args",
+      "family": "php",
+      "weight": 4,
+      "view": "n",
+      "pattern": "(?:^|[\\s&?])[^\\w\\s]d\\s*(?:allow_url_include|auto_prepend_file|auto_append_file|open_basedir|disable_functions|safe_mode|cgi\\.force_redirect|allow_url_fopen)\\s*="
+    },
+    {
+      "id": "codei.php_chr_chain",
+      "family": "php",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\bchr\\s*\\(\\s*\\d{1,3}\\s*\\)(?:\\s*\\.\\s*chr\\s*\\(\\s*\\d{1,3}\\s*\\)){2}"
+    },
+    {
+      "id": "codei.php_breakout_call",
+      "family": "php",
+      "weight": 2,
+      "view": "s",
+      "pattern": "(?:^|['\"/])\\s*[;.]\\s*(?:print|system|passthru|exec|shell_exec|phpinfo|eval|assert|popen|proc_open|var_dump|die)\\s*[(`]"
+    },
+    {
+      "id": "codei.php_dollar_brace",
+      "family": "php",
+      "weight": 3,
+      "view": "s",
+      "pattern": "\\$\\{\\s*@?\\s*(?:print|system|phpinfo|eval|passthru|exec|assert|shell_exec|md5|die)\\s*\\("
     }
   ]
 }

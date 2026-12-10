@@ -6,14 +6,14 @@
       "family": "boolean",
       "weight": 3,
       "view": "s",
-      "pattern": "\\b(?:and|or)\\s*(?:\\(+\\s*)?\\d+\\s*(?:=|<>|!=|<=|>=|<|>|like|rlike|regexp)\\s*(?:\\(+\\s*)?(?:\\d|select\\b|['\"(]|\\w+\\s*\\()"
+      "pattern": "(?:\\b(?:and|or)|&&|\\|\\|)\\s*(?:\\(+\\s*)?\\d+\\s*(?:=|<>|!=|<=|>=|<|>|like|rlike|regexp)\\s*(?:\\(+\\s*)?(?:\\d|select\\b|['\"(]|\\w+\\s*\\()"
     },
     {
       "id": "sqli.cmp_str",
       "family": "boolean",
       "weight": 3,
       "view": "s",
-      "pattern": "\\b(?:and|or)\\s*(?:\\(+\\s*)?(['\"])\\w*\\1[\\s)]*(?:=|<>|!=|<|>|like|rlike|regexp|in\\s*\\()[\\s(]*['\"]"
+      "pattern": "(?:\\b(?:and|or)|&&|\\|\\|)\\s*(?:\\(+\\s*)?(['\"])\\w*\\1[\\s)]*(?:=|<>|!=|<|>|like|rlike|regexp|in\\s*\\()[\\s(]*['\"]"
     },
     {
       "id": "sqli.select_struct",
@@ -160,7 +160,7 @@
       "family": "boolean",
       "weight": 3,
       "view": "s",
-      "pattern": "['\"]\\s*(?:or|and)\\s+['\"]{2}|\\bor\\s*['\"]{2}\\s*=\\s*['\"]"
+      "pattern": "['\"]\\s*(?:(?:or|and)\\s+|(?:\\|\\||&&)\\s*)['\"]{2}|\\bor\\s*['\"]{2}\\s*=\\s*['\"]"
     },
     {
       "id": "sqli.ident_cmp",
@@ -209,7 +209,7 @@
       "family": "boolean",
       "weight": 3,
       "view": "s",
-      "pattern": "\\b(?:or|and)\\s+['\"]?\\d+['\"]?\\s*(?:=|<>|!=|<|>|like)\\s*['\"]?\\d+"
+      "pattern": "(?:\\b(?:or|and)\\s+|(?:&&|\\|\\|)\\s*)['\"]?\\d+['\"]?\\s*(?:=|<>|!=|<|>|like)\\s*['\"]?\\d+"
     },
     {
       "id": "sqli.bool_str",
@@ -258,7 +258,7 @@
       "family": "comment",
       "weight": 1,
       "view": "s",
-      "pattern": "\\)\\s*(?:--[\\s+-]*$|#\\s*$)"
+      "pattern": "\\)\\s*(?:--(?:[\\s+-][^\\n]{0,200})?$|#[^\\n]{0,200}$)"
     },
     {
       "id": "sqli.taut_quoted",
@@ -412,7 +412,7 @@
       "family": "order",
       "weight": 3,
       "view": "s",
-      "pattern": "^\\s*(?:[\\w.-]{0,40}['\"`)]+\\s*)?(?:order|group)\\s+by\\s+\\d+(?:\\s*,\\s*\\d+)*\\s*,?\\s*(?:--[\\s+-]*|#\\s*|;\\s*)?$"
+      "pattern": "^\\s*(?:[\\w.-]{0,40}['\"`)]+\\s*|[\\w.-]{1,40}\\s+(?=(?:order|group)\\s+by\\s+\\d+[\\d\\s,]*(?:--|#)))?(?:order|group)\\s+by\\s+\\d+(?:\\s*,\\s*\\d+)*\\s*,?\\s*(?:--(?:[\\s+-][^\\n]{0,200})?|#[^\\n]{0,200}|;\\s*)?$"
     },
     {
       "id": "sqli.order_probe",

@@ -102,12 +102,86 @@
     "q",
     "function() { return this.role == 'admin' }"
    ]
+  ],
+  "nosqli.auth_op": [
+   [
+    "username[$ne]",
+    "x"
+   ],
+   [
+    "password[$regex]",
+    "^a"
+   ]
+  ],
+  "nosqli.key_exec": [
+   [
+    "q[$where]",
+    "sleep(5000)"
+   ]
+  ],
+  "nosqli.auth_op_json": [
+   [
+    "q",
+    "{\"username\": {\"$ne\": null}}"
+   ]
+  ],
+  "nosqli.js_op": [
+   [
+    "q",
+    "{\"$where\": \"this.password.length > 0\"}"
+   ]
+  ],
+  "nosqli.return_true": [
+   [
+    "q",
+    "';return true;var x='"
+   ]
+  ],
+  "nosqli.nosql_op_nested": [
+   [
+    "filters.status[$ne]",
+    "draft"
+   ],
+   [
+    "where[age][$gte]",
+    "18"
+   ]
+  ],
+  "nosqli.auth_op_nested": [
+   [
+    "user.password[$ne]",
+    "x"
+   ],
+   [
+    "data[email][$gt]",
+    ""
+   ]
   ]
  },
  "detect": [
   [
    "q",
    "{\"$gt\":\"\"}",
+   "nosqli"
+  ],
+  [
+   "username[$ne]",
+   "x",
+   "nosqli"
+  ],
+  [
+   "q",
+   "{\"$where\": \"this.a > 0\"}",
+   "nosqli"
+  ],
+  [
+   "user.password[$ne]",
+   "x",
+   "nosqli"
+  ],
+  [
+   "filters.x[$where]",
+   "sleep(1)",
    "nosqli"
   ]
  ],
@@ -139,6 +213,26 @@
   [
    "q",
    "function(){ return true } is a JS snippet"
+  ],
+  [
+   "filters[title][$eq]",
+   "hello"
+  ],
+  [
+   "q",
+   "return true if the user is admin"
+  ],
+  [
+   "filters.status[$ne]",
+   "draft"
+  ],
+  [
+   "where.age[$gte]",
+   "18"
+  ],
+  [
+   "filters[$or].0.price[$gt]",
+   "5"
   ]
  ]
 }

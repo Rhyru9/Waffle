@@ -27,6 +27,10 @@
    [
     "q",
     "..//..//etc//passwd"
+   ],
+   [
+    "file",
+    "etc/passwd%00"
    ]
   ],
   "traversal.file_scheme": [
@@ -37,6 +41,10 @@
    [
     "q",
     "FiLe:///eTC/hOSts"
+   ],
+   [
+    "file",
+    "netdoc:///etc/passwd"
    ]
   ],
   "traversal.drive_path": [
@@ -113,6 +121,10 @@
    [
     "q",
     "'opt/j/log/"
+   ],
+   [
+    "file",
+    "x=/var//www//html"
    ]
   ],
   "traversal.win_sensitive_hi": [
@@ -185,6 +197,14 @@
    [
     "file",
     "/var/log/lighttpd"
+   ],
+   [
+    "file",
+    "//etc//apache2//httpd.conf"
+   ],
+   [
+    "file",
+    "file:///etc/apt/sources.list"
    ]
   ],
   "traversal.win_abs_path": [
@@ -199,6 +219,10 @@
    [
     "file",
     "c:/windows/system32/drivers/etc/hosts"
+   ],
+   [
+    "file",
+    "c:\\\\windows\\\\win.ini"
    ]
   ],
   "traversal.dotdot_hex": [
@@ -219,6 +243,10 @@
    [
     "file",
     "0x2e0x2e0x2fboot.ini"
+   ],
+   [
+    "file",
+    "0x2e0x2e/0x2e0x2e/etc/passwd"
    ]
   ],
   "traversal.b64_path": [
@@ -253,6 +281,112 @@
    [
     "q",
     "expect://id"
+   ]
+  ],
+  "traversal.dotdot_chain": [
+   [
+    "file",
+    "../../../../administrator/inbox"
+   ],
+   [
+    "file",
+    "..../..../..../..../etc"
+   ],
+   [
+    "path",
+    "/blog/..\\/..\\/..\\/..\\/wp-includes/js"
+   ]
+  ],
+  "traversal.overlong_chain": [
+   [
+    "file",
+    "/..%c0%af..%c0%af..%c0%af"
+   ],
+   [
+    "file",
+    "%c0%ae%c0%ae/%c0%ae%c0%ae/"
+   ],
+   [
+    "file",
+    "..%uEFC8..%uEFC8boot.ini"
+   ]
+  ],
+  "traversal.hex_chain": [
+   [
+    "file",
+    "..2f..2fapache2flogs2ferror.log"
+   ],
+   [
+    "file",
+    "/..0x2f..0x2f..0x2f"
+   ]
+  ],
+  "traversal.sep_obf": [
+   [
+    "file",
+    "?.%c1%9c?.%c1%9cetc%c1%9cpasswd"
+   ],
+   [
+    "file",
+    "..%uF025..%uF025etc%uF025passwd"
+   ],
+   [
+    "file",
+    ".../.0x5c.../.0x5cetc0x5cissue"
+   ],
+   [
+    "file",
+    "windows%c0%afsystem32%c0%afdrivers"
+   ]
+  ],
+  "traversal.etc_target": [
+   [
+    "file",
+    "/etc/apt/sources.list"
+   ],
+   [
+    "file",
+    "../../etc/wu-ftpd/ftpaccess"
+   ],
+   [
+    "file",
+    "/./etc/./apt/./sources.list"
+   ]
+  ],
+  "traversal.lead_chain3": [
+   [
+    "file",
+    "../../../administrator/inbox"
+   ],
+   [
+    "file",
+    "/..%5c..%5c..%5c"
+   ]
+  ],
+  "traversal.win_conf_whole": [
+   [
+    "file",
+    "C:\\apache\\php\\php.ini"
+   ],
+   [
+    "file",
+    "c:/mysql/data/mysql.err"
+   ]
+  ],
+  "traversal.iconv_chain": [
+   [
+    "file",
+    "php://filter/convert.iconv.UTF8.CSISO2022KR|convert.base64-encode/resource=index.php"
+   ],
+   [
+    "file",
+    "convert.iconv.CP1390.CSIBM932"
+   ]
+  ],
+  "traversal.phar_polyglot": [
+   [
+    "file",
+    "phar://uploads/x.jpg/test.txt"
    ]
   ]
  },
@@ -295,6 +429,46 @@
   [
    "q",
    "/*../../../../etc/passwd*/",
+   "traversal"
+  ],
+  [
+   "file",
+   "../../../../administrator/inbox",
+   "traversal"
+  ],
+  [
+   "file",
+   "/..%c0%af..%c0%af..%c0%af",
+   "traversal"
+  ],
+  [
+   "file",
+   "0x2e0x2e\\0x2e0x2e\\/etc/passwd",
+   "traversal"
+  ],
+  [
+   "file",
+   "?.%c1%9c?.%c1%9cetc%c1%9cpasswd",
+   "traversal"
+  ],
+  [
+   "file",
+   "convert.iconv.CP1390.CSIBM932",
+   "traversal"
+  ],
+  [
+   "file",
+   "//usr//local//etc//apache2//httpd.conf",
+   "traversal"
+  ],
+  [
+   "file",
+   "file:///etc/apt/sources.list",
+   "traversal"
+  ],
+  [
+   "file",
+   "phar://uploads/avatar.png/x",
    "traversal"
   ]
  ],
@@ -342,6 +516,46 @@
   [
    "q",
    "PHP filter extension docs"
+  ],
+  [
+   "q",
+   "1. intro... 2. setup... 3. usage... 4. faq"
+  ],
+  [
+   "q",
+   "100%c0ffee"
+  ],
+  [
+   "q",
+   "loading.... please wait.... done...."
+  ],
+  [
+   "q",
+   "a//b//c//d and etc"
+  ],
+  [
+   "q",
+   "fetch/hosts list"
+  ],
+  [
+   "q",
+   "and so on etc. passwd reset link"
+  ],
+  [
+   "q",
+   "see windows 10 / system settings"
+  ],
+  [
+   "q",
+   "edit the php.ini file in xampp"
+  ],
+  [
+   "q",
+   "see https://example.com//etc listing"
+  ],
+  [
+   "q",
+   "the phar archive format"
   ]
  ]
 }

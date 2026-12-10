@@ -39,6 +39,9 @@
   $pctText = $fmtPct($pct);
   $bpct = $totals['requests'] > 0 ? $totals['blocked'] / $totals['requests'] * 100 : 0;
   $bpctText = $fmtPct($bpct);
+  // Penghitung request ada di cache (bisa ter-reset oleh cache:clear saat deploy, atau dicuplik 1:10 di cache database/file),
+  // sedangkan event ada di database. Bila penghitung lebih kecil dari jumlah event, persentasenya tidak bermakna.
+  $pctOf = fn (int $part, string $text) => $totals['requests'] >= $part ? $tc('dash.pct_of', $totals['requests'], ['pct' => $text]) : $tr('dash.pct_unknown');
   $topClass = $classes->first();
   $topIp = $ips->first();
   // Donut: total semua event berkelas; kelas di luar 8 teratas digabung menjadi "lainnya".
@@ -140,8 +143,8 @@
       <div>
         <h2 id="st-h" class="sr-only">{{ $tr('dash.ready') }}</h2>
         <div class="big"><b><a href="{{ $q(['would' => 'block']) }}">{{ $n($wouldBlock) }}</a></b><span>{{ $tr('dash.would_big') }}</span></div>
-        <div class="meter" role="img" aria-label="{{ $tr('dash.pct_aria', ['pct' => $pctText]) }}">@if ($wouldBlock > 0)<span style="width:{{ max(1.5, min(100, $pct)) }}%"></span>@endif</div>
-        <p class="hint" style="margin-top:6px">{{ $tc('dash.pct_of', $totals['requests'], ['pct' => $pctText]) }}</p>
+        <div class="meter" role="img" aria-label="{{ $tr('dash.pct_aria', ['pct' => $pctText]) }}">@if ($wouldBlock > 0 && $totals['requests'] >= $wouldBlock)<span style="width:{{ max(1.5, min(100, $pct)) }}%"></span>@endif</div>
+        <p class="hint" style="margin-top:6px">{{ $pctOf($wouldBlock, $pctText) }}</p>
       </div>
       <ul class="checks" aria-label="{{ $tr('dash.checks') }}">
         <li>
@@ -187,8 +190,8 @@
       <div>
         <h2 id="st-h" class="sr-only">{{ $tr('dash.protecting') }}</h2>
         <div class="big"><b><a href="{{ $q(['action' => 'block']) }}">{{ $n($totals['blocked']) }}</a></b><span>{{ $tr('dash.blocked_big') }}</span></div>
-        <div class="meter solid" role="img" aria-label="{{ $tr('dash.pct_aria', ['pct' => $bpctText]) }}">@if ($totals['blocked'] > 0)<span style="width:{{ max(1.5, min(100, $bpct)) }}%"></span>@endif</div>
-        <p class="hint" style="margin-top:6px">{{ $tc('dash.pct_of', $totals['requests'], ['pct' => $bpctText]) }}</p>
+        <div class="meter solid" role="img" aria-label="{{ $tr('dash.pct_aria', ['pct' => $bpctText]) }}">@if ($totals['blocked'] > 0 && $totals['requests'] >= $totals['blocked'])<span style="width:{{ max(1.5, min(100, $bpct)) }}%"></span>@endif</div>
+        <p class="hint" style="margin-top:6px">{{ $pctOf((int) $totals['blocked'], $bpctText) }}</p>
       </div>
       <ul class="checks">
         <li><a class="{{ $totals['bans'] > 0 ? 'attn' : 'ok' }}" href="{{ route('waffle.bans') }}">@include('waffle::panel.partials.icon', ['n' => 'ban'])<span>{{ $tr('dash.active_bans') }}</span><small>{{ $n($totals['bans']) }}</small></a></li>

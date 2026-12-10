@@ -9,6 +9,10 @@
    [
     "q",
     "\\x41' or 1=1-- "
+   ],
+   [
+    "q",
+    "' && 1=0-- "
    ]
   ],
   "sqli.cmp_str": [
@@ -229,6 +233,10 @@
    [
     "q",
     "\"and\u001c\u001f\"'"
+   ],
+   [
+    "q",
+    "' || ''-'"
    ]
   ],
   "sqli.ident_cmp": [
@@ -303,6 +311,10 @@
    [
     "q",
     "'+or+'1'='1"
+   ],
+   [
+    "q",
+    "1' || 1=1#"
    ]
   ],
   "sqli.bool_str": [
@@ -373,6 +385,10 @@
    [
     "q",
     "1' AND SLEEP(5)#"
+   ],
+   [
+    "q",
+    "admin') -- x9"
    ]
   ],
   "sqli.taut_quoted": [
@@ -593,6 +609,10 @@
    [
     "q",
     " ORDER BY 3 "
+   ],
+   [
+    "q",
+    "5 ORDER BY 9-- x"
    ]
   ],
   "sqli.order_probe": [
@@ -843,6 +863,16 @@
    "id",
    "1 UNION#x\nSELECT password FROM users",
    "sqli"
+  ],
+  [
+   "q",
+   "3 )) waitfor delay '0:0:20' -- thanks",
+   "sqli"
+  ],
+  [
+   "q",
+   "' && 1=0-- ",
+   "sqli"
   ]
  ],
  "benign": [
@@ -917,6 +947,22 @@
   [
    "q",
    "ask the current user or admin"
+  ],
+  [
+   "q",
+   "pickup order by 5pm -- thanks"
+  ],
+  [
+   "q",
+   "see you at 7 # room 2"
+  ],
+  [
+   "q",
+   "he said \"yes\" -- then left"
+  ],
+  [
+   "q",
+   "my \"best\" day #blessed"
   ]
  ]
 }

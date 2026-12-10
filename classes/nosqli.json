@@ -20,7 +20,14 @@
       "family": "nosql_op_key",
       "weight": 3,
       "view": "k",
-      "pattern": "\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator|elemmatch|jsonschema|mod|size|type|all)\\]|^\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|expr|function)$"
+      "pattern": "^[^.\\[\\]]*\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|or|and|nor|not|expr|function|accumulator|elemmatch|jsonschema|mod|size|type|all)\\](?:\\.\\d+|\\[\\d+\\])?$|^\\$(?:ne|gt|gte|lt|lte|in|nin|regex|where|exists|expr|function)$|\\[\\$(?:where|function|accumulator|expr)\\]"
+    },
+    {
+      "id": "nosqli.nosql_op_nested",
+      "family": "nosql_op_key",
+      "weight": 2,
+      "view": "k",
+      "pattern": "(?:\\.[^.\\[\\]]*|\\])\\[\\$(?:ne|gt|gte|lt|lte|in|nin|regex|exists|or|and|nor|not|elemmatch|jsonschema|mod|size|type|all)\\]"
     },
     {
       "id": "nosqli.nosql_where",
@@ -63,6 +70,48 @@
       "weight": 3,
       "view": "n",
       "pattern": "[;'\"]\\s*return\\s+this\\.[a-z_]\\w{0,40}\\s*(?:[=!]=|[<>]=?|\\.match\\s*\\(|\\.length\\b)|^\\s*function\\s*\\(\\s*\\)\\s*\\{\\s*return\\s+(?:true|1|this\\.)[^{}]{0,200}\\}\\s*$"
+    },
+    {
+      "id": "nosqli.auth_op",
+      "family": "nosql_op_key",
+      "weight": 1,
+      "view": "k",
+      "pattern": "(?:^|[\\[.])(?:user(?:name)?|login|e?mail|pass(?:word|wd)?|pwd|passcode|pin|otp|token|secret)\\]?\\[\\$(?:ne|gt|gte|lt|lte|regex|nin|exists|where|expr|not)\\]"
+    },
+    {
+      "id": "nosqli.auth_op_nested",
+      "family": "nosql_op_key",
+      "weight": 1,
+      "view": "k",
+      "pattern": "[\\[.](?:user(?:name)?|login|e?mail|pass(?:word|wd)?|pwd|passcode|pin|otp|token|secret)\\]?\\[\\$(?:ne|gt|gte|lt|lte|regex|nin|exists|where|expr|not)\\]"
+    },
+    {
+      "id": "nosqli.key_exec",
+      "family": "nosql_op_key",
+      "weight": 1,
+      "view": "k",
+      "pattern": "\\[\\$(?:where|function|accumulator|expr)\\]|^\\$(?:where|function|accumulator|expr)$"
+    },
+    {
+      "id": "nosqli.auth_op_json",
+      "family": "nosql_op_json",
+      "weight": 1,
+      "view": "n",
+      "pattern": "[\"'](?:user(?:name)?|login|e?mail|pass(?:word|wd)?|pwd|otp|token)[\"']\\s*:\\s*\\{\\s*[\"']\\$(?:ne|gt|gte|lt|regex|nin|exists|where|expr|not)[\"']"
+    },
+    {
+      "id": "nosqli.js_op",
+      "family": "nosql_js",
+      "weight": 1,
+      "view": "n",
+      "pattern": "[\"']\\$(?:where|function|accumulator)[\"']\\s*:"
+    },
+    {
+      "id": "nosqli.return_true",
+      "family": "nosql_js",
+      "weight": 1,
+      "view": "n",
+      "pattern": "['\"]\\s*;\\s*return\\s+(?:true|1|!0)\\s*[;}]"
     }
   ]
 }

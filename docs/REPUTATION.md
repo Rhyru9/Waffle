@@ -21,7 +21,9 @@ ambangnya, dan cara mengalibrasi bila field bersintaks (kode, log, markdown) mem
 
   `R = R · 0.5^(Δt / half_life) + poin`
 
-  Bawaan `half_life` = 600 detik.
+  Bawaan `half_life` = 600 detik. `CacheState` menghitung nilai yang sama tanpa baca-ubah-tulis: setiap poin ditambah
+  sekali dengan bobot `2^((t_i - s)/half_life)` lewat `increment()` cache, dan R(t) = jumlah · `2^(-(t - s)/half_life)`
+  (s = awal jendela 8 half-life). Request paralel dari satu IP tidak lagi saling menimpa (`test/state.php`).
 - Ban bila `R ≥ ban_threshold` (bawaan **15**). Durasi naik bertahap:
   `ban_durations` = 600, 3600, 86400, 604800 detik; `offense_memory` 30 hari.
 - **Ban hanya terjadi pada mode `enforce`.** Di `shadow`, verdict tetap `flag`; `would` = `ban`
@@ -54,6 +56,12 @@ ban. Satu request yang **diblokir** (skor ≥4) jauh lebih menentukan: 4–5 kal
 - Bila tidak dikecualikan, pengguna sah baru berisiko ban kalau field tersebut dikirim ulang
   **lebih cepat dari ~1/menit** (mis. autosave/retry agresif, SPA yang mengirim ulang tiap
   perubahan). Pada laju wajar (satu simpan per menit atau lebih lambat), skor 3 tidak mem-ban.
+- Filter API bergaya MongoDB (`filters[status][$ne]=draft`, `where[age][$gte]=18`, dipakai frontend
+  Strapi/Feathers/`qs`) tidak ditandai: operator yang bersarang di bawah field lain berskor 2
+  (`nosqli.nosql_op_nested`), jadi tidak menambah poin. Operator di nama tingkat atas (`id[$ne]`) tetap
+  skor 3; di field login/kata sandi/token (`password[$ne]`, `user[password][$ne]`) dan operator eksekusi
+  (`$where`, `$function`) tetap memblokir di kedalaman mana pun. **Jangan** memasukkan `$ne`, `$gt`, dst. ke
+  `except.params`: pengecualian itu berlaku per kunci, sehingga `password[$ne]` ikut tidak diperiksa.
 
 ## Rekomendasi
 

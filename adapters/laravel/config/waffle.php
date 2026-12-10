@@ -165,7 +165,8 @@ return [
         /*
         | State cepat (reputasi, cache ban, rate limit, statistik):
         |   redis : atomik (skrip Lua, jam Redis), disarankan untuk produksi dan lebih dari satu server
-        |   cache : cache Laravel (file/database/array), portabel, reputasi tidak atomik
+        |   cache : cache Laravel (database/file/memcached/array), portabel, atomik lewat increment() cache;
+        |           cache database di SQLite: set 'transaction_mode' => 'IMMEDIATE' bila banyak request paralel
         |   auto  : redis bila CACHE_STORE=redis, selain itu cache
         */
         'driver' => env('WAFFLE_STORE', 'auto'),

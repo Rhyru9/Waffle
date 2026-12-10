@@ -226,7 +226,7 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 ## 行为说明
 
 - **multipart body。** 注入规则只读取文件名；上传防护会检查内容中的可执行代码和压缩包（见[配置](#配置)中的 `upload`）。二进制 body（`application/octet-stream`、`image/*` 等）不检查；文本 body（XML、`text/plain`、任意 Content-Type 下的 JSON）作为 `_raw` 检查。
-- **排除项。** `except.params` 只跳过标量值：`password[$ne]=1` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
+- **排除项。** `except.params` 只跳过名称完全相同（区分大小写）的标量值：`password[$ne]=1` 和 `PASSWORD=...` 仍会检查。`except.cookies` 只跳过内容经 Laravel 加密的 cookie；名称匹配的其他 cookie 仍会检查。
 - **敏感字段。** 名称像密码、令牌或银行卡数据的参数（`new_password`、`user[pass]`、`api_key`、`otp`、`cvv` 等）仍会检查，但在事件中保存为 `[redacted]`。
 - **请求计数。** 使用 `database` 或 `file` 缓存时，仪表盘的请求计数采用抽样（每十个请求写一次），数值为估计；标记和拦截计数保持精确。Redis 统计每个请求。
 - **限流。** 内置限流按 IP 计算；按账号或端点的限流由应用负责。

@@ -39,6 +39,18 @@
    [
     "q",
     "{{config.__cl&#x61;&#x73;s__.__mro__}}"
+   ],
+   [
+    "q",
+    "{{ 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.__class__.__mro__[1].__subclasses__() }}"
+   ],
+   [
+    "q",
+    "{{ '}'.__class__.__mro__[1].__subclasses__() }}"
+   ],
+   [
+    "q",
+    "{% set x = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.__class__.__mro__[1].__subclasses__() %}"
    ]
   ],
   "ssti.tpl_exec": [
@@ -107,6 +119,14 @@
    [
     "q",
     "${ifs}"
+   ],
+   [
+    "q",
+    "{{ 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.__class__.__mro__[1].__subclasses__() }}"
+   ],
+   [
+    "q",
+    "{% set x = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.__class__.__mro__[1].__subclasses__() %}"
    ]
   ],
   "ssti.tpl_globals": [
@@ -153,6 +173,10 @@
    [
     "q",
     "{{ ''['__cl'+'ass__'] }}"
+   ],
+   [
+    "q",
+    "{{ 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'|attr('__cla'+'ss__') }}"
    ]
   ],
   "ssti.tpl_engine_misc": [
@@ -175,6 +199,12 @@
    [
     "q",
     "{{#with \"s\" as |string|}}{{string.sub \"constructor\"}}{{/with}}"
+   ]
+  ],
+  "ssti.smarty_php_exec": [
+   [
+    "q",
+    "{php}echo `id`;{/php}"
    ]
   ]
  },
@@ -202,6 +232,31 @@
   [
    "q",
    "{{config}}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{php}system('id');{/php}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{{ 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.__class__.__mro__[1].__subclasses__() }}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{{ '}'.__class__.__mro__[1].__subclasses__() }}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{% set x = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.__class__.__mro__[1].__subclasses__() %}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{{ 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'|attr('__cla'+'ss__') }}",
    "ssti"
   ]
  ],
@@ -265,6 +320,22 @@
   [
    "q",
    "{{ app.version }}"
+  ],
+  [
+   "q",
+   "smarty php tags were removed in v3"
+  ],
+  [
+   "q",
+   "{{ user.firstName + \" \" + user.lastName + \" (\" + user.email + \") - terakhir masuk \" + formatDate(user.lastLogin) }}"
+  ],
+  [
+   "q",
+   "{% for item in cart.items %}{{ item.name }} - {{ item.qty }} x {{ item.price | currency }}{% endfor %}"
+  ],
+  [
+   "q",
+   "{{ 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }} dan {% if x %}panjang{% endif %}"
   ]
  ]
 }

@@ -23,12 +23,14 @@ inspect(param, value)
                     normSqlMoved()    <- s2: null, or s with line comments ("--"/"#" closed by a newline) moved to
                                          the end ("UNION-- x\nSELECT" -> "union select"); a view-s rule also matches s2
                     normShell(n)      <- x2: null, or n without what a POSIX shell drops from a word ('' "" \ $@ $1
-                                         ${x:0:0} $'\NNN' {a,}; ${ifs} -> " "); only cmdi rules use view x (n OR x2)
+                                         ${x:0:0} $'\NNN' {a,} $() ``; ${ifs} ${ifs%..} $ifs -> " ", before $9 so
+                                         "$ifs$9id" reads " id"); only cmdi rules use view x (n OR x2)
       py/urlquote.js   unquote_plus   <- urllib.parse
       py/lower.js      str.lower()    <- tables from tools/gen_pydata.py (py/data.js)
     py/html.js      html.unescape     <- html (WHATWG)
     py/strip.js     str.strip()       <- for the redirect gate
-    v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x}
+    v3/unwrap.js    _unwrap           <- ${lower:x}, ${a:b-x} (not faithful: any length, ${date:'x'}, the first
+                                         ":-" as Log4j reads it, and ${jndi:...} itself is never opened)
   v3/score.js     scoreClasses: every rule in the pack tests its view (rule.rx.test; view s: s OR s2; view x: n OR x2); inspect/classify pick the
                   highest score, ties -> earliest class, and only if the score >= threshold
 pack (loaded once):

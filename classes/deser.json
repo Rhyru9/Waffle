@@ -119,6 +119,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "^/wey[\\w+/]{40,}={0,2}$"
+    },
+    {
+      "id": "deser.php_gadget",
+      "family": "php_serial",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\bo:[+ ]?\\d+:\"\\\\?(?:illuminate|monolog|guzzlehttp|symfony|laminas|zend|doctrine|swift_|faker|phpunit|predis|league|carbon|yii|cakephp|slim|pydio|dompdf|tcpdf|smarty|twig|phpmailer|wp_|requests_|codeigniter|magento|drupal|typo3|thinkphp|laravel|phpseclib|spatie)[\\w\\\\]*\":"
     }
   ]
 }

@@ -653,6 +653,26 @@
    "host",
    "x;$(rev<<<di)",
    "cmdi"
+  ],
+  [
+   "q",
+   ";$IFS$9id",
+   "cmdi"
+  ],
+  [
+   "q",
+   "| who$()ami",
+   "cmdi"
+  ],
+  [
+   "q",
+   "; who``ami",
+   "cmdi"
+  ],
+  [
+   "q",
+   ";cat${IFS%??}/etc/passwd",
+   "cmdi"
   ]
  ],
  "benign": [

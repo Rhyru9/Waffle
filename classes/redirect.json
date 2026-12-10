@@ -13,7 +13,7 @@
       "family": "redir_userinfo",
       "weight": 3,
       "view": "g",
-      "pattern": "^\\s*https?:[/\\\\]*[^/\\s?#]*@"
+      "pattern": "^[\\s\\x00-\\x20]*h[\\t\\n\\r ]*t[\\t\\n\\r ]*t[\\t\\n\\r ]*p[\\t\\n\\r ]*(?:s[\\t\\n\\r ]*)?:[/\\\\\\t\\n\\r ]*[^/?#]*@"
     },
     {
       "id": "redirect.redir_scheme",
@@ -36,6 +36,34 @@
       "view": "r",
       "key": "^(?:next|url|uri|redirect(?:_?(?:uri|url|to))?|return(?:_?(?:to|url|path))?|continue|dest(?:ination)?|goto|target|forward|callback|back|returnurl|redirecturl)$",
       "pattern": "^\\s*/(?:[\\t\\r\\n]|%0[9ad]){1,20}[/\\\\]"
+    },
+    {
+      "id": "redirect.redir_quirk",
+      "family": "redir_proto_rel",
+      "weight": 1,
+      "view": "g",
+      "pattern": "^\\s*(?:/\\\\|\\\\/|\\\\\\\\|/[\\t\\r\\n]|/%0[9ad]|https?:/?\\\\|〱|(?:https?:)?//[^/\\s?#]{0,100}[。｡．﹒])"
+    },
+    {
+      "id": "redirect.redir_userinfo_host",
+      "family": "redir_userinfo",
+      "weight": 1,
+      "view": "g",
+      "pattern": "^[\\s\\x00-\\x20]*h[\\t\\n\\r ]*t[\\t\\n\\r ]*t[\\t\\n\\r ]*p[\\t\\n\\r ]*(?:s[\\t\\n\\r ]*)?:[/\\\\\\t\\n\\r ]*[^/?#@]{0,100}\\.(?:[a-z][\\t\\n\\r ]*){2,24}(?::\\d{1,5})?[\\x00-\\x20]*@"
+    },
+    {
+      "id": "redirect.redir_suffix_trick",
+      "family": "redir_userinfo",
+      "weight": 3,
+      "view": "g",
+      "pattern": "^\\s*(?:https?:)?//[^/\\s?#]{1,100}(?:[?#]|%23|%3f|%2523)\\.[\\w-]{1,63}\\.[a-z]{2,24}\\b"
+    },
+    {
+      "id": "redirect.redir_nested",
+      "family": "redir_proto_rel",
+      "weight": 3,
+      "view": "g",
+      "pattern": "^\\s*/[^\\s?#]{0,100}\\?(?:[^\\s#]{0,200}&)?(?:url|next|redirect\\w{0,10}|return\\w{0,10}|dest\\w{0,10}|goto|continue|target|to|r|u)=(?:https?:|https?%3a)?(?://|%2f%2f|\\\\\\\\|%5c%5c)"
     }
   ]
 }

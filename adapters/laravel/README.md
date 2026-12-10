@@ -203,7 +203,10 @@ Dengan Redis, reputasi dihitung oleh satu skrip Lua di dalam Redis (baca, luruhk
 atomik) memakai jam Redis, jadi beberapa server aplikasi di belakang load balancer berbagi reputasi, ban, rate limit,
 dan statistik yang sama. Karena penambahan terjadi di dalam satu skrip, request paralel dari satu subjek tidak saling
 menimpa, dan setiap kunci mendapat TTL di langkah yang sama sehingga tidak ada state yang tertinggal. Driver `cache`
-(file/database) tetap jalan, tetapi tidak atomik dan tidak cocok untuk banyak server.
+(database/file/memcached) juga atomik: reputasi disimpan sebagai jumlah berbobot yang cukup ditambah dengan `increment()`
+cache (di store file dibungkus lock), jadi request paralel tidak saling menimpa. Bedanya, peluruhan memakai jam tiap
+server aplikasi, dan cache database di SQLite hanya punya satu penulis: untuk banyak request paralel pakai Redis, atau
+set `'transaction_mode' => 'IMMEDIATE'` (PHP >= 8.4) pada koneksi SQLite.
 
 | Kunci Redis | Isi | TTL |
 |---|---|---|
@@ -246,7 +249,8 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 - **Body multipart.** Aturan injeksi hanya membaca nama file; penjaga upload memeriksa isi untuk kode yang bisa
   dijalankan dan arsip (`upload` di [Konfigurasi](#konfigurasi)). Body biner (`application/octet-stream`, `image/*`,
   ...) tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
-- **Pengecualian.** `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies`
+- **Pengecualian.** `except.params` hanya melewati nilai skalar dengan nama yang persis sama, termasuk huruf besar/kecil:
+  `password[$ne]=1` dan `PASSWORD=...` tetap diperiksa. `except.cookies`
   hanya melewati cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
 - **Field sensitif.** Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`,
   `user[pass]`, `api_key`, `otp`, `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.

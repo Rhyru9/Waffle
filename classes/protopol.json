@@ -32,9 +32,23 @@
     {
       "id": "protopol.proto_nested",
       "family": "proto_nested",
-      "weight": 3,
+      "weight": 4,
       "view": "n",
       "pattern": "__pro__proto__to__|\\bconstruconstructorctor\\b|\\bprotoprototypetype\\b"
+    },
+    {
+      "id": "protopol.gadget_prop",
+      "family": "proto_json",
+      "weight": 1,
+      "view": "n",
+      "pattern": "(?:__proto__|\\bprototype)[\"'\\]]?[\"'\\]]?\\s*[\\[.:]\\s*\\{?\\s*[\"']?(?:isadmin|admin|role|roles|polluted|outputfunctionname|escapefunction|localsname|destructuredlocals|client|compiledebug|sourceurl|shell|node_options|execargv|execpath|argv0|env|exposedheaders|allowedmethods|json spaces|tostring|valueof|innerhtml|srcdoc|transport_url|preventdefault)\\b"
+    },
+    {
+      "id": "protopol.gadget_key",
+      "family": "proto_key",
+      "weight": 1,
+      "view": "k",
+      "pattern": "(?:__proto__|\\bprototype)\\]?[\\[.](?:isadmin|admin|role|roles|polluted|outputfunctionname|escapefunction|localsname|destructuredlocals|client|compiledebug|sourceurl|shell|node_options|execargv|execpath|argv0|env|exposedheaders|allowedmethods|json spaces|tostring|valueof|innerhtml|srcdoc|transport_url|preventdefault)\\b"
     }
   ]
 }
