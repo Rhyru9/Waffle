@@ -28,7 +28,7 @@
       @endphp
       <tr role="row">
         <td role="cell" data-label="{{ $tr('bans.col.ip') }}"><a class="mono" href="{{ route('waffle.events', ['ip' => $b->ip]) }}">{{ $b->ip }}</a><button type="button" class="copy" data-copy="{{ $b->ip }}" title="{{ $tr('copy') }}">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">{{ $tr('copy_x', ['x' => $b->ip]) }}</span></button></td>
-        <td role="cell" data-label="{{ $tr('bans.col.reason') }}">{{ $b->reason }}</td>
+        <td role="cell" data-label="{{ $tr('bans.col.reason') }}">{{ \Waffle\Laravel\Support\PanelLang::reason($b->reason, $panelLocale) }}</td>
         <td role="cell" data-label="{{ $tr('bans.col.source') }}"><span class="pill plain">{{ $sourceLabels[$b->source] ?? $b->source }}</span></td>
         <td role="cell" class="num" data-label="{{ $tr('bans.col.offense') }}">{{ $b->offense }}</td>
         <td role="cell" class="muted" data-label="{{ $tr('bans.col.start') }}"><time datetime="{{ $start->toIso8601String() }}">{{ $start->translatedFormat($tr('fmt.day_time')) }}</time></td>

@@ -24,7 +24,7 @@ return [
         'n_bans' => ':n ban aktif', 'n_events' => ':n event dalam 24 jam',
         'change_mode' => 'Ubah mode', 'theme' => 'Tema', 'theme_auto' => 'Ikuti sistem', 'theme_light' => 'Terang', 'theme_dark' => 'Gelap',
         'collapse' => 'Lipat sidebar', 'search' => 'Cari event', 'search_ph' => 'Cari IP, path, atau #id',
-        'live' => 'Perbarui otomatis tiap 30 detik', 'off_bar' => 'Waffle nonaktif: request tidak diperiksa.', 'activate' => 'Aktifkan →',
+        'live_label' => 'Langsung', 'live' => 'Perbarui otomatis tiap 30 detik', 'off_bar' => 'Waffle nonaktif: request tidak diperiksa.', 'activate' => 'Aktifkan →',
         'tz' => 'Zona waktu panel (waffle.panel.timezone)', 'private' => 'Panel pengelola · jangan bagikan tautannya', 'language' => 'Bahasa',
     ],
     'mode' => [
@@ -187,5 +187,15 @@ return [
         'confirm_off' => 'Nonaktifkan Waffle? Tidak ada request yang akan diperiksa.',
         'v_enum' => ':field harus salah satu dari: :values.', 'v_int' => ':field harus bilangan bulat :min–:max.', 'v_list' => ':field tidak bisa dibaca sebagai daftar.',
         'flash_saved' => 'Pengaturan disimpan.', 'flash_reset' => 'Semua pengaturan kembali ke config/waffle.php.',
+    ],
+    // Lokasi temuan, sumber IP, dan alasan ban/blokir yang disimpan mesin (diterjemahkan saat ditampilkan).
+    'loc' => ['path' => 'path', 'query' => 'query string', 'body' => 'body', 'file' => 'file upload', 'cookie' => 'cookie', 'header' => 'header', 'request' => 'seluruh request'],
+    'ip_src' => ['remote_addr' => 'koneksi langsung (REMOTE_ADDR)', 'spoofed' => 'koneksi langsung; header penerusan diabaikan'],
+    'reason' => [
+        'reputation' => 'reputasi :rep: :why', 'banned' => 'IP di-ban: :why', 'where' => ':param (:loc)',
+        'score_at' => ':class skor :score di :where', 'score' => ':class skor :score',
+        'upload' => 'upload berbahaya (:rule) di :where', 'redirect' => 'redirect ke host lain di :where',
+        'error' => 'mesin gagal memeriksa nilai (fail-closed)', 'oversize' => 'nilai melebihi batas ukuran',
+        'rate' => 'melewati rate limit', 'limit' => 'batas inspeksi tercapai',
     ],
 ];

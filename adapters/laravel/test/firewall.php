@@ -556,6 +556,57 @@ foreach ($response->headers->getCookies() as $cookie) {
 if ($response->getStatusCode() !== 302 || ! isset($jar['waffle_locale']) || ! str_contains($html, '<h1>Обзор</h1>')) {
     $fail('panel: pilihan bahasa disimpan di cookie', 'HTTP '.$response->getStatusCode().', cookie '.(isset($jar['waffle_locale']) ? 'ada' : 'tidak ada'));
 }
+// Teks dari mesin dan database ikut bahasa panel. Alasan ban disimpan Firewall dalam bahasa Indonesia, ban manual dalam
+// bahasa admin yang membuatnya; keduanya ditulis ulang saat ditampilkan, juga untuk data lama. Nama parameter berasal dari
+// klien: placeholder di dalamnya tidak boleh ikut diganti. Teks lain (alasan yang ditulis admin) tampil apa adanya.
+foreach ([
+    ['reputasi 76.18: sqli skor 6 pada query:id', 'en', 'reputation 76.18: sqli score 6 in id (query string)'],
+    ['reputasi 15: sqli skor 6 pada path:path', 'en', 'reputation 15: sqli score 6 in path'],
+    ['reputasi 15.5: upload php_ext pada file:avatar', 'ru', 'репутация 15,5: опасная загрузка (php_ext) в avatar (загруженный файл)'],
+    ['reputasi 20: redirect ke host lain pada query:next', 'zh', '信誉 20：重定向到其他主机，位于 next（查询字符串）'],
+    ['reputasi 16: melewati rate limit', 'en', 'reputation 16: rate limit exceeded'],
+    ['reputasi 17.54: sqli skor 9 pada query:q', 'zh', '信誉 17.54：sqli 分数 9，位于 q（查询字符串）'],
+    ['reputasi 17: sqli skor 17 pada query:q', 'zh', '信誉 17：sqli 分数 17，位于 q（查询字符串）'],
+    ['reputasi 63.01: sqli skor 3', 'zh', '信誉 63.01：sqli 分数 3'],
+    ['reputasi 16: xss skor 3', 'en', 'reputation 16: xss score 3'],
+    ['reputasi 16: sqli skor 6 pada query::why', 'en', 'reputation 16: sqli score 6 in :why (query string)'],
+    ['ip di-ban: reputasi 16: xss skor 3', 'en', 'IP banned: reputation 16: xss score 3'],
+    ['manual dari event #12', 'en', 'manual from event #12'],
+    ['manual from panel', 'id', 'manual dari panel'],
+    ['manual', 'zh', '手动'],
+    ['manual', 'ru', 'вручную'],
+    ['вручную из события #7', 'zh', '手动，来自事件 #7'],
+    ['spam bot dari 2024', 'en', 'spam bot dari 2024'],
+    ['reputasi tinggi sekali', 'en', 'reputasi tinggi sekali'],
+] as [$raw, $loc, $want]) {
+    $got = Waffle\Laravel\Support\PanelLang::reason($raw, $loc);
+    if ($got !== $want) {
+        $fail('panel: alasan ban dalam '.$loc, var_export($raw, true).' -> '.var_export($got, true).', harap '.var_export($want, true));
+    }
+}
+app(Waffle\Laravel\Support\BanList::class)->ban('198.18.9.9', 'reputasi 76.18: sqli skor 6 pada query:id', 'auto', 600);
+$kernel->handle($req('GET', ['id' => "1' OR '1'='1"], ['REMOTE_ADDR' => '198.18.9.10']));
+$queryEvent = (int) $db->table('waffle_events')->where('findings', 'like', '%"location":"query"%')->max('id');
+foreach (['en' => ['reputation 76.18: sqli score 6 in id (query string)', 'query string', 'Live'],
+          'zh' => ['信誉 76.18：sqli 分数 6，位于 id（查询字符串）', '查询字符串', '实时'],
+          'ru' => ['репутация 76,18: sqli, балл 6 в id (строка запроса)', 'строка запроса', 'Онлайн'],
+          'id' => ['reputasi 76,18: sqli skor 6 di id (query string)', 'query string', 'Langsung']] as $loc => [$reason, $where, $live]) {
+    [, $bansHtml] = $panelIn('/waf/bans', ['HTTP_ACCEPT_LANGUAGE' => $loc]);
+    [, $eventHtml] = $panelIn('/waf/events/'.$queryEvent, ['HTTP_ACCEPT_LANGUAGE' => $loc]);
+    [, $dashHtml] = $panelIn('/waf', ['HTTP_ACCEPT_LANGUAGE' => $loc]);
+    $mode = (string) $db->table('waffle_events')->where('id', $queryEvent)->value('mode');
+    $checks = [
+        'alasan ban' => str_contains($bansHtml, e($reason)),
+        'lokasi temuan' => str_contains($eventHtml, '>'.e($where).'</td>'),
+        'mode saat event' => ! str_contains($eventHtml, '<dd>'.$mode.'</dd>') && str_contains($eventHtml, '<dd>'.e(trans('waffle::panel.mode.'.$mode, [], $loc)).'</dd>'),
+        'tombol live' => str_contains($dashHtml, '<span>'.e($live).'</span></button>'),
+        'tanpa teks mesin Indonesia' => $loc === 'id' || preg_match('~reputasi \d| skor \d| pada (?:query|path|body):~', $bansHtml.$eventHtml) !== 1,
+    ];
+    foreach (array_keys(array_filter($checks, fn ($ok) => ! $ok)) as $what) {
+        $fail('panel: '.$what.' dalam '.$loc, 'event #'.$queryEvent);
+    }
+}
+$db->table('waffle_bans')->where('ip', '198.18.9.9')->delete();
 // Pesan galat pengaturan ikut bahasa panel, dengan label field.
 $response = $kernel->handle($req('POST', ['block_threshold' => '999'], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_ACCEPT_LANGUAGE' => 'en', 'HTTP_REFERER' => 'http://localhost/waf/settings'], null, [], '/waf/settings'));
 $bag = $response->getSession()?->get('errors');
@@ -569,7 +620,8 @@ config(['waffle.panel.locale' => 'id']);
 $settings->setMany(['mode' => 'enforce', 'rate_limit.enabled' => false]);
 $response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.7.1', 'HTTP_ACCEPT' => 'text/html', 'HTTP_ACCEPT_LANGUAGE' => 'id-ID,id;q=0.9']));
 $page = (string) $response->getContent();
-if ($response->getStatusCode() !== 403 || ! str_contains($page, 'Permintaan diblokir') || preg_match('~W-\d+~', $page) !== 1
+if ($response->getStatusCode() !== 403 || ! str_contains($page, 'Maaf, permintaan Anda dihentikan') || preg_match('~W-\d+~', $page) !== 1
+    || ! str_contains($page, '<symbol id="wf"') || ! str_contains($page, 'Velarist') || ! str_contains($page, 'Apa yang bisa saya lakukan?')
     || ! str_contains($page, '198.18.7.1') || preg_match('~xss\.|\bxss\b|<script>alert~i', $page) === 1) {
     $fail('halaman blokir: 403 berisi kode insiden dan IP, tanpa kelas/aturan/payload', 'HTTP '.$response->getStatusCode());
 }
@@ -578,11 +630,25 @@ $json = json_decode((string) $response->getContent(), true);
 if ($response->getStatusCode() !== 403 || ! is_array($json) || array_keys($json) !== ['message', 'incident'] || ! str_starts_with((string) $json['incident'], 'W-')) {
     $fail('halaman blokir: JSON tetap {message, incident}', (string) $response->getContent());
 }
+foreach (['en' => 'This site\'s security system stopped your request to keep the site safe.', 'ru' => null, 'id' => null] as $loc => $want) {
+    $want ??= trans('waffle::blocked.block.lead', [], $loc);
+    $response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.8.'.(1 + array_search($loc, ['en', 'ru', 'id'], true)), 'HTTP_ACCEPT' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => $loc]));
+    $json = json_decode((string) $response->getContent(), true);
+    if (($json['message'] ?? null) !== $want || $response->headers->get('Content-Language') !== $loc) {
+        $fail('halaman blokir: pesan JSON dalam '.$loc, (string) $response->getContent());
+    }
+}
+config(['waffle.response.message' => 'Ditolak oleh WAF kami.']);
+$response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.8.9', 'HTTP_ACCEPT' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => 'en']));
+if ((json_decode((string) $response->getContent(), true)['message'] ?? null) !== 'Ditolak oleh WAF kami.') {
+    $fail('halaman blokir: pesan JSON dari config dipakai apa adanya', (string) $response->getContent());
+}
+config(['waffle.response.message' => 'Request diblokir oleh firewall.']);
 $settings->setMany(['rate_limit.enabled' => true, 'rate_limit.max' => 1, 'rate_limit.per' => 30]);
 $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.7.3']));
 $response = $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.7.3', 'HTTP_ACCEPT' => 'text/html', 'HTTP_ACCEPT_LANGUAGE' => 'id-ID,id;q=0.9']));
 $page = (string) $response->getContent();
-if ($response->getStatusCode() !== 429 || ! str_contains($page, 'Terlalu banyak permintaan') || ! str_contains($page, 'data-retry="30"')) {
+if ($response->getStatusCode() !== 429 || ! str_contains($page, 'Mohon tunggu sebentar') || ! str_contains($page, 'data-retry="30"')) {
     $fail('halaman blokir: 429 dengan hitung mundur Retry-After', 'HTTP '.$response->getStatusCode());
 }
 $settings->setMany(['rate_limit.enabled' => false]);
@@ -595,10 +661,10 @@ $blockedIn = function (array $server, int $ip) use ($kernel, $req, $xss): array 
 };
 $cases = [
     ['zh-CN,zh;q=0.9,en;q=0.8', 'auto', 'zh', '请求已被拦截'],
-    ['ru-RU,ru;q=0.9', 'auto', 'ru', 'Запрос заблокирован'],
-    ['en-GB,en;q=0.9', 'auto', 'en', 'Request blocked'],
-    ['fr-FR,de;q=0.8,id;q=0.5', 'auto', 'id', 'Permintaan diblokir'],
-    ['zh-CN', 'ru', 'ru', 'Запрос заблокирован'],
+    ['ru-RU,ru;q=0.9', 'auto', 'ru', 'Извините, запрос заблокирован'],
+    ['en-GB,en;q=0.9', 'auto', 'en', 'Sorry, we stopped this request'],
+    ['fr-FR,de;q=0.8,id;q=0.5', 'auto', 'id', 'Maaf, permintaan Anda dihentikan'],
+    ['zh-CN', 'ru', 'ru', 'Извините, запрос заблокирован'],
 ];
 foreach ($cases as $i => [$accept, $fixed, $want, $title]) {
     config(['waffle.response.locale' => $fixed]);
@@ -609,7 +675,7 @@ foreach ($cases as $i => [$accept, $fixed, $want, $title]) {
 }
 config(['waffle.response.locale' => 'auto', 'app.locale' => 'ja']);
 [$page, $lang] = $blockedIn(['HTTP_ACCEPT_LANGUAGE' => 'ja-JP'], 20);
-if ($lang !== 'en' || ! str_contains($page, 'Request blocked')) {
+if ($lang !== 'en' || ! str_contains($page, 'Sorry, we stopped this request')) {
     $fail('halaman blokir: bahasa tidak didukung jatuh ke en', "Content-Language=$lang");
 }
 config(['app.locale' => 'en']);

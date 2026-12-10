@@ -24,31 +24,36 @@ final class WaffleFirewall
         }
 
         $status = $verdict->status ?? (int) config('waffle.response.status', 403);
-        $message = (string) config('waffle.response.message', 'Request diblokir oleh firewall.');
+        $message = (string) config('waffle.response.message', self::DEFAULT_MESSAGE);
         // Alasan detail sengaja tidak dikirim ke klien (membantu penyerang menyetel payload); cukup nomor insiden.
         $incident = $verdict->eventId ? 'W-'.$verdict->eventId : ($verdict->banId ? 'B-'.$verdict->banId : null);
+        // Jenis menentukan judul, warna, dan pesan bawaan saja; alasan dan kelas serangan tetap tidak dikirim ke klien.
+        $kind = $status === 429 ? 'rate' : ($verdict->banId && ! $verdict->eventId ? 'ban' : 'block');
 
         $retry = $status === 429 ? max(1, (int) $this->settings->get('rate_limit.per', 60)) : null;
         $headers = $retry !== null ? ['Retry-After' => (string) $retry] : [];
-
-        if ($request->expectsJson()) {
-            return response()->json(['message' => $message, 'incident' => $incident], $status, $headers);
-        }
-
-        $client = $request->attributes->get('waffle.client_ip');
         [$locale, $negotiated] = $this->locale($request);
         $headers['Content-Language'] = $locale;
         if ($negotiated) {
             $headers['Vary'] = 'Accept-Language'; // cache/CDN tidak boleh menyajikan bahasa yang salah
         }
 
+        if ($request->expectsJson()) {
+            // Pesan bawaan mengikuti bahasa yang sama dengan halaman HTML; pesan dari config dipakai apa adanya.
+            $custom = $message !== self::DEFAULT_MESSAGE && trim($message) !== '';
+            $text = $custom ? $message : (string) trans('waffle::blocked.'.$kind.'.lead', [], $locale);
+
+            return response()->json(['message' => $text, 'incident' => $incident], $status, $headers);
+        }
+
+        $client = $request->attributes->get('waffle.client_ip');
+
         return response()->view('waffle::blocked', [
             'locale' => $locale,
             'message' => $message,
             'incident' => $incident,
             'status' => $status,
-            // Jenis menentukan judul dan warna saja; alasan dan kelas serangan tetap tidak dikirim ke klien.
-            'kind' => $status === 429 ? 'rate' : ($verdict->banId && ! $verdict->eventId ? 'ban' : 'block'),
+            'kind' => $kind,
             'retry' => $retry,
             'ip' => $client?->ip ?? $request->ip(),
             'time' => gmdate('Y-m-d H:i:s').' UTC',
@@ -57,6 +62,9 @@ final class WaffleFirewall
     }
 
     private const LOCALES = ['id', 'en', 'zh', 'ru'];
+
+    /** Nilai bawaan waffle.response.message; selama tidak diubah, pesan ikut bahasa klien. */
+    private const DEFAULT_MESSAGE = 'Request diblokir oleh firewall.';
 
     /**
      * Bahasa halaman blokir: waffle.response.locale bila dikunci; bila "auto", bahasa pertama di Accept-Language yang

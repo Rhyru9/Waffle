@@ -899,7 +899,7 @@ html[data-side="mini"] .wf .side-tools .icon-btn .ic { transform: scaleX(-1); }
         </form>
         <div class="tb-right">
           @hasSection('live')
-            <button type="button" class="live" data-live aria-pressed="false" title="{{ $tr('nav.live') }}"><i aria-hidden="true"></i><span>Live</span></button>
+            <button type="button" class="live" data-live aria-pressed="false" title="{{ $tr('nav.live') }}"><i aria-hidden="true"></i><span>{{ $tr('nav.live_label') }}</span></button>
           @endif
           <a class="pill {{ $mode }} mode-m" href="{{ route('waffle.settings') }}#sec-mode">{{ $modeLabels[$mode] ?? $mode }}</a>
         </div>

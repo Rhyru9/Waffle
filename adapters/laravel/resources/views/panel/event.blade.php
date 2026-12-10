@@ -53,7 +53,7 @@
       <div class="chips">
         <div class="fact"><span>{{ $tr('event.class') }}</span><b>@include('waffle::panel.partials.cls', ['c' => $top['class'] ?? $event->class])</b></div>
         <div class="fact"><span>{{ $tr('event.score') }}</span><b>{{ $top['score'] ?? $event->score }}</b></div>
-        <div class="fact"><span>{{ $tr('event.location') }}</span><b>{{ $top['location'] ?? '—' }}</b></div>
+        <div class="fact"><span>{{ $tr('event.location') }}</span><b>{{ isset($top['location']) ? \Waffle\Laravel\Support\PanelLang::location($top['location'], $panelLocale) : '—' }}</b></div>
         <div class="fact"><span>{{ $tr('event.param') }}</span><b class="mono">{{ $top['param'] ?? '—' }}</b></div>
       </div>
       <figure class="payload">
@@ -82,7 +82,7 @@
       <dt>{{ $tr('event.request') }}</dt><dd class="mono"><span class="method">{{ $event->method }}</span>{{ $event->path }}</dd>
       <dt>User-Agent</dt><dd class="mono">{{ $event->user_agent ?: '—' }}</dd>
       <dt>{{ $tr('event.class_score') }}</dt><dd>{{ $event->class ?? '—' }} / {{ $event->score }}</dd>
-      <dt>{{ $tr('event.mode_then') }}</dt><dd>{{ $event->mode }}</dd>
+      <dt>{{ $tr('event.mode_then') }}</dt><dd>{{ in_array($event->mode, ['off', 'shadow', 'enforce'], true) ? $tr('mode.'.$event->mode) : $event->mode }}</dd>
       <dt>{{ $tr('event.rep_then') }}</dt><dd>{{ $tr('event.points', ['n' => $num((float) $event->reputation, 1)]) }}</dd>
     </dl>
   </section>
@@ -101,7 +101,7 @@
           <tbody role="rowgroup">
           @foreach ($findings as $f)
             <tr role="row">
-              <td role="cell" data-label="{{ $tr('event.location') }}">{{ $f['location'] ?? '—' }}</td>
+              <td role="cell" data-label="{{ $tr('event.location') }}">{{ isset($f['location']) ? \Waffle\Laravel\Support\PanelLang::location($f['location'], $panelLocale) : '—' }}</td>
               <td role="cell" class="mono" data-label="{{ $tr('event.param') }}">{{ $f['param'] ?? '—' }}</td>
               <td role="cell" data-label="{{ $tr('event.class') }}">@include('waffle::panel.partials.cls', ['c' => $f['class'] ?? null])</td>
               <td role="cell" class="num" data-label="{{ $tr('event.score') }}"><span class="score">{{ $f['score'] ?? 0 }}</span></td>
@@ -119,7 +119,7 @@
     <div class="card" style="margin-bottom:20px">
       <div class="card-header"><h2>IP</h2><span class="mono" style="margin-left:auto">{{ $event->ip }}</span><button type="button" class="copy" data-copy="{{ $event->ip }}" title="{{ $tr('copy_ip') }}">@include('waffle::panel.partials.icon', ['n' => 'copy'])<span class="sr-only">{{ $tr('copy_ip') }}</span></button></div>
       <p class="small muted" style="margin-top:0">
-        {!! $trh('event.source', ['src' => '<b>'.e($event->ip_source ?? 'remote_addr').'</b>']) !!}@if ($event->remote_ip && $event->remote_ip !== $event->ip){!! $trh('event.via_proxy', ['proxy' => '<span class="mono">'.e($event->remote_ip).'</span>']) !!}@endif.
+        {!! $trh('event.source', ['src' => '<b>'.e(\Waffle\Laravel\Support\PanelLang::ipSource($event->ip_source, $panelLocale)).'</b>']) !!}@if ($event->remote_ip && $event->remote_ip !== $event->ip){!! $trh('event.via_proxy', ['proxy' => '<span class="mono">'.e($event->remote_ip).'</span>']) !!}@endif.
       </p>
       @if ($event->ip_source === 'spoofed')
         <div class="banner warn inset">
