@@ -5,7 +5,8 @@ declare(strict_types=1);
 // Beberapa proses (pcntl_fork) menambah poin ke subjek yang sama pada store bersama (file dan database SQLite, dua store
 // yang dipakai instalasi tanpa Redis). Implementasi baca-ubah-tulis kehilangan sebagian besar poin di sini.
 // Lalu peluruhan diperiksa dengan jam buatan: half-life, pergantian jendela akumulator, dan reset.
-// Run: php adapters/laravel/test/state.php (butuh composer install dan ekstensi pcntl untuk bagian paralel).
+// Run: php adapters/laravel/test/state.php (butuh composer install; bagian paralel butuh pcntl, store database butuh
+// pdo_sqlite. Tanpa keduanya bagian itu dilewati, seperti di Windows).
 
 use Illuminate\Cache\DatabaseStore;
 use Illuminate\Cache\FileStore;
@@ -33,18 +34,24 @@ register_shutdown_function(function () use ($base): void {
 
 $stores = [
     'file' => fn () => new Repository((new FileStore(new Filesystem, $base.'/cache'))->setLockDirectory($base.'/locks')),
-    'database' => function () use ($base) {
+];
+// Store database hanya dipakai bagian paralel. Tanpa pdo_sqlite (PHP Windows bawaan) bagian itu dilewati seperti
+// tanpa pcntl, alih-alih seluruh tes berhenti dengan "could not find driver".
+if (extension_loaded('pdo_sqlite')) {
+    $stores['database'] = function () use ($base) {
         $capsule = new Capsule;
         $capsule->addConnection(['driver' => 'sqlite', 'database' => $base.'/cache.sqlite', 'prefix' => '', 'busy_timeout' => 20000]);
         return new Repository(new DatabaseStore($capsule->getConnection(), 'cache', '', 'cache_locks'));
-    },
-];
-touch($base.'/cache.sqlite');
-$init = new Capsule;
-$init->addConnection(['driver' => 'sqlite', 'database' => $base.'/cache.sqlite', 'prefix' => '']);
-$init->getConnection()->statement('PRAGMA journal_mode=WAL');
-$init->getConnection()->statement('CREATE TABLE cache (key varchar PRIMARY KEY, value text NOT NULL, expiration integer NOT NULL)');
-$init->getConnection()->statement('CREATE TABLE cache_locks (key varchar PRIMARY KEY, owner varchar NOT NULL, expiration integer NOT NULL)');
+    };
+    touch($base.'/cache.sqlite');
+    $init = new Capsule;
+    $init->addConnection(['driver' => 'sqlite', 'database' => $base.'/cache.sqlite', 'prefix' => '']);
+    $init->getConnection()->statement('PRAGMA journal_mode=WAL');
+    $init->getConnection()->statement('CREATE TABLE cache (key varchar PRIMARY KEY, value text NOT NULL, expiration integer NOT NULL)');
+    $init->getConnection()->statement('CREATE TABLE cache_locks (key varchar PRIMARY KEY, owner varchar NOT NULL, expiration integer NOT NULL)');
+} else {
+    echo "  (pdo_sqlite tidak ada: store database dilewati)\n";
+}
 
 // --- paralel: WORKERS proses x EACH penambahan 1 poin, half-life sangat panjang (peluruhan dapat diabaikan)
 const WORKERS = 8;
