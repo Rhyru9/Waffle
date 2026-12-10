@@ -620,7 +620,8 @@ config(['waffle.panel.locale' => 'id']);
 $settings->setMany(['mode' => 'enforce', 'rate_limit.enabled' => false]);
 $response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.7.1', 'HTTP_ACCEPT' => 'text/html', 'HTTP_ACCEPT_LANGUAGE' => 'id-ID,id;q=0.9']));
 $page = (string) $response->getContent();
-if ($response->getStatusCode() !== 403 || ! str_contains($page, 'Permintaan diblokir') || preg_match('~W-\d+~', $page) !== 1
+if ($response->getStatusCode() !== 403 || ! str_contains($page, 'Maaf, permintaan Anda dihentikan') || preg_match('~W-\d+~', $page) !== 1
+    || ! str_contains($page, '<symbol id="wf"') || ! str_contains($page, 'Velarist') || ! str_contains($page, 'Apa yang bisa saya lakukan?')
     || ! str_contains($page, '198.18.7.1') || preg_match('~xss\.|\bxss\b|<script>alert~i', $page) === 1) {
     $fail('halaman blokir: 403 berisi kode insiden dan IP, tanpa kelas/aturan/payload', 'HTTP '.$response->getStatusCode());
 }
@@ -629,7 +630,7 @@ $json = json_decode((string) $response->getContent(), true);
 if ($response->getStatusCode() !== 403 || ! is_array($json) || array_keys($json) !== ['message', 'incident'] || ! str_starts_with((string) $json['incident'], 'W-')) {
     $fail('halaman blokir: JSON tetap {message, incident}', (string) $response->getContent());
 }
-foreach (['en' => 'This site\'s security layer stopped your request before it was processed.', 'ru' => null, 'id' => null] as $loc => $want) {
+foreach (['en' => 'This site\'s security system stopped your request to keep the site safe.', 'ru' => null, 'id' => null] as $loc => $want) {
     $want ??= trans('waffle::blocked.block.lead', [], $loc);
     $response = $kernel->handle($req('GET', ['q' => $xss], ['REMOTE_ADDR' => '198.18.8.'.(1 + array_search($loc, ['en', 'ru', 'id'], true)), 'HTTP_ACCEPT' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => $loc]));
     $json = json_decode((string) $response->getContent(), true);
@@ -647,7 +648,7 @@ $settings->setMany(['rate_limit.enabled' => true, 'rate_limit.max' => 1, 'rate_l
 $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.7.3']));
 $response = $kernel->handle($req('GET', [], ['REMOTE_ADDR' => '198.18.7.3', 'HTTP_ACCEPT' => 'text/html', 'HTTP_ACCEPT_LANGUAGE' => 'id-ID,id;q=0.9']));
 $page = (string) $response->getContent();
-if ($response->getStatusCode() !== 429 || ! str_contains($page, 'Terlalu banyak permintaan') || ! str_contains($page, 'data-retry="30"')) {
+if ($response->getStatusCode() !== 429 || ! str_contains($page, 'Mohon tunggu sebentar') || ! str_contains($page, 'data-retry="30"')) {
     $fail('halaman blokir: 429 dengan hitung mundur Retry-After', 'HTTP '.$response->getStatusCode());
 }
 $settings->setMany(['rate_limit.enabled' => false]);
@@ -660,10 +661,10 @@ $blockedIn = function (array $server, int $ip) use ($kernel, $req, $xss): array 
 };
 $cases = [
     ['zh-CN,zh;q=0.9,en;q=0.8', 'auto', 'zh', '请求已被拦截'],
-    ['ru-RU,ru;q=0.9', 'auto', 'ru', 'Запрос заблокирован'],
-    ['en-GB,en;q=0.9', 'auto', 'en', 'Request blocked'],
-    ['fr-FR,de;q=0.8,id;q=0.5', 'auto', 'id', 'Permintaan diblokir'],
-    ['zh-CN', 'ru', 'ru', 'Запрос заблокирован'],
+    ['ru-RU,ru;q=0.9', 'auto', 'ru', 'Извините, запрос заблокирован'],
+    ['en-GB,en;q=0.9', 'auto', 'en', 'Sorry, we stopped this request'],
+    ['fr-FR,de;q=0.8,id;q=0.5', 'auto', 'id', 'Maaf, permintaan Anda dihentikan'],
+    ['zh-CN', 'ru', 'ru', 'Извините, запрос заблокирован'],
 ];
 foreach ($cases as $i => [$accept, $fixed, $want, $title]) {
     config(['waffle.response.locale' => $fixed]);
@@ -674,7 +675,7 @@ foreach ($cases as $i => [$accept, $fixed, $want, $title]) {
 }
 config(['waffle.response.locale' => 'auto', 'app.locale' => 'ja']);
 [$page, $lang] = $blockedIn(['HTTP_ACCEPT_LANGUAGE' => 'ja-JP'], 20);
-if ($lang !== 'en' || ! str_contains($page, 'Request blocked')) {
+if ($lang !== 'en' || ! str_contains($page, 'Sorry, we stopped this request')) {
     $fail('halaman blokir: bahasa tidak didukung jatuh ke en', "Content-Language=$lang");
 }
 config(['app.locale' => 'en']);
