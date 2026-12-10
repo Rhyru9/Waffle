@@ -151,8 +151,9 @@ final class CacheState implements StateStore
 
     /**
      * Ulangi panggilan yang gagal karena SQLite sibuk (SQLITE_BUSY/LOCKED); galat lain diteruskan. Bila tetap sibuk
-     * setelah BUSY_ATTEMPTS, kembalikan $exhausted: satu penambahan hilang pada beban ekstrem (diukur: 32 proses
-     * menulis tanpa jeda, ~5% hilang) jauh lebih ringan daripada melempar galat, yang membuat FailSafeState mematikan
+     * setelah BUSY_ATTEMPTS, kembalikan $exhausted (dihitung di droppedWrites): satu penambahan hilang pada beban
+     * ekstrem (diukur 2026-12-10: 32 proses x 50 penambahan tanpa jeda, ≤0,13% dibuang di macOS, 1,4-2,3% di VM
+     * Linux 4 CPU) jauh lebih ringan daripada melempar galat, yang membuat FailSafeState mematikan
      * reputasi dan rate limit 30 detik. Untuk banyak penulis paralel pakai Redis, atau SQLite dengan
      * 'transaction_mode' => 'IMMEDIATE' (PHP >= 8.4), yang menunggu kunci tulis lewat busy_timeout.
      */
