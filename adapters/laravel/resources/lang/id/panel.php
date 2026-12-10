@@ -59,7 +59,7 @@ return [
         'findings' => 'Temuan', 'findings_sum' => ':f ditandai · :b diblokir', 'no_findings' => 'Belum ada temuan.', 'found_per_hour' => 'Temuan per jam',
         'hourly' => 'Data per jam', 'hourly_caption' => 'Request, temuan, dan blokir per jam', 'hour' => 'Jam',
         'shadow_eyebrow' => 'Shadow · hanya mencatat', 'ready' => 'Kesiapan pindah ke enforce', 'would_big' => 'akan diblokir bila enforce',
-        'pct_of' => ':pct% dari :n request', 'pct_aria' => ':pct% dari request', 'checks' => 'Periksa sebelum enforce',
+        'pct_of' => ':pct% dari :n request', 'pct_unknown' => 'Penghitung trafik ter-reset (cache dibersihkan), persentase tidak tersedia', 'pct_aria' => ':pct% dari request', 'checks' => 'Periksa sebelum enforce',
         'check_review' => 'Pastikan semuanya serangan', 'review_link' => 'tinjau →', 'none_blocked' => 'Tidak ada yang akan diblokir',
         'no_traffic_short' => 'Belum ada trafik', 'top_class' => 'Kelas dominan', 'no_findings_short' => 'Belum ada temuan',
         'top_source' => 'Sumber teratas', 'no_sources' => 'Belum ada sumber mencurigakan', 'ex_would' => 'Contoh yang akan diblokir',

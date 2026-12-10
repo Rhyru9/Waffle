@@ -59,7 +59,7 @@ return [
         'findings' => 'Findings', 'findings_sum' => ':f flagged · :b blocked', 'no_findings' => 'No findings yet.', 'found_per_hour' => 'Findings per hour',
         'hourly' => 'Hourly data', 'hourly_caption' => 'Requests, findings and blocks per hour', 'hour' => 'Hour',
         'shadow_eyebrow' => 'Shadow · logging only', 'ready' => 'Readiness for enforce', 'would_big' => 'would be blocked in enforce',
-        'pct_of' => ':pct% of :n request|:pct% of :n requests', 'pct_aria' => ':pct% of requests', 'checks' => 'Check before enforcing',
+        'pct_of' => ':pct% of :n request|:pct% of :n requests', 'pct_unknown' => 'Traffic counter was reset (cache cleared), percentage unavailable', 'pct_aria' => ':pct% of requests', 'checks' => 'Check before enforcing',
         'check_review' => 'Make sure these are all attacks', 'review_link' => 'review →', 'none_blocked' => 'Nothing would be blocked',
         'no_traffic_short' => 'No traffic yet', 'top_class' => 'Top class', 'no_findings_short' => 'No findings yet',
         'top_source' => 'Top source', 'no_sources' => 'No suspicious sources yet', 'ex_would' => 'Examples that would be blocked',
