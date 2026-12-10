@@ -203,7 +203,10 @@ Dengan Redis, reputasi dihitung oleh satu skrip Lua di dalam Redis (baca, luruhk
 atomik) memakai jam Redis, jadi beberapa server aplikasi di belakang load balancer berbagi reputasi, ban, rate limit,
 dan statistik yang sama. Karena penambahan terjadi di dalam satu skrip, request paralel dari satu subjek tidak saling
 menimpa, dan setiap kunci mendapat TTL di langkah yang sama sehingga tidak ada state yang tertinggal. Driver `cache`
-(file/database) tetap jalan, tetapi tidak atomik dan tidak cocok untuk banyak server.
+(database/file/memcached) juga atomik: reputasi disimpan sebagai jumlah berbobot yang cukup ditambah dengan `increment()`
+cache (di store file dibungkus lock), jadi request paralel tidak saling menimpa. Bedanya, peluruhan memakai jam tiap
+server aplikasi, dan cache database di SQLite hanya punya satu penulis: untuk banyak request paralel pakai Redis, atau
+set `'transaction_mode' => 'IMMEDIATE'` (PHP >= 8.4) pada koneksi SQLite.
 
 | Kunci Redis | Isi | TTL |
 |---|---|---|

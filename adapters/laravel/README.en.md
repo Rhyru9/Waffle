@@ -200,7 +200,10 @@ With Redis, reputation is computed by a single Lua script inside Redis (read, de
 using the Redis clock, so several application servers behind a load balancer share the same reputation, bans, rate
 limits, and statistics. Because the addition happens inside one script, parallel requests from the same subject do not
 overwrite each other, and every key gets its TTL in the same step so no state is left behind. The `cache` driver
-(file/database) still works, but it is not atomic and is not suitable for many servers.
+(database/file/memcached) is atomic too: reputation is kept as a weighted sum that only needs the cache's `increment()`
+(wrapped in a lock on the file store), so parallel requests do not overwrite each other. The differences: decay uses
+each application server's clock, and a database cache on SQLite has a single writer. For many parallel requests use
+Redis, or set `'transaction_mode' => 'IMMEDIATE'` (PHP >= 8.4) on the SQLite connection.
 
 | Redis key | Contents | TTL |
 |---|---|---|

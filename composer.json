@@ -57,7 +57,8 @@
             "php engines/php/test/regression.php",
             "php engines/php/test/vectors.php",
             "php engines/php/test/idn.php",
-            "php adapters/laravel/test/firewall.php"
+            "php adapters/laravel/test/firewall.php",
+            "php adapters/laravel/test/state.php"
         ]
     }
 }

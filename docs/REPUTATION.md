@@ -21,7 +21,9 @@ ambangnya, dan cara mengalibrasi bila field bersintaks (kode, log, markdown) mem
 
   `R = R · 0.5^(Δt / half_life) + poin`
 
-  Bawaan `half_life` = 600 detik.
+  Bawaan `half_life` = 600 detik. `CacheState` menghitung nilai yang sama tanpa baca-ubah-tulis: setiap poin ditambah
+  sekali dengan bobot `2^((t_i - s)/half_life)` lewat `increment()` cache, dan R(t) = jumlah · `2^(-(t - s)/half_life)`
+  (s = awal jendela 8 half-life). Request paralel dari satu IP tidak lagi saling menimpa (`test/state.php`).
 - Ban bila `R ≥ ban_threshold` (bawaan **15**). Durasi naik bertahap:
   `ban_durations` = 600, 3600, 86400, 604800 detik; `offense_memory` 30 hari.
 - **Ban hanya terjadi pada mode `enforce`.** Di `shadow`, verdict tetap `flag`; `would` = `ban`
