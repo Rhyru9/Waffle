@@ -37,7 +37,7 @@ Waffle проверяет каждый параметр запроса внут�
 <tr>
 <td width="33%" valign="top">
 
-**335 правил обнаружения**<br>
+**381 правило обнаружения**<br>
 21 класс атак: от SQL-инъекций и XSS до SSRF, SSTI и Log4Shell, включая варианты обхода.
 
 </td>
@@ -83,7 +83,7 @@ flowchart LR
     R([Запрос]) --> M{{Middleware Waffle}}
     M -->|заблокирован или превышен лимит| X[403 / 429]
     M --> E[Читает каждый параметр<br>query · body · JSON · cookie · header · path]
-    E --> S[Оценивает каждое значение<br>по 335 правилам]
+    E --> S[Оценивает каждое значение<br>по 381 правилу]
     E --> G[Защита загрузок<br>и редиректов]
     S --> D{Решение}
     G --> D
@@ -109,7 +109,7 @@ flowchart LR
 **1. Установка**
 
 ```sh
-composer require rhyru9/waffle:^0.5
+composer require rhyru9/waffle:^0.6
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache   # проверить и скомпилировать правила; запускать при каждом деплое
 ```

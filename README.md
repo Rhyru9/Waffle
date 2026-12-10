@@ -37,7 +37,7 @@ lalu menampilkan setiap keputusan di dasbor bawaan. Tanpa proxy, tanpa layanan e
 <tr>
 <td width="33%" valign="top">
 
-**335 aturan deteksi**<br>
+**381 aturan deteksi**<br>
 21 kelas serangan, dari SQL injection dan XSS sampai SSRF, SSTI, dan Log4Shell, termasuk varian penghindarannya.
 
 </td>
@@ -83,7 +83,7 @@ flowchart LR
     R([Request]) --> M{{Middleware Waffle}}
     M -->|di-ban atau kena rate limit| X[403 / 429]
     M --> E[Baca setiap parameter<br>query · body · JSON · cookie · header · path]
-    E --> S[Nilai setiap value<br>dengan 335 aturan]
+    E --> S[Nilai setiap value<br>dengan 381 aturan]
     E --> G[Penjaga upload<br>dan redirect]
     S --> D{Keputusan}
     G --> D
@@ -109,7 +109,7 @@ Butuh PHP 8.2+ (64-bit, `mbstring`) dan Laravel 11, 12, atau 13.
 **1. Pasang**
 
 ```sh
-composer require rhyru9/waffle:^0.5
+composer require rhyru9/waffle:^0.6
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache   # verifikasi dan kompilasi aturan; jalankan di setiap deploy
 ```

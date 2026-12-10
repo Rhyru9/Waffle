@@ -6,7 +6,7 @@
 
 **本页内容：** [安装](#安装) · [上线流程](#推荐的落地流程) · [面板](#面板) · [判定方式](#判定方式) · [配置](#配置) · [Redis](#redis) · [封禁](#封禁) · [命令](#命令) · [行为说明](#行为说明)
 
-运行在 Laravel 应用内部的应用防火墙（WAF）：用 335 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
+运行在 Laravel 应用内部的应用防火墙（WAF）：用 381 条规则（21 个类别）检查每个请求参数（query、表单、JSON、cookie、
 选定 header、路径段），拦截攻击，按阶梯封禁 IP，并在 `/waf` 提供分析面板。
 
 无需 Python、Node 或外部服务。支持 Laravel 11、12、13；PHP 8.2+（64 位）并启用 `mbstring`。
@@ -19,7 +19,7 @@ php artisan migrate
 php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
 ```
 
-用 `composer require rhyru9/waffle:^0.5` 锁定版本。
+用 `composer require rhyru9/waffle:^0.6` 锁定版本。
 
 <!-- 临时：malware 标记撑销后删除 -->
 > [!NOTE]

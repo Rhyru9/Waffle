@@ -4,7 +4,7 @@ Waffle is a parameter-level detection layer for web applications. It is **not a 
 
 ## Supported versions
 
-Waffle is pre-1.0. Security fixes are provided only for the **latest 0.5.x release** and the **`develop`** branch (the default branch). Older releases do not get backports.
+Waffle is pre-1.0. Security fixes are provided only for the **latest 0.6.x release** and the **`develop`** branch (the default branch). Older releases do not get backports.
 
 ## Reporting a vulnerability
 
