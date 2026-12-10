@@ -151,7 +151,15 @@ $check('wajar: flag tanpa nilai dan nama berspasi', Request::create('/probe?debu
 $check('wajar: form dengan nama berspasi dan array', $form('first+name=Budi&tags[]=a&tags[]=b&note=see+you'), $allowed);
 // Operator NoSQL pada field kredensial = pola bypass login; sinyal kedua (nosqli.auth_op) menaikkan ke blokir.
 $check('password[$ne] diblokir (tidak dilewati except.params)', $req('POST', ['username' => 'admin', 'password' => ['$ne' => '1']], $ip()), $blocked);
-$check('username[$ne] dari JSON diblokir', $raw('application/json', json_encode(['username' => ['$ne' => 1]])), $blocked);
+// except.params dicocokkan persis seperti PHP membaca nama parameter: "PASSWORD" bukan "password" bagi aplikasi
+// (model tanpa guard menulisnya ke kolom, cast hashed dan $dontFlash tidak berlaku), jadi tetap diperiksa.
+$check('wajar: nilai password dilewati except.params', $req('POST', ['email' => 'a@b.test', 'password' => $xss], $ip()), $allowed);
+$check('wajar: user[password] skalar dilewati except.params', $req('POST', ['user' => ['password' => $xss]], $ip()), $allowed);
+$check('PASSWORD (huruf besar) tetap diperiksa', $req('POST', ['email' => 'a@b.test', 'PASSWORD' => $xss], $ip()), $blocked);
+$check('Password tetap diperiksa', $req('POST', ['Password' => $xss], $ip()), $blocked);
+$check('user[Password] tetap diperiksa', $req('POST', ['user' => ['Password' => $xss]], $ip()), $blocked);
+$check('_TOKEN di query tetap diperiksa', $req('GET', ['_TOKEN' => $sqli], $ip()), $blocked);
+$check('username[$ne] dari JSON diblokir',$raw('application/json', json_encode(['username' => ['$ne' => 1]])), $blocked);
 $check('wajar: filter gaya Strapi filters[title][$eq]', $req('GET', ['filters' => ['title' => ['$eq' => 'hello']]], $ip()), $allowed);
 // Operator kueri yang bersarang di wadah filter (Strapi/Feathers/qs) tidak bisa dibedakan dari injeksi hanya dari
 // namanya: tidak ditandai, jadi juga tidak menambah reputasi (dulu skor 3: pengguna wajar ter-ban pada request ke-16).

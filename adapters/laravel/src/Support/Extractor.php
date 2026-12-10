@@ -38,7 +38,9 @@ final class Extractor
         $this->overflow = [];
         $this->truncated = false;
         $inspect = $this->settings['inspect'] ?? [];
-        $skipParams = array_map('strtolower', $this->settings['except']['params'] ?? []);
+        // Dicocokkan persis, seperti PHP dan Laravel membaca nama parameter: bagi aplikasi "PASSWORD" bukan "password"
+        // (model tanpa guard tetap menulisnya ke kolom, sementara cast hashed dan $dontFlash tidak berlaku padanya).
+        $skipParams = array_map(fn ($p) => (string) $p, (array) ($this->settings['except']['params'] ?? []));
 
         if ($inspect['path'] ?? true) {
             // Path utuh dengan nama parameter "path": aturan dengan key ^path$ (probing /.git/config, /.env, ...) butuh
@@ -204,7 +206,7 @@ final class Extractor
                 }
                 // Pengecualian (password, _token, ...) hanya untuk nilai skalar. password[$ne]=1 bukan kata sandi,
                 // itu operator NoSQL; dulu seluruh subtree di bawah kunci yang dikecualikan ikut dilewati.
-                if (! is_array($child) && in_array(strtolower($key), $skip, true)) {
+                if (! is_array($child) && in_array($key, $skip, true)) {
                     continue;
                 }
                 $this->walk($location, $name, $child, $skip, $depth + 1);

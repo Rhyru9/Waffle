@@ -249,7 +249,8 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 - **Body multipart.** Aturan injeksi hanya membaca nama file; penjaga upload memeriksa isi untuk kode yang bisa
   dijalankan dan arsip (`upload` di [Konfigurasi](#konfigurasi)). Body biner (`application/octet-stream`, `image/*`,
   ...) tidak diperiksa; body teks (XML, `text/plain`, JSON dengan Content-Type apa pun) diperiksa sebagai `_raw`.
-- **Pengecualian.** `except.params` hanya melewati nilai skalar: `password[$ne]=1` tetap diperiksa. `except.cookies`
+- **Pengecualian.** `except.params` hanya melewati nilai skalar dengan nama yang persis sama, termasuk huruf besar/kecil:
+  `password[$ne]=1` dan `PASSWORD=...` tetap diperiksa. `except.cookies`
   hanya melewati cookie yang isinya terenkripsi Laravel; cookie lain dengan nama yang cocok tetap diperiksa.
 - **Field sensitif.** Nilai parameter yang namanya mirip kata sandi, token, atau data kartu (`new_password`,
   `user[pass]`, `api_key`, `otp`, `cvv`, ...) tetap diperiksa, tetapi disimpan di event sebagai `[redacted]`.

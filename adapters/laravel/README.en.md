@@ -246,7 +246,8 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 - **Multipart bodies.** The injection rules read only the file name; the upload guard checks contents for executable
   code and archives (`upload` under [Configuration](#configuration)). Binary bodies (`application/octet-stream`,
   `image/*`, ...) are not inspected; text bodies (XML, `text/plain`, JSON under any Content-Type) are inspected as `_raw`.
-- **Exceptions.** `except.params` skips scalar values only: `password[$ne]=1` is still inspected. `except.cookies` skips
+- **Exceptions.** `except.params` skips scalar values with exactly the same name, case included: `password[$ne]=1`
+  and `PASSWORD=...` are still inspected. `except.cookies` skips
   only cookies whose content is Laravel-encrypted; other cookies with a matching name are still inspected.
 - **Sensitive fields.** Values of parameters named like a password, token or card data (`new_password`, `user[pass]`,
   `api_key`, `otp`, `cvv`, ...) are still inspected, but stored in events as `[redacted]`.
