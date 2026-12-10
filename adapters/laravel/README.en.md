@@ -7,7 +7,7 @@
 **On this page:** [Install](#install) · [Rollout](#recommended-rollout) · [Panel](#panel) · [Decisions](#how-decisions-are-made) · [Configuration](#configuration) · [Client IP](#real-client-ip-origin-ip) · [Redis](#redis) · [Bans](#bans) · [Commands](#commands) · [Notes](#behavior-notes)
 
 Web Application Firewall inside the Laravel application: it inspects every request parameter (query, form, JSON,
-cookies, selected headers, path segments) against 335 rules (21 classes), blocks attacks, bans IPs in escalating
+cookies, selected headers, path segments) against 381 rules (21 classes), blocks attacks, bans IPs in escalating
 steps, and ships an analytics panel at `/waf`.
 
 No Python, Node, or external service required. Laravel 11, 12, 13; PHP 8.2+ 64-bit with `mbstring`.
@@ -20,7 +20,7 @@ php artisan migrate
 php artisan waffle:cache        # verify + compile the rules; also run this on every deploy
 ```
 
-Pin the version with `composer require rhyru9/waffle:^0.5`.
+Pin the version with `composer require rhyru9/waffle:^0.6`.
 
 > [!NOTE]
 > If Composer refuses the installation because of a malware-scanner flag, see [SECURITY.md](../../SECURITY.md#flagged-by-malware-scanners).

@@ -7,7 +7,7 @@
 **Di halaman ini:** [Pasang](#pasang) · [Peluncuran](#alur-yang-disarankan) · [Panel](#panel) · [Keputusan](#cara-memutuskan) · [Konfigurasi](#konfigurasi) · [IP klien](#ip-asli-klien-origin-ip) · [Redis](#redis) · [Ban](#ban) · [Perintah](#perintah) · [Catatan](#catatan-perilaku)
 
 Web Application Firewall di dalam aplikasi Laravel: memeriksa setiap parameter request (query, form, JSON, cookie,
-header terpilih, segmen path) dengan 335 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
+header terpilih, segmen path) dengan 381 aturan (21 kelas), memblokir serangan, mem-ban IP secara bertingkat, dan
 menyediakan panel analytics di `/waf`.
 
 Tidak butuh Python, Node, atau layanan luar. Laravel 11, 12, 13; PHP 8.2+ 64-bit dengan `mbstring`.
@@ -20,7 +20,7 @@ php artisan migrate
 php artisan waffle:cache        # verifikasi + kompilasi aturan; jalankan juga di setiap deploy
 ```
 
-Kunci versi dengan `composer require rhyru9/waffle:^0.5`.
+Kunci versi dengan `composer require rhyru9/waffle:^0.6`.
 
 <!-- sementara: hapus setelah flag malware dicabut -->
 > [!NOTE]

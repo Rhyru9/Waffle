@@ -37,7 +37,7 @@ Waffle 在应用内部检查每一个请求参数，拦截注入攻击、危险�
 <tr>
 <td width="33%" valign="top">
 
-**335 条检测规则**<br>
+**381 条检测规则**<br>
 覆盖 21 类攻击，从 SQL 注入和 XSS 到 SSRF、SSTI 和 Log4Shell，并包含各类绕过变体。
 
 </td>
@@ -83,7 +83,7 @@ flowchart LR
     R([请求]) --> M{{Waffle 中间件}}
     M -->|已封禁或超出速率限制| X[403 / 429]
     M --> E[读取每个参数<br>query · body · JSON · cookie · header · path]
-    E --> S[用 335 条规则<br>为每个值评分]
+    E --> S[用 381 条规则<br>为每个值评分]
     E --> G[上传与<br>重定向防护]
     S --> D{判定}
     G --> D
@@ -109,7 +109,7 @@ flowchart LR
 **1. 安装**
 
 ```sh
-composer require rhyru9/waffle:^0.5
+composer require rhyru9/waffle:^0.6
 php artisan migrate        # waffle_events、waffle_bans、waffle_settings
 php artisan waffle:cache   # 校验并编译规则；每次部署都要运行
 ```

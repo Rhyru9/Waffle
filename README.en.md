@@ -37,7 +37,7 @@ and shows each decision in a built-in dashboard. No proxy, no external service.
 <tr>
 <td width="33%" valign="top">
 
-**335 detection rules**<br>
+**381 detection rules**<br>
 21 attack classes, from SQL injection and XSS to SSRF, SSTI and Log4Shell. Evasion variants included.
 
 </td>
@@ -83,7 +83,7 @@ flowchart LR
     R([Request]) --> M{{Waffle middleware}}
     M -->|banned or rate-limited| X[403 / 429]
     M --> E[Read every parameter<br>query · body · JSON · cookies · headers · path]
-    E --> S[Score each value<br>against 335 rules]
+    E --> S[Score each value<br>against 381 rules]
     E --> G[Upload and<br>redirect guards]
     S --> D{Decision}
     G --> D
@@ -109,7 +109,7 @@ Requires PHP 8.2+ (64-bit, `mbstring`) and Laravel 11, 12 or 13.
 **1. Install**
 
 ```sh
-composer require rhyru9/waffle:^0.5
+composer require rhyru9/waffle:^0.6
 php artisan migrate        # waffle_events, waffle_bans, waffle_settings
 php artisan waffle:cache   # verify and compile the rules; run on every deploy
 ```
