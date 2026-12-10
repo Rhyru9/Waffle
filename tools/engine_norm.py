@@ -78,18 +78,19 @@ def norm_shell(n: str):
     Input is n (already decoded and lower-cased); every class is ASCII, so the JS (UTF-16), PHP (bytes) and
     Python (code points) results are the same text. In order:
       1. $'...' (ANSI-C quoting) -> its body, octal \\NNN and hex \\xHH below 128 decoded
-      2. ${name:0:0} -> ""         3. $@ $* $1..$9 ${@} ${*} -> ""      4. ${ifs} $ifs -> " "
+      2. ${name:0:0} -> ""         3. ${ifs} ${ifs%..} ${ifs#..} $ifs -> " " (before 4, so "$ifs$9id" reads " id")
+      4. $@ $* $1..$9 ${@} ${*} and the empty substitutions $() `` -> ""
       5. '' and "" not after a backslash -> ""     6. a quote between two [a-z0-9_] -> ""
       7. a backslash before [a-z0-9/] -> ""        8. {word,rest} -> "word rest" with the commas as spaces
     A rule of view x matches if it matches n OR this text (Views, Score): additive, so no rule loses a match.
     Reference for normShell() in the JS and PHP engines."""
-    if not re.search(r"['\"\\${]", n):
+    if not re.search(r"['\"\\${`]", n):
         return None
     s = re.sub(r"\$'((?:[^'\\]|\\[\s\S])*)'",
                lambda m: re.sub(r"\\(?:([0-7]{1,3})|x([0-9a-f]{1,2}))", _shell_escape, m.group(1)), n)
     s = re.sub(r"\$\{[a-z_][a-z0-9_]*:0:0\}", "", s)
-    s = re.sub(r"\$[@*1-9]|\$\{[@*]\}", "", s)
-    s = re.sub(r"\$\{ifs\}|\$ifs(?![a-z0-9_])", " ", s)
+    s = re.sub(r"\$\{ifs(?:[%#]{1,2}[^}]{0,10})?\}|\$ifs(?![a-z0-9_])", " ", s)
+    s = re.sub(r"\$[@*1-9]|\$\{[@*]\}|\$\(\s*\)|(?<!\\)``", "", s)
     s = re.sub(r"(?<!\\)(?:''|\"\")", "", s)
     s = re.sub(r"(?<=[a-z0-9_])['\"](?=[a-z0-9_])", "", s)
     s = re.sub(r"\\(?=[a-z0-9/])", "", s)

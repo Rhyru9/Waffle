@@ -304,6 +304,50 @@
     "_raw",
     "class.module.classLoader.resources.context.parent.pipeline.first.pattern=x"
    ]
+  ],
+  "codei.php_cgi_args": [
+   [
+    "q",
+    "-d allow_url_include=1 -d auto_prepend_file=php://input"
+   ],
+   [
+    "q",
+    "%ADd+allow_url_include%3d1+%ADd+auto_prepend_file%3dphp://input"
+   ]
+  ],
+  "codei.php_chr_chain": [
+   [
+    "q",
+    ";print(chr(122).chr(97).chr(112).chr(95))"
+   ],
+   [
+    "q",
+    "eval(chr(115) . chr(121) . chr(115))"
+   ]
+  ],
+  "codei.php_breakout_call": [
+   [
+    "q",
+    "\".print(md5(31337)).\""
+   ],
+   [
+    "q",
+    "/;print(chr(122).chr(97).chr(112))"
+   ],
+   [
+    "q",
+    "';system('id');//"
+   ]
+  ],
+  "codei.php_dollar_brace": [
+   [
+    "q",
+    ";${@print(md5(RCEVulnerable))};"
+   ],
+   [
+    "q",
+    "{${phpinfo()}}"
+   ]
   ]
  },
  "detect": [
@@ -330,6 +374,16 @@
   [
    "q",
    "<?php system($_GET['c']); ?>",
+   "codei"
+  ],
+  [
+   "q",
+   ";print(chr(122).chr(97).chr(112).chr(95).chr(116))",
+   "codei"
+  ],
+  [
+   "q",
+   "-d allow_url_include=1 -d auto_prepend_file=php://input",
    "codei"
   ]
  ],
@@ -393,6 +447,22 @@
   [
    "q",
    "send mail to the class -x list"
+  ],
+  [
+   "q",
+   "the char chr(65) is A"
+  ],
+  [
+   "q",
+   "a = 1; print a and then go"
+  ],
+  [
+   "q",
+   "hello ${user.name} welcome"
+  ],
+  [
+   "q",
+   "php -d memory_limit=1G artisan migrate"
   ]
  ]
 }

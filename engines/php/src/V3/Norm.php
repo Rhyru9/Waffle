@@ -62,7 +62,7 @@ final class Norm
      */
     public static function normShell(string $n): ?string
     {
-        if (preg_match('/[\'"\\\\${]/', $n) !== 1) {
+        if (preg_match('/[\'"\\\\${`]/', $n) !== 1) {
             return null;
         }
         $s = Preg::req(preg_replace_callback(
@@ -78,8 +78,8 @@ final class Norm
             $n
         ), "shell:ansi");
         $s = Preg::req(preg_replace('/\$\{[a-z_][a-z0-9_]*:0:0\}/', '', $s), "shell:slice");
-        $s = Preg::req(preg_replace('/\$[@*1-9]|\$\{[@*]\}/', '', $s), "shell:positional");
-        $s = Preg::req(preg_replace('/\$\{ifs\}|\$ifs(?![a-z0-9_])/', ' ', $s), "shell:ifs");
+        $s = Preg::req(preg_replace('/\$\{ifs(?:[%#]{1,2}[^}]{0,10})?\}|\$ifs(?![a-z0-9_])/', ' ', $s), "shell:ifs");
+        $s = Preg::req(preg_replace('/\$[@*1-9]|\$\{[@*]\}|\$\(\s*\)|(?<!\\\\)``/', '', $s), "shell:positional");
         $s = Preg::req(preg_replace('/(?<!\\\\)(?:\'\'|"")/', '', $s), "shell:empty-quotes");
         $s = Preg::req(preg_replace('/(?<=[a-z0-9_])[\'"](?=[a-z0-9_])/', '', $s), "shell:inner-quote");
         $s = Preg::req(preg_replace('/\\\\(?=[a-z0-9\/])/', '', $s), "shell:backslash");

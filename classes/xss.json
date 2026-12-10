@@ -126,6 +126,62 @@
       "weight": 2,
       "view": "h",
       "pattern": "<\\s*base\\b[^>]{0,200}\\bhref\\s*=|<\\s*link\\b[^>]{0,200}\\bhref\\s*=\\s*['\"]?\\s*//|@import\\s*(?:url\\s*\\(\\s*)?['\"]?\\s*(?:https?:)?//"
+    },
+    {
+      "id": "xss.prop_call",
+      "family": "call",
+      "weight": 3,
+      "view": "h",
+      "pattern": "\\[\\s*['\"`](?:alert|prompt|confirm|eval|constructor|fromcharcode|settimeout|setinterval)['\"`]\\s*\\]\\s*[(`]"
+    },
+    {
+      "id": "xss.tagged_call",
+      "family": "call",
+      "weight": 1,
+      "view": "h",
+      "pattern": "\\b(?:alert|prompt|confirm|eval)\\s*`[^`\\s]{1,60}`"
+    },
+    {
+      "id": "xss.attr_lead_break",
+      "family": "attr",
+      "weight": 1,
+      "view": "h",
+      "pattern": "^\\s*[^\\s'\"`<>]{0,20}['\"`]\\s*/*\\s*on(?:error|load|unload|abort|(?:mouse|pointer|touch|key|drag|animation|transition)[a-z]{2,10}|focus(?:in|out)?|blur|(?:dbl|aux)?click|contextmenu|change|input|invalid|submit|reset|select|search|toggle|show|scroll|wheel|resize|copy|cut|paste|begin|end|repeat|play|pause|hashchange|popstate|pageshow|message|start|finish)\\s*="
+    },
+    {
+      "id": "xss.semi_call_comment",
+      "family": "call",
+      "weight": 2,
+      "view": "h",
+      "pattern": ";\\s*(?:alert|prompt|confirm|eval)\\s*\\([^()]{0,60}\\)\\s*(?://|<!--)"
+    },
+    {
+      "id": "xss.script_src_rel",
+      "family": "tag",
+      "weight": 1,
+      "view": "h",
+      "pattern": "<\\s*script\\b[^>]{0,200}\\bsrc\\s*=\\s*['\"]?\\s*//"
+    },
+    {
+      "id": "xss.js_esc_call",
+      "family": "call",
+      "weight": 2,
+      "view": "h",
+      "pattern": "\\\\u00[0-7][0-9a-f](?:[a-z_$]|\\\\u00[0-7][0-9a-f]){1,12}\\s*\\(|(?:[a-z_$]|\\\\u00[0-7][0-9a-f]){1,12}\\\\u00[0-7][0-9a-f]\\s*\\("
+    },
+    {
+      "id": "xss.script_body_call",
+      "family": "tag",
+      "weight": 1,
+      "view": "h",
+      "pattern": "<\\s*script\\b[^>]{0,200}>[^<]{0,300}?(?:[\\w$\\])]\\s*\\(|[\\w$\\]]\\s*`)"
+    },
+    {
+      "id": "xss.sink_ref",
+      "family": "call",
+      "weight": 3,
+      "view": "h",
+      "pattern": "\\(\\s*(?:alert|prompt|confirm|eval|print)\\s*\\)[(`]|\\.(?:find|findindex|findlast|map|filter|some|every|foreach|reduce|sort|then)\\s*\\(\\s*(?:alert|prompt|confirm|eval)\\s*[),]|\\[\\s*(?:['\"`][\\w$]{0,12}['\"`]\\s*\\+?\\s*){1,6}['\"`][\\w$]{0,12}['\"`]\\s*\\]\\s*[(`]"
     }
   ]
 }

@@ -84,6 +84,13 @@
       "weight": 3,
       "view": "n",
       "pattern": "\\{\\$smarty\\.|\\{/?php\\}|\\{%\\s*debug\\s*%\\}|\\{\\{#with\\s[^}]{0,60}\\bas\\s*\\||\\{%\\s*print\\s*\\(?\\s*\\d+\\s*[*+/-]\\s*\\d+|@\\(\\s*\\d+\\s*\\*\\s*\\d+\\s*\\)|\\$\\{\\{\\s*<%\\s*\\["
+    },
+    {
+      "id": "ssti.smarty_php_exec",
+      "family": "tpl_engine_misc",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\{php\\}[^{]{0,200}(?:`|\\b(?:system|exec|passthru|shell_exec|popen|proc_open|eval|assert|file_put_contents)\\s*\\()"
     }
   ]
 }

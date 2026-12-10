@@ -13,14 +13,14 @@
       "family": "file",
       "weight": 3,
       "view": "n",
-      "pattern": "/etc/+(?:\\./+)*(?:passwd|shadow|group|hosts|issue)\\b|/proc/self/\\w+|\\bboot\\.ini\\b|\\bwin\\.ini\\b|windows[\\\\/]system32|\\binetpub\\b|\\bwwwroot\\b|\\bweb\\.config\\b|\\.htaccess|\\.htpasswd|\\bglobal\\.asa\\b|web-inf[\\\\/]web\\.xml"
+      "pattern": "(?:^|[/\\\\=])etc/+(?:\\./+)*(?:passwd|shadow|group|hosts|issue)\\b|/proc/+(?:\\./+)*self/+\\w+|\\bboot\\.ini\\b|\\bwin\\.ini\\b|windows[\\\\/]+system32|\\binetpub\\b|\\bwwwroot\\b|\\bweb\\.config\\b|\\.htaccess|\\.htpasswd|\\bglobal\\.asa\\b|web-inf[\\\\/]web\\.xml"
     },
     {
       "id": "traversal.file_scheme",
       "family": "scheme",
       "weight": 3,
       "view": "n",
-      "pattern": "\\bfile\\s*:/{2,3}"
+      "pattern": "\\b(?:file|netdoc)\\s*:/{2,3}"
     },
     {
       "id": "traversal.drive_path",
@@ -55,28 +55,28 @@
       "family": "file",
       "weight": 3,
       "view": "n",
-      "pattern": "(?:^|[=\\s'\"(/\\\\])/?(?:etc/(?:sudoers|my\\.cnf|crontab|fstab|resolv\\.conf|ssl/private)|root/\\.\\w+|home/[\\w.-]+/\\.(?:ssh|bash_history|mysql_history)|proc/(?:version|cpuinfo|\\d+/))"
+      "pattern": "(?:^|[=\\s'\"(/\\\\])/?(?:etc/+(?:\\./+)*(?:sudoers|my\\.cnf|crontab|fstab|resolv\\.conf|ssl/+(?:\\./+)*private)|root/+(?:\\./+)*\\.\\w+|home/+(?:\\./+)*[\\w.-]+/+(?:\\./+)*\\.(?:ssh|bash_history|mysql_history)|proc/+(?:\\./+)*(?:version|cpuinfo|\\d+/))"
     },
     {
       "id": "traversal.nix_sensitive_lo",
       "family": "file",
       "weight": 2,
       "view": "n",
-      "pattern": "(?:^|[=\\s'\"(/\\\\])/?(?:etc/(?:apache2?|httpd|nginx|mysql|ssh|samba|pam\\.d|php\\w*|ssl)|var/(?:log|www|run|spool/cron|lib/mysql)|usr/local/(?:apache2?|etc|nginx)|opt/\\w+/logs?)/"
+      "pattern": "(?:^|[=\\s'\"(/\\\\])/?(?:etc/+(?:\\./+)*(?:apache2?|httpd|nginx|mysql|ssh|samba|pam\\.d|php\\w*|ssl)|var/+(?:\\./+)*(?:log|www|run|spool/+(?:\\./+)*cron|lib/+(?:\\./+)*mysql)|usr/+(?:\\./+)*local/+(?:\\./+)*(?:apache2?|etc|nginx)|opt/+(?:\\./+)*\\w+/+(?:\\./+)*logs?)/"
     },
     {
       "id": "traversal.win_sensitive_hi",
       "family": "file",
       "weight": 3,
       "view": "n",
-      "pattern": "\\b[a-z]:[\\\\/](?:windows|winnt|boot\\.ini|inetpub|autoexec\\.bat|config\\.sys)"
+      "pattern": "\\b[a-z]:[\\\\/]+(?:windows|winnt|boot\\.ini|inetpub|autoexec\\.bat|config\\.sys)"
     },
     {
       "id": "traversal.log_file",
       "family": "file",
       "weight": 2,
       "view": "n",
-      "pattern": "\\b(?:access|error|auth|secure|messages|syslog|php_errors|catalina)[._]log\\b|/logs?/[\\w.-]+\\.log\\b"
+      "pattern": "\\b(?:access|error|auth|secure|messages|syslog|php_errors|catalina)[._]log\\b|/logs?/+(?:\\./+)*[\\w.-]+\\.log\\b"
     },
     {
       "id": "traversal.conf_ext",
@@ -104,14 +104,14 @@
       "family": "abs_path",
       "weight": 3,
       "view": "n",
-      "pattern": "^\\s*/(?:etc|proc|root|boot|sbin|usr|opt|sys/(?:kernel|class|devices|fs|module|power)|var/(?:log|lib|run|spool|mail|backups|cache|adm)|private/etc)/[^\\s\\x00]{1,300}(?:\\x00|\\s*$)"
+      "pattern": "^\\s*(?:file:(?://(?:localhost)?)?)?/+(?:\\./+)*(?:etc|proc|root|boot|sbin|usr|opt|sys/+(?:\\./+)*(?:kernel|class|devices|fs|module|power)|var/+(?:\\./+)*(?:log|lib|run|spool|mail|backups|cache|adm)|private/+(?:\\./+)*etc)/[^\\s\\x00]{1,300}(?:\\x00|\\s*$)"
     },
     {
       "id": "traversal.win_abs_path",
       "family": "abs_path",
       "weight": 3,
       "view": "n",
-      "pattern": "(?!\\s*[a-z]:[\\\\/]+users[\\\\/][^\\\\/]+[\\\\/]documents[\\\\/][^\\\\/]+(?:$|[\\s\"\\x27]))^\\s*[a-z]:[\\\\/](?:(?:program ?files(?: \\(x86\\))?|users|programdata|documents and settings|perflogs|xampp|wamp\\d*)[\\\\/][^\\\\/]+[\\\\/][^\\\\/]|(?:windows|winnt)[\\\\/]\\w|boot\\.ini|autoexec\\.bat|config\\.sys)"
+      "pattern": "(?!\\s*[a-z]:[\\\\/]+users[\\\\/][^\\\\/]+[\\\\/]documents[\\\\/][^\\\\/]+(?:$|[\\s\"\\x27]))^\\s*[a-z]:[\\\\/]+(?:(?:program ?files(?: \\(x86\\))?|users|programdata|documents and settings|perflogs|xampp|wamp\\d*)[\\\\/]+[^\\\\/]+[\\\\/]+[^\\\\/]|(?:windows|winnt)[\\\\/]+\\w|boot\\.ini|autoexec\\.bat|config\\.sys)"
     },
     {
       "id": "traversal.dotdot_hex",
@@ -123,7 +123,7 @@
     {
       "id": "traversal.b64_path",
       "family": "b64",
-      "weight": 3,
+      "weight": 4,
       "view": "n",
       "pattern": "^(?:li4vli4v|li4vzxrj|l2v0yy9|zxrjl3bhc3n3z)"
     },
@@ -132,7 +132,7 @@
       "family": "dotdot",
       "weight": 3,
       "view": "n",
-      "pattern": "\\.\\.0x(?:2f|5c)|0x2e0x2e0x(?:2f|5c)"
+      "pattern": "\\.\\.0x(?:2f|5c)|0x2e0x2e(?:0x(?:2f|5c)|[/\\\\])"
     },
     {
       "id": "traversal.dotfile",
@@ -147,6 +147,69 @@
       "weight": 1,
       "view": "n",
       "pattern": "\\bphp://filter/[^\\s]{0,200}?\\bresource\\s*=|\\bexpect://\\w"
+    },
+    {
+      "id": "traversal.dotdot_chain",
+      "family": "dotdot",
+      "weight": 1,
+      "view": "n",
+      "pattern": "(?:\\.{2,4}[/\\\\]{1,3}){4}"
+    },
+    {
+      "id": "traversal.overlong_chain",
+      "family": "encoding",
+      "weight": 1,
+      "view": "r",
+      "pattern": "(?:(?:(?:%25)?%c[01]%(?:25)?[0-9a-f]{2}|%e0%80%[0-9a-f]{2}|%u(?:ff0e|2215|2216|002e|002f|005c|efc8|f025|ff0f|ff3c))[./\\\\]{0,3}){2}"
+    },
+    {
+      "id": "traversal.hex_chain",
+      "family": "dotdot",
+      "weight": 1,
+      "view": "n",
+      "pattern": "(?:\\.\\.(?:0x)?(?:2f|5c)){2}"
+    },
+    {
+      "id": "traversal.sep_obf",
+      "family": "encoding",
+      "weight": 3,
+      "view": "n",
+      "pattern": "etc(?![/\\\\][a-z])(?:[^a-z0-9\\s]|u[0-9a-f]{4}|0x[0-9a-f]{2}|2f|5c|pc){1,8}(?:passwd|shadow|issue|hosts|group|motd)\\b|windows(?![/\\\\][a-z])(?:[^a-z0-9\\s]|u[0-9a-f]{4}|0x[0-9a-f]{2}|2f|5c|pc){1,8}(?:system32|win\\.ini|system\\.ini)\\b"
+    },
+    {
+      "id": "traversal.etc_target",
+      "family": "file",
+      "weight": 1,
+      "view": "n",
+      "pattern": "^\\s*(?:file:(?://(?:localhost)?)?)?/+(?:\\./+)*etc/+[^\\s'\"<>]{1,200}$|\\.\\.[/\\\\]{1,3}(?:\\./+)*etc[/\\\\]{1,3}[\\w.-]"
+    },
+    {
+      "id": "traversal.lead_chain3",
+      "family": "dotdot",
+      "weight": 1,
+      "view": "n",
+      "pattern": "^\\s*[/\\\\]?(?:\\.{2,4}[/\\\\]{1,3}){3}"
+    },
+    {
+      "id": "traversal.win_conf_whole",
+      "family": "file",
+      "weight": 1,
+      "view": "n",
+      "pattern": "^\\s*[/\\\\]?[a-z]:[\\\\/][^\\s'\"<>]{0,200}\\.(?:ini|cnf|conf|log|err)\\s*$"
+    },
+    {
+      "id": "traversal.iconv_chain",
+      "family": "wrapper",
+      "weight": 3,
+      "view": "n",
+      "pattern": "\\bconvert\\.iconv\\.[\\w-]{2,30}\\.[\\w-]{2,30}"
+    },
+    {
+      "id": "traversal.phar_polyglot",
+      "family": "encoding",
+      "weight": 1,
+      "view": "n",
+      "pattern": "\\bphar://[^\\s]{1,200}?\\.(?:jpe?g|png|gif|bmp|webp|ico|svg|txt|pdf|zip|tar|gz|docx?|xlsx?)(?:/|$)"
     }
   ]
 }

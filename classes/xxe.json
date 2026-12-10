@@ -88,9 +88,9 @@
     {
       "id": "xxe.ext_dtd_http",
       "family": "ext_dtd_http",
-      "weight": 1,
+      "weight": 2,
       "view": "n",
-      "pattern": "<!doctype\\s+[\\w:.-]+\\s+(?:system|public\\s+['\"][^'\"]{0,200}['\"])\\s*['\"]\\s*(?:https?|ftp)://(?!(?:[\\w-]+\\.)*(?:w3\\.org|apple\\.com|sun\\.com|jcp\\.org|oasis-open\\.org|mybatis\\.org|springframework\\.org|hibernate\\.org|apache\\.org|docbook\\.org|netscape\\.com)/)"
+      "pattern": "<!doctype\\s+[\\w:.-]+\\s+(?:system|public\\s+['\"][^'\"]{0,200}['\"])\\s*['\"]\\s*(?:https?|ftp)://(?!(?:[\\w-]+\\.)*(?:w3\\.org|apple\\.com|sun\\.com|jcp\\.org|oasis-open\\.org|mybatis\\.org|springframework\\.org|hibernate\\.org|apache\\.org|docbook\\.org|netscape\\.com|sourceforge\\.net|puppycrawl\\.com|checkstyle\\.org|eclipse\\.org|mortbay\\.org|jboss\\.org|oracle\\.com|ibm\\.com|microsoft\\.com|mozilla\\.org|freedesktop\\.org|ietf\\.org|android\\.com|wapforum\\.org)/)"
     },
     {
       "id": "xxe.xsl_probe",
@@ -98,6 +98,20 @@
       "weight": 1,
       "view": "n",
       "pattern": "\\bsystem-property\\s*\\(\\s*['\"]xsl:(?:vendor|version|vendor-url)['\"]"
+    },
+    {
+      "id": "xxe.entity_internal",
+      "family": "xxe_entity",
+      "weight": 3,
+      "view": "n",
+      "pattern": "<!entity\\s+[\\w:.-]+\\s+[\"'][^\"']{0,200}&[\\w:.-]+;"
+    },
+    {
+      "id": "xxe.entity_bomb",
+      "family": "xxe_entity",
+      "weight": 1,
+      "view": "n",
+      "pattern": "<!entity\\s+[\\w:.-]+\\s+[\"']\\s*(?:&[\\w:.-]+;\\s*){3}"
     }
   ]
 }

@@ -50,6 +50,7 @@ final class Extractor
         }
         if ($inspect['query'] ?? true) {
             $this->walk('query', '', $request->query->all(), $skipParams, 0);
+            $this->rawKeys('query', (string) $request->server->get('QUERY_STRING', ''));
         }
         if ($inspect['body'] ?? true) {
             $body = $request->isJson() ? $this->json($request) : $request->request->all();
@@ -59,6 +60,9 @@ final class Extractor
                 $body = ['_raw' => $raw];
             }
             $this->walk('body', '', $body, $skipParams, 0);
+            if (! $request->isJson() && str_contains(strtolower((string) $request->headers->get('CONTENT_TYPE')), 'application/x-www-form-urlencoded')) {
+                $this->rawKeys('body', $request->getContent());
+            }
             $this->walk('file', '', $request->files->all(), $skipParams, 0);
         }
         if ($inspect['cookies'] ?? true) {
@@ -221,6 +225,31 @@ final class Extractor
         }
         if (is_scalar($value)) {
             $this->push($location, $prefix, (string) $value);
+        }
+    }
+
+    /**
+     * Nama parameter sebelum PHP mengubahnya. PHP mengganti spasi dan titik di nama dengan "_" dan memotong nama di "["
+     * (sisa setelah "]" dibuang), jadi `<?php exec('id')` sampai ke walk() sebagai `<?php_exec('id')` dan aturan yang
+     * butuh batas kata tidak menyala lagi. Sumber mentahnya (php://input, QUERY_STRING) tetap dibaca apa adanya oleh
+     * interpreter pada serangan PHP-CGI (-d auto_prepend_file=php://input). Hanya nama yang memang diubah PHP (ada
+     * spasi, titik, atau "[") dan tidak polos yang ditambahkan, sebagai satu nilai per segmen.
+     */
+    private function rawKeys(string $location, string $raw): void
+    {
+        if ($raw === '') {
+            return;
+        }
+        foreach (explode('&', $raw) as $segment) {
+            $cut = strpos($segment, '=');
+            $key = urldecode($cut === false ? $segment : substr($segment, 0, $cut));
+            // a[b][c] diurai PHP tanpa kehilangan apa pun (segmen dalam kurung sampai ke walk() apa adanya, dan diperiksa
+            // di sana lewat PLAIN_KEY): jangan diduplikasi, kalau tidak form wajar dengan 500+ field a[i][j] sudah
+            // menembus max_params. Yang ditambahkan hanya nama yang benar-benar diubah PHP.
+            if ($key !== '' && strpbrk($key, ' .[') !== false && preg_match(self::PLAIN_KEY, $key) !== 1
+                && preg_match('/^[^\[\]. ]+(?:\[[^\[\]]*\])+$/', $key) !== 1) {
+                $this->push($location, '#rawkey', $key);
+            }
         }
     }
 

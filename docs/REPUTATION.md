@@ -54,6 +54,12 @@ ban. Satu request yang **diblokir** (skor ≥4) jauh lebih menentukan: 4–5 kal
 - Bila tidak dikecualikan, pengguna sah baru berisiko ban kalau field tersebut dikirim ulang
   **lebih cepat dari ~1/menit** (mis. autosave/retry agresif, SPA yang mengirim ulang tiap
   perubahan). Pada laju wajar (satu simpan per menit atau lebih lambat), skor 3 tidak mem-ban.
+- Filter API bergaya MongoDB (`filters[status][$ne]=draft`, `where[age][$gte]=18`, dipakai frontend
+  Strapi/Feathers/`qs`) tidak ditandai: operator yang bersarang di bawah field lain berskor 2
+  (`nosqli.nosql_op_nested`), jadi tidak menambah poin. Operator di nama tingkat atas (`id[$ne]`) tetap
+  skor 3; di field login/kata sandi/token (`password[$ne]`, `user[password][$ne]`) dan operator eksekusi
+  (`$where`, `$function`) tetap memblokir di kedalaman mana pun. **Jangan** memasukkan `$ne`, `$gt`, dst. ke
+  `except.params`: pengecualian itu berlaku per kunci, sehingga `password[$ne]` ikut tidak diperiksa.
 
 ## Rekomendasi
 

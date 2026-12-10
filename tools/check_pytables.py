@@ -138,10 +138,12 @@ def shell_cases() -> list[str]:
     rnd = random.Random(29)
     pieces = ["$'", "'", '"', "\\", "\\1", "\\151", "\\x69", "\\x", "\\777", "\\xff", "$", "${", "}", "{", ",", "@", "*", "1",
               "9", "0", ":0:0", "ifs", "IFS", "$@", "$*", "${@}", "${IFS}", "$IFS", "$IFS$9", "{id,}", "{cat,/etc/passwd}", "i", "d",
+              "$(", ")", "$()", "`", "``", "%", "#", "?", "${IFS%??}", "${IFS#?}", "${ifs%%x}",
               "a", "_", "/", "-", ".", " ", ";", "\u00e9", "\u20ac", "\U0001f600", "%27", "%5c", "\\'", "''", '""', "\n"]
     pieces = [p.encode().decode("unicode_escape") if "\\u" in p or "\\U" in p or p == "\\n" else p for p in pieces]
     cases = ["x;i''d", 'x;i""d', "x;\\i\\d", "x;i$@d", "x;{id,}", "x;$'\\x69\\x64'", "x;$'\\151\\144'", "x;i${IFS:0:0}d",
-             "x;cat${IFS}/etc/passwd", "w'h'o'am'i", "don't stop", "c:\\windows\\system32", "$'unterminated", "{a,{b,c}}"]
+             "x;cat${IFS}/etc/passwd", "w'h'o'am'i", "don't stop",
+             "x;$IFS$9id", "x;who$()ami", "x;who$( )ami", "x;who``ami", "x;\\``id", "x;cat${IFS%??}/etc/passwd", "${ifs}}", "c:\\windows\\system32", "$'unterminated", "{a,{b,c}}"]
     for _ in range(40000):
         cases.append("".join(rnd.choice(pieces) for _ in range(rnd.randint(1, 12))))
     return cases

@@ -117,14 +117,15 @@ export function stripComments(s) {
 // The second shell text of view x: null, or n with the characters a POSIX shell drops when it builds a word.
 // Input is n (decoded, lower-cased); every class is ASCII, so JS (UTF-16), PHP (bytes) and Python (code points) agree:
 //   1. $'...' (ANSI-C quoting) -> its body, octal \NNN and hex \xHH below 128 decoded
-//   2. ${name:0:0} -> ""      3. $@ $* $1..$9 ${@} ${*} -> ""      4. ${ifs} $ifs -> " "
+//   2. ${name:0:0} -> ""      3. ${ifs} ${ifs%..} ${ifs#..} $ifs -> " " (before 4, so "$ifs$9id" reads " id")
+//   4. $@ $* $1..$9 ${@} ${*} and the empty substitutions $() `` -> ""
 //   5. '' and "" not after a backslash -> ""      6. a quote between two [a-z0-9_] -> ""
 //   7. a backslash before [a-z0-9/] -> ""         8. {word,rest} -> "word rest" with the commas as spaces
 // "x;i''d", "x;\i\d", "x;{id,}" and "x;$'\x69\x64'" all read "x;id" here. A rule of view x matches if it matches n OR
 // this text (views.js, score.js): additive, so no rule loses a match. Same as norm_shell() in tools/engine_norm.py and
 // Norm::normShell() in PHP.
 export function normShell(n) {
-  if (!/['"\\${]/.test(n)) return null;
+  if (!/['"\\${`]/.test(n)) return null;
   const s = n
     .replace(/\$'((?:[^'\\]|\\[\s\S])*)'/g, (_, body) =>
       body.replace(/\\(?:([0-7]{1,3})|x([0-9a-f]{1,2}))/g, (m, oct, hex) => {
@@ -132,8 +133,8 @@ export function normShell(n) {
         return c < 128 ? String.fromCharCode(c) : m;
       }))
     .replace(/\$\{[a-z_][a-z0-9_]*:0:0\}/g, "")
-    .replace(/\$[@*1-9]|\$\{[@*]\}/g, "")
-    .replace(/\$\{ifs\}|\$ifs(?![a-z0-9_])/g, " ")
+    .replace(/\$\{ifs(?:[%#]{1,2}[^}]{0,10})?\}|\$ifs(?![a-z0-9_])/g, " ")
+    .replace(/\$[@*1-9]|\$\{[@*]\}|\$\(\s*\)|(?<!\\)``/g, "")
     .replace(/(?<!\\)(?:''|"")/g, "")
     .replace(/(?<=[a-z0-9_])['"](?=[a-z0-9_])/g, "")
     .replace(/\\(?=[a-z0-9/])/g, "")

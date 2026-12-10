@@ -10,7 +10,7 @@
     {
       "id": "sqli",
       "file": "classes/sqli.json",
-      "sha256": "debc0ac66e2f2212c59291ef05aa9777a2c6638f9e2d54d7e0de16519daa973a"
+      "sha256": "38561c6c69b052215b4a601fa9e190d2efe8fac26a5edd90fe8e6778928d14a0"
     },
     {
       "id": "cmdi",
@@ -20,32 +20,32 @@
     {
       "id": "xss",
       "file": "classes/xss.json",
-      "sha256": "2a50778881a1fc792884abe7dbc9f2c923faef57df75f959182e4ef03c20d1fd"
+      "sha256": "f4a198fd830f497c90dc059679804edf77d92e3a750ed9f0fadb103960debce3"
     },
     {
       "id": "traversal",
       "file": "classes/traversal.json",
-      "sha256": "a340598f6c675f65dec4dae5fffb5ffa486b1a358ee53cca3a3bf55d9a337dee"
+      "sha256": "6f37416213e039594d508193e860d7862d3dc172188dea009930d2710aa515c5"
     },
     {
       "id": "ssti",
       "file": "classes/ssti.json",
-      "sha256": "c78954b7d35cdd3c379e9b3d24ca045eebe976e6ba72f3bea4ed7d3a4bc7c1c8"
+      "sha256": "47c118672cd24a97ac3137ff42383e69f513920e41ebdcd42d114bb9bd25f548"
     },
     {
       "id": "ssrf",
       "file": "classes/ssrf.json",
-      "sha256": "4309a4b8266e3bec6d68ef558f8bef4a521eddd2c232925b9a20d74d6646303f"
+      "sha256": "0610622758d0d3df0344a98d1688fcf2834339754af7e6ad6ce209b83ef80b27"
     },
     {
       "id": "xxe",
       "file": "classes/xxe.json",
-      "sha256": "218000bb70f33bccf154acdd6b8153811b63267e276bd56c25ec8c71f2c23b14"
+      "sha256": "8c3f12f5b918a3500a0224efd3f921cd455364b165ffb5eb16d97c18bd2139e4"
     },
     {
       "id": "nosqli",
       "file": "classes/nosqli.json",
-      "sha256": "ca7de8d8fca21b9302484f0d3a354a519703f18ce64651b9cbfd87f58c6679a1"
+      "sha256": "38187e7b0516ca1a0b9d5cf437af842d5f45ba96248c4d48a08aa579fc518f67"
     },
     {
       "id": "ldapi",
@@ -70,12 +70,12 @@
     {
       "id": "deser",
       "file": "classes/deser.json",
-      "sha256": "2d3843e72f84d9b9c294e64c07e820b5b43aa3dcd442c0e005bb4e123cfb015c"
+      "sha256": "8c3a0cbe458c76770ecad2bdeaade1dd3523e4f94935e562cc1338b1871a48e3"
     },
     {
       "id": "codei",
       "file": "classes/codei.json",
-      "sha256": "7eb910de68ba749daa9ca884c2d0bf1cf1f4b80885e6e79dd3a71013fe03d242"
+      "sha256": "aacbd62de646ebf6326425e942897060e3d16ad5543325bdd6e0b24d01f0094d"
     },
     {
       "id": "upload",
@@ -85,17 +85,17 @@
     {
       "id": "protopol",
       "file": "classes/protopol.json",
-      "sha256": "ae01424823156669629cefd4bc65bf16ce40143d1ac3e27cbff285c02de53dd9"
+      "sha256": "da02f60ea69d7ed2b4706049cdf259bc18ac2209b87ccb11edff5c2846ce3576"
     },
     {
       "id": "graphql",
       "file": "classes/graphql.json",
-      "sha256": "75af5c91ad34a0c8538ea4f6271cc3976007bd333c016ee50f2072b022a55783"
+      "sha256": "b568f4dea58090b4980afe8e5c8046fc2a1eecc5001c5061dd89a6266a4f5329"
     },
     {
       "id": "csvi",
       "file": "classes/csvi.json",
-      "sha256": "0ed645cf3dab688e5c26a27cd329515b93ba522c3f0a07d6d2193724d0d63295"
+      "sha256": "4f77ba9c56c07bf5cb5fdd2e173a3b463610f2c4a88b19333bb6a7cc1f763ea2"
     },
     {
       "id": "fuzz",
@@ -105,7 +105,7 @@
     {
       "id": "redirect",
       "file": "classes/redirect.json",
-      "sha256": "a9b2c0a0f6694cca6580ccd4af7266da7fcb2818d01bb4bf2c6d96ff9144ddb8"
+      "sha256": "31cae4782114c63906e05e3c3672afc1808dee4afe21a45f4adce9fe3f77b976"
     },
     {
       "id": "recon",

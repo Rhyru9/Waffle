@@ -176,6 +176,12 @@
     "q",
     "{{#with \"s\" as |string|}}{{string.sub \"constructor\"}}{{/with}}"
    ]
+  ],
+  "ssti.smarty_php_exec": [
+   [
+    "q",
+    "{php}echo `id`;{/php}"
+   ]
   ]
  },
  "detect": [
@@ -202,6 +208,11 @@
   [
    "q",
    "{{config}}",
+   "ssti"
+  ],
+  [
+   "q",
+   "{php}system('id');{/php}",
    "ssti"
   ]
  ],
@@ -265,6 +276,10 @@
   [
    "q",
    "{{ app.version }}"
+  ],
+  [
+   "q",
+   "smarty php tags were removed in v3"
   ]
  ]
 }
