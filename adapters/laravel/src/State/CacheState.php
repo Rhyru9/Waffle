@@ -2,6 +2,9 @@
 
 namespace Waffle\Laravel\State;
 
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\DatabaseStore;
+use Illuminate\Cache\FileStore;
 use Illuminate\Contracts\Cache\Repository as Cache;
 
 /**
@@ -20,6 +23,11 @@ use Illuminate\Contracts\Cache\Repository as Cache;
  * < 0,002%) diabaikan. Nilai disimpan sebagai bilangan bulat dalam seperseribu poin.
  *
  * Store file tidak punya increment atomik (baca lalu tulis berkas): di sana increment dibungkus lock berkas milik cache.
+ *
+ * Store database, file dan array tidak membuang entri kedaluwarsa sendiri (hanya saat kuncinya dibaca lagi). Kunci
+ * reputasi dan rate limit per alamat jarang dibaca ulang setelah alamat itu pergi, jadi di store database baris
+ * `waffle:*` yang sudah kedaluwarsa dihapus sesekali (purgeExpired, peluang 1/GC_ODDS per penambahan, dan oleh
+ * `php artisan waffle:prune`). BanList tidak menyimpan cache per alamat di store seperti ini (lihat expiresKeys).
  */
 final class CacheState implements StateStore
 {
@@ -31,6 +39,9 @@ final class CacheState implements StateStore
 
     /** Percobaan increment saat SQLite sibuk; jeda acak naik eksponensial sampai 50 ms (total paling lama ~0,4 detik). */
     private const BUSY_ATTEMPTS = 12;
+
+    /** Peluang pembersihan baris kedaluwarsa di store database: satu dari GC_ODDS penambahan. */
+    private const GC_ODDS = 200;
 
     /** @var \Closure(): float */
     private \Closure $clock;
@@ -124,12 +135,19 @@ final class CacheState implements StateStore
      */
     private function increment(string $key, int $by, int $ttl, ?\Closure $created = null): int
     {
+        if (random_int(1, self::GC_ODDS) === 1) {
+            try {
+                $this->purgeExpired();
+            } catch (\Throwable) {
+                // pembersihan boleh gagal (SQLite sibuk, tabel terkunci): coba lagi pada undian berikutnya
+            }
+        }
         if ($this->retryBusy(fn () => $this->cache->add($key, 0, $ttl), false) && $created !== null) {
             $created();
         }
-        $store = $this->cache instanceof \Illuminate\Cache\Repository ? $this->cache->getStore() : null;
+        $store = $this->store();
         $add = fn () => $this->retryBusy(fn () => $this->cache->increment($key, $by), null);
-        if ($store instanceof \Illuminate\Cache\FileStore) {
+        if ($store instanceof FileStore) {
             $lock = $store->lock($key.':lock', 5)->betweenBlockedAttemptsSleepFor(5);
             try {
                 $value = $lock->block(2, $add);
@@ -240,9 +258,9 @@ final class CacheState implements StateStore
      */
     public function costlyIncrement(): bool
     {
-        $store = $this->cache instanceof \Illuminate\Cache\Repository ? $this->cache->getStore() : null;
+        $store = $this->store();
 
-        return $store instanceof \Illuminate\Cache\DatabaseStore || $store instanceof \Illuminate\Cache\FileStore;
+        return $store instanceof DatabaseStore || $store instanceof FileStore;
     }
 
     public function counts(array $keys): array
@@ -258,5 +276,39 @@ final class CacheState implements StateStore
     public function driver(): string
     {
         return 'cache';
+    }
+
+    /**
+     * true bila store membuang kunci kedaluwarsa sendiri (memcached, DynamoDB, APCu). false untuk database, file dan
+     * array: di sana entri kedaluwarsa tetap tersimpan sampai kuncinya dibaca lagi. Lihat BanList.
+     */
+    public function expiresKeys(): bool
+    {
+        $store = $this->store();
+
+        return ! ($store instanceof DatabaseStore || $store instanceof FileStore || $store instanceof ArrayStore);
+    }
+
+    /**
+     * Hapus baris `waffle:*` yang sudah kedaluwarsa dari store database; store lain: 0. Baris kedaluwarsa sudah dianggap
+     * tidak ada oleh get(), jadi menghapusnya tidak mengubah state apa pun. Prefix cache tidak di-escape untuk LIKE: "_"
+     * atau "%" di prefix paling jauh ikut mengenai baris kedaluwarsa milik kunci lain, yang juga sudah tidak berlaku.
+     *
+     * @return int jumlah baris yang dihapus
+     */
+    public function purgeExpired(): int
+    {
+        $store = $this->store();
+        if (! $store instanceof DatabaseStore) {
+            return 0;
+        }
+        $table = (fn () => $this->table())->call($store); // DatabaseStore::table() protected; nama tabel dan koneksinya
+
+        return $table->where('key', 'like', $store->getPrefix().'waffle:%')->where('expiration', '<=', time())->delete();
+    }
+
+    private function store(): ?object
+    {
+        return $this->cache instanceof \Illuminate\Cache\Repository ? $this->cache->getStore() : null;
     }
 }

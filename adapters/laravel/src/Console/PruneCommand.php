@@ -4,12 +4,15 @@ namespace Waffle\Laravel\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Waffle\Laravel\State\CacheState;
+use Waffle\Laravel\State\FailSafeState;
+use Waffle\Laravel\State\StateStore;
 
 final class PruneCommand extends Command
 {
     protected $signature = 'waffle:prune {--days= : bawaan waffle.storage.retention_days}';
 
-    protected $description = 'Hapus event lama dan ban yang sudah kedaluwarsa';
+    protected $description = 'Hapus event lama, ban yang sudah kedaluwarsa, dan state kedaluwarsa di cache database';
 
     public function handle(): int
     {
@@ -22,6 +25,11 @@ final class PruneCommand extends Command
             ->where('updated_at', '<', $cutoff)
             ->delete();
         $this->info("{$events} event dan {$bans} ban lama dihapus (lebih tua dari {$days} hari).");
+        $state = app(StateStore::class);
+        $state = $state instanceof FailSafeState ? $state->inner() : $state;
+        if ($state instanceof CacheState) {
+            $this->info($state->purgeExpired().' kunci state kedaluwarsa dihapus dari cache database.');
+        }
 
         return self::SUCCESS;
     }
