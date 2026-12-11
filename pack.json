@@ -1,6 +1,6 @@
 {
   "name": "waffle-rules",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "engineApi": 1,
   "status": "research",
   "threshold": 3,
