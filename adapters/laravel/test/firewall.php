@@ -787,6 +787,47 @@ if (! $dbState->costlyIncrement() || (new Waffle\Laravel\State\CacheState(Cache:
     $fail('statistik: store database dicuplik, array tidak', '');
 }
 
+// --- store cache yang menyimpan entri kedaluwarsa (database, file, array): tidak boleh tumbuh satu kunci per pengunjung.
+// Cache "tidak di-ban" 60 detik dulu ditulis untuk setiap alamat; di store ini barisnya tidak pernah dihapus.
+$expiring = fn (Illuminate\Contracts\Cache\Store $store): bool => (new Waffle\Laravel\State\CacheState(Cache::repository($store)))->expiresKeys();
+if ($expiring(new Illuminate\Cache\DatabaseStore(DB::connection(), 'cache')) || $expiring(new Illuminate\Cache\ArrayStore)
+    || $expiring(new Illuminate\Cache\FileStore(new Illuminate\Filesystem\Filesystem, sys_get_temp_dir())) || ! $expiring(new Illuminate\Cache\NullStore)) {
+    $fail('state: store tanpa kedaluwarsa sendiri dikenali', 'database/file/array harus false, store lain true');
+}
+$arrayStore = Cache::store('array')->getStore();
+$banKeys = fn (): int => count(array_filter(array_keys((new ReflectionProperty($arrayStore, 'storage'))->getValue($arrayStore)),
+    fn ($k) => str_contains($k, 'waffle:ban:')));
+$visitors = app(Waffle\Laravel\Support\BanList::class);
+$before = $banKeys();
+for ($i = 1; $i <= 50; $i++) {
+    $visitors->active("100.64.7.$i");
+}
+if ($banKeys() !== $before) {
+    $fail('ban: tanpa kunci cache per pengunjung di store array', ($banKeys() - $before).' kunci baru untuk 50 alamat');
+}
+$visitors->ban('100.64.7.77', 'uji tanpa cache per subjek', 'manual', 600);
+$hit = $visitors->active('100.64.7.77');
+$visitors->lift('100.64.7.77');
+if (($hit['target'] ?? null) !== '100.64.7.77' || $visitors->active('100.64.7.77') !== null) {
+    $fail('ban: tetap terbaca dan tercabut tanpa cache per subjek', var_export($hit, true));
+}
+DB::statement('CREATE TABLE waffle_gc_cache (key varchar PRIMARY KEY, value text NOT NULL, expiration integer NOT NULL)');
+$gcStore = new Illuminate\Cache\DatabaseStore(DB::connection(), 'waffle_gc_cache', 'app-cache-');
+DB::table('waffle_gc_cache')->insert([
+    ['key' => 'app-cache-waffle:rep:198.18.0.1:5', 'value' => 'i:1;', 'expiration' => time() - 10],    // kedaluwarsa
+    ['key' => 'app-cache-waffle:rate:198.18.0.2:9', 'value' => 'i:1;', 'expiration' => time() - 1],    // kedaluwarsa
+    ['key' => 'app-cache-waffle:rep:198.18.0.3:5', 'value' => 'i:1;', 'expiration' => time() + 600],   // masih berlaku
+    ['key' => 'app-cache-session:abc', 'value' => 'i:1;', 'expiration' => time() - 10],               // bukan milik waffle
+]);
+$purged = (new Waffle\Laravel\State\CacheState(Cache::repository($gcStore)))->purgeExpired();
+$left = DB::table('waffle_gc_cache')->orderBy('key')->pluck('key')->all();
+if ($purged !== 2 || $left !== ['app-cache-session:abc', 'app-cache-waffle:rep:198.18.0.3:5']) {
+    $fail('state: purgeExpired hanya menghapus kunci waffle yang kedaluwarsa', "dihapus=$purged sisa=".implode(',', $left));
+}
+if ((new Waffle\Laravel\State\CacheState(Cache::store('array')))->purgeExpired() !== 0) {
+    $fail('state: purgeExpired tidak menyentuh store selain database', '');
+}
+
 // --- cache/Redis mati: situs tidak boleh jatuh. Deteksi tetap memblokir; ban dari database tetap berlaku.
 if (! app(Waffle\Laravel\State\StateStore::class) instanceof Waffle\Laravel\State\FailSafeState) {
     $fail('state store dibungkus FailSafeState', get_class(app(Waffle\Laravel\State\StateStore::class)));

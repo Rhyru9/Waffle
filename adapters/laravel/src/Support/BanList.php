@@ -13,6 +13,11 @@ use Waffle\Laravel\State\StateStore;
  *   - rentang CIDR manual          198.51.100.0/24
  * Pengecekan per request: subjek persis (cache per subjek, termasuk "tidak di-ban" 60 detik), lalu daftar rentang
  * (cache 60 detik, satu kunci untuk semua subjek).
+ *
+ * Cache per subjek hanya dipakai bila store membuang kunci kedaluwarsa sendiri (Redis, memcached). Di store cache
+ * database, file atau array, entri "tidak di-ban" setiap pengunjung tetap tersimpan setelah kedaluwarsa: satu baris
+ * atau berkas per alamat unik, selamanya. Di sana subjek dibaca langsung dari waffle_bans (kolom ip berindeks), yang
+ * dengan store database sama mahalnya dengan membaca cache, tanpa tulisan per pengunjung baru.
  */
 final class BanList
 {
@@ -20,7 +25,8 @@ final class BanList
 
     private const RANGES_TTL = 60;
 
-    public function __construct(private StateStore $state, private ConnectionInterface $db)
+    /** @param bool $cachePerSubject false bila store cache menyimpan entri kedaluwarsa (lihat WaffleServiceProvider) */
+    public function __construct(private StateStore $state, private ConnectionInterface $db, private bool $cachePerSubject = true)
     {
     }
 
@@ -124,7 +130,8 @@ final class BanList
 
     private function exact(string $subject): ?array
     {
-        $cached = $this->state->banGet($subject);
+        $cache = $this->cachePerSubject;
+        $cached = $cache ? $this->state->banGet($subject) : null;
         if ($cached === false) {
             return null;
         }
@@ -139,13 +146,17 @@ final class BanList
             return null;
         }
         if ($row === null) {
-            $this->state->banPut($subject, false, self::NEGATIVE_TTL);
+            if ($cache) {
+                $this->state->banPut($subject, false, self::NEGATIVE_TTL);
+            }
 
             return null;
         }
         $expires = $row->expires_at ? Carbon::parse($row->expires_at)->getTimestamp() : null;
         $entry = ['id' => (int) $row->id, 'expires_at' => $expires, 'reason' => (string) $row->reason, 'target' => $subject];
-        $this->state->banPut($subject, $entry, min($expires === null ? 86400 : $expires - time(), 86400));
+        if ($cache) {
+            $this->state->banPut($subject, $entry, min($expires === null ? 86400 : $expires - time(), 86400));
+        }
 
         return $entry;
     }

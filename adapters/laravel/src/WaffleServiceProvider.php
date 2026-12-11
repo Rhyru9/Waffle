@@ -49,7 +49,13 @@ final class WaffleServiceProvider extends ServiceProvider
             // Redis/cache yang mati tidak boleh menjatuhkan situs: lihat FailSafeState.
             return new FailSafeState($store);
         });
-        $this->app->singleton(BanList::class, fn ($app) => new BanList($app[StateStore::class], $db($app)));
+        $this->app->singleton(BanList::class, function ($app) use ($db) {
+            $state = $app[StateStore::class];
+            $inner = $state instanceof FailSafeState ? $state->inner() : $state;
+
+            // Store cache database/file/array menyimpan entri kedaluwarsa: tanpa cache "tidak di-ban" per alamat.
+            return new BanList($state, $db($app), ! ($inner instanceof CacheState && ! $inner->expiresKeys()));
+        });
         $this->app->singleton(Stats::class, function ($app) {
             $state = $app[StateStore::class];
             $inner = $state instanceof FailSafeState ? $state->inner() : $state;
