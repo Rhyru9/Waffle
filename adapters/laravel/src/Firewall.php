@@ -92,12 +92,15 @@ final class Firewall
         $extractor = new Extractor($s);
         $top = null;
         $error = $oversize = false;
+        $own = array_map(fn ($h) => RedirectGuard::normalizeHost((string) $h), $this->ownHosts($request));
 
         foreach ($extractor->extract($request) as $item) {
             // Dulu nilai > 8 KB dilewati: padding 8 KB cukup untuk meloloskan payload apa pun. Sekarang dipindai utuh
             // sampai max_value_bytes (dalam anggaran max_scan_bytes); yang lebih besar dipindai per potongan dan
             // ditandai oversize, karena potongan tidak melihat payload yang dipisah padding panjang.
-            [$best, $complete, $failure] = $this->scan($item, $whole, $budget);
+            // Referer ke host sendiri dipindai tanpa skema dan host-nya (ownRefererRest); temuan tetap mencatat nilai utuh.
+            $rest = $this->ownRefererRest($item, $own);
+            [$best, $complete, $failure] = $this->scan($rest === null ? $item : ['value' => $rest] + $item, $whole, $budget);
             if ($failure === null && ($leaf = $this->redirectLeaf($item['name'])) !== null) {
                 // Gerbang redirect mesin mencocokkan nama UTUH (^next$, ^redirect_uri$, ...), jadi data.next atau
                 // user[return_url] tidak pernah diperiksa sebagai redirect. Nilai seperti itu dinilai ulang dengan
@@ -249,7 +252,31 @@ final class Firewall
         return preg_match($this->engine->pack()['redirectRx'], $leaf) === 1 ? $leaf : null;
     }
 
-    /** Host aplikasi untuk RedirectGuard: host request ini dan host APP_URL. */
+    /**
+     * Bagian Referer setelah skema dan host bila Referer menunjuk ke host aplikasi sendiri, selain itu null.
+     * Peramban mengirim URL halaman asal: aplikasi di http://127.0.0.1:8000 atau http://localhost membuat setiap request
+     * aset membawa URL loopback, yang aturan ssrf_loopback nilai 3, sehingga satu halaman bergambar mem-ban developer.
+     * Server tidak mengambil URL Referer, jadi host sendiri bukan target SSRF; path, query dan fragmen tetap diperiksa
+     * (payload dan URL lain di dalamnya). Port diabaikan (Vite di :5173, aplikasi di :8000). Bentuk yang tidak terurai
+     * pasti (userinfo, backslash, byte kontrol) diperiksa utuh seperti nilai lain.
+     *
+     * @param array<string,mixed> $item
+     * @param list<string> $own host aplikasi yang sudah dinormalisasi
+     */
+    private function ownRefererRest(array $item, array $own): ?string
+    {
+        if ($item['location'] !== 'header' || $item['name'] !== 'referer') {
+            return null;
+        }
+        // Host harus diakhiri /, ?, # atau akhir nilai: tanpa itu "http://localhost@127.0.0.1/" terbaca host "localhost".
+        if (preg_match('~^https?://([^/?#\\\\@\x00-\x20]+)(?=[/?#]|$)~iD', $item['value'], $m) !== 1) {
+            return null;
+        }
+
+        return in_array(RedirectGuard::normalizeHost($m[1]), $own, true) ? substr($item['value'], strlen($m[0])) : null;
+    }
+
+    /** Host aplikasi untuk RedirectGuard dan Referer: host request ini dan host APP_URL. */
     private function ownHosts(Request $request): array
     {
         $hosts = [$request->getHost()];

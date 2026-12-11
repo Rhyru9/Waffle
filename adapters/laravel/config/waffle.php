@@ -76,6 +76,8 @@ return [
         'body' => true,      // form dan JSON (diratakan: user.name, items.0.id); body lain non-biner (XML, teks) sebagai "_raw"
         'cookies' => true,
         'path' => true,      // segmen path, setelah decode
+        // Referer ke host aplikasi sendiri (host request, host APP_URL) diperiksa tanpa skema dan host-nya, hanya path,
+        // query dan fragmen: http://127.0.0.1:8000/ dari halaman aplikasi sendiri bukan SSRF.
         'headers' => ['user-agent', 'referer', 'x-forwarded-host', 'x-original-url', 'x-rewrite-url'],
     ],
 
