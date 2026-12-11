@@ -402,6 +402,36 @@ $check('redirect: action off', $query('next=https://evil.example'), $allowed);
 config(['waffle.redirect.action' => 'block', 'app.url' => null]);
 app(Settings::class)->flush();
 
+// --- Referer ke host aplikasi sendiri: aplikasi di http://127.0.0.1:8000 memuat gambar, peramban mengirim
+// Referer: http://127.0.0.1:8000/... Dulu aturan ssrf_loopback (skor 3) menandai setiap gambar dan 15 gambar
+// mem-ban developer. Bagian setelah host tetap diperiksa.
+$own = fn (string $host, string $referer) => Request::create("http://$host/probe", 'GET', [], [], [], $ip() + ['HTTP_REFERER' => $referer]);
+$clean = ['status' => 200, 'action' => 'allow'];
+$check('referer host sendiri: 127.0.0.1:8000', $own('127.0.0.1:8000', 'http://127.0.0.1:8000/sponsor'), $clean);
+$check('referer host sendiri: localhost', $own('localhost', 'http://localhost/'), $clean);
+$check('referer host sendiri: [::1]', $own('[::1]:8000', 'http://[::1]:8000/'), $clean);
+$check('referer host sendiri: port lain, host sama', $own('localhost:8000', 'http://localhost:5173/'), $clean);
+config(['app.url' => 'http://localhost:8000']);
+app(Settings::class)->flush();
+$check('referer host APP_URL di belakang proxy', $own('127.0.0.1', 'http://localhost:8000/admin'), $clean);
+config(['app.url' => null]);
+app(Settings::class)->flush();
+$check('referer loopback dari host lain tetap ssrf', $own('shop.example', 'http://127.0.0.1:8080/'), ['status' => 200, 'action' => 'flag']);
+$check('referer host sendiri + metadata di query diblokir', $own('127.0.0.1:8000', 'http://127.0.0.1:8000/?u=http://169.254.169.254/latest/meta-data/'), $blocked);
+// Host sendiri yang dipalsukan dengan userinfo, backslash, tab atau %40: diperiksa utuh, tetap terdeteksi.
+$flagged = ['status' => 200, 'action' => 'flag'];
+foreach (['http://localhost:8000@127.0.0.1/' => $flagged, 'http://localhost\\@127.0.0.1/' => $blocked,
+    "http://localhost\t@127.0.0.1/" => $flagged, 'http://localhost%40127.0.0.1/' => $flagged] as $v => $want) {
+    $check('referer host sendiri palsu tetap ssrf: '.addcslashes($v, "\t"), $own('localhost', $v), $want);
+}
+$check('referer host sendiri + XSS di query diblokir', $own('127.0.0.1:8000', 'http://127.0.0.1:8000/?q='.rawurlencode($xss)), $blocked);
+$check('referer host sendiri + XSS di fragmen diblokir', $own('localhost', 'http://localhost/#'.$xss), $blocked);
+$check('referer userinfo ke host lain tetap ssrf', $own('localhost', 'http://localhost@127.0.0.1/'), ['status' => 200, 'action' => 'flag']);
+$page = ['REMOTE_ADDR' => '203.0.113.251'];
+for ($i = 1; $i <= 20; $i++) {
+    $check("halaman 20 gambar, referer host sendiri (#$i)", Request::create('http://127.0.0.1:8000/probe', 'GET', [], [], [], $page + ['HTTP_REFERER' => 'http://127.0.0.1:8000/']), $clean);
+}
+
 // --- IP klien
 $check('nginx lokal + CF-Connecting-IP palsu', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9']), ['ip' => '9.9.9.9']);
 $check('nginx lokal tanpa XFF + CF palsu', $req('GET', [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_CF_CONNECTING_IP' => '198.51.100.77']), ['ip' => '127.0.0.1']);
