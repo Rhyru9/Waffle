@@ -166,6 +166,8 @@ Waffle 自行判定 IP，不依赖 Laravel 的 `TrustProxies`。只有当直接�
   遇到格式错误的条目会停止读取（不继续向左猜测）。
 - 来自不受信客户端的转发 header 会被忽略，事件在面板中标记为 `spoof`。攻击者无法指定别人的 IP 被封禁，也无法靠
   每个请求伪造 IP 逃过封禁。
+- `php artisan waffle:doctor` 会检查最近 7 天的事件：来自可信代理却没有 `X-Forwarded-For` 的事件，或 IP 取自 `Forwarded`
+  的事件，说明代理没有写入 `X-Forwarded-For`，客户端 IP 可被伪造。不是 IP、CIDR 或预设名的 `trusted_proxies` 条目也会被报告。
 - IPv6 会被规范化（`::ffff:1.2.3.4` 变为 `1.2.3.4`，丢弃端口和 zone）。IPv6 的信誉和封禁作用于整个 `/64` 网段
   （`client_ip.ipv6_prefix`），因为一个用户通常持有一个 /64。
 
@@ -213,7 +215,7 @@ WAFFLE_STORE=redis                   # default "auto": redis when CACHE_STORE=re
 | `waffle:status` | 模式、阈值、生效封禁、状态驱动、受信代理、限流 |
 | `waffle:ban {ip/cidr} --minutes= --reason=` | 手动封禁（留空 = 永久） |
 | `waffle:unban {ip/cidr}` | 解除封禁 + 清零信誉（IPv6：整个 /64） |
-| `waffle:prune --days=` | 删除旧事件；建议每日调度 |
+| `waffle:prune --days=` | 删除旧事件；已通过 `schedule:run` 自动每日调度（关闭：`WAFFLE_AUTO_PRUNE=false`） |
 | `waffle:hash-password` | 为 `WAFFLE_PASSWORD_HASH`（面板认证）生成哈希 |
 | `waffle:doctor` | 输出 PHP/PCRE/位宽/JIT 信息并测试编译全部规则 |
 

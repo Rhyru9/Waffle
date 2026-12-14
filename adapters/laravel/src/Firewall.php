@@ -5,6 +5,8 @@ namespace Waffle\Laravel;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Waffle\Laravel\State\ClaimStore;
+use Waffle\Laravel\State\FailSafeState;
 use Waffle\Laravel\State\StateStore;
 use Waffle\Laravel\Support\BanList;
 use Waffle\Laravel\Support\ClientIp;
@@ -25,7 +27,9 @@ use Waffle\Laravel\Support\UploadGuard;
  *      dan parameter redirect ke host lain (RedirectGuard) -> temuan redirect (redirect.action)
  *   4. skor tertinggi >= block_threshold    -> 403 (enforce)
  *   5. poin ke reputasi subjek (skor bila >= block_threshold, selain itu flag_points) -> ban bertingkat bila >= ban_threshold (enforce)
- * Pada shadow, langkah 1, 2, 4 dan 5 hanya dicatat sebagai "would".
+ * Pada shadow, langkah 1, 2, 4 dan 5 hanya dicatat sebagai "would". Ban yang akan dijatuhkan dicatat sebagai ban simulasi
+ * (ClaimStore::claim, durasi sama dengan enforce): selama berjalan, temuan subjek itu dicatat would=block tanpa menambah
+ * reputasi, seperti subjek yang di-ban pada enforce.
  */
 final class Firewall
 {
@@ -101,10 +105,10 @@ final class Firewall
             // Referer ke host sendiri dipindai tanpa skema dan host-nya (ownRefererRest); temuan tetap mencatat nilai utuh.
             $rest = $this->ownRefererRest($item, $own);
             [$best, $complete, $failure] = $this->scan($rest === null ? $item : ['value' => $rest] + $item, $whole, $budget);
-            if ($failure === null && ($leaf = $this->redirectLeaf($item['name'])) !== null) {
-                // Gerbang redirect mesin mencocokkan nama UTUH (^next$, ^redirect_uri$, ...), jadi data.next atau
-                // user[return_url] tidak pernah diperiksa sebagai redirect. Nilai seperti itu dinilai ulang dengan
-                // nama daunnya; skor tertinggi yang dipakai.
+            if ($failure === null && ($leaf = $this->gatedLeaf($item['name'])) !== null) {
+                // Gerbang nama mesin mencocokkan nama UTUH (^next$, ^email$, ...), jadi data.next, user[return_url] atau
+                // user.email tidak pernah diperiksa sebagai redirect atau header email. Nilai seperti itu dinilai ulang
+                // dengan nama daunnya; skor tertinggi yang dipakai.
                 [$again, , $failure] = $this->scan(['name' => $leaf] + $item, $whole, $budget);
                 if ($again !== null && ($best === null || $again['score'] > $best['score'])) {
                     $best = $again;
@@ -174,16 +178,25 @@ final class Firewall
             return Verdict::allow();
         }
 
+        $repCfg = $s['reputation'] ?? [];
+        $repOn = (bool) ($repCfg['enabled'] ?? true);
+        // Shadow: ban yang akan dijatuhkan enforce (would=ban sebelumnya) masih berjalan. Pada enforce subjek ini kini
+        // ditolak sebagai ip di-ban tanpa menambah reputasi; shadow meniru itu (would=block), alih-alih terus mencatat
+        // would=ban untuk setiap temuan berikutnya karena reputasinya tidak pernah di-reset.
+        $shadowBan = ! $enforce && $ban === null && $repOn && $this->claimed(self::SHADOW_BAN.$subject);
+
         $score = $top['score'] ?? 0;
+        $nonSignatureBlocks = ($error && ($s['on_error'] ?? 'block') === 'block') || ($oversize && $oversizeAction === 'block');
         $wouldBlock = $score >= $block
             || $uploadHit !== null
             || $redirectHit !== null
-            || ($error && ($s['on_error'] ?? 'block') === 'block')
-            || ($oversize && $oversizeAction === 'block')
+            || $nonSignatureBlocks
             || $limited
-            || $ban !== null;
+            || $ban !== null
+            || $shadowBan;
         $reason = match (true) {
             $ban !== null => 'ip di-ban: '.$ban['reason'],
+            $shadowBan => 'ip akan di-ban (shadow): ban simulasi sebelumnya masih berjalan',
             $score >= $block => "{$top['class']} skor {$score} pada {$top['location']}:{$top['param']}",
             $uploadHit !== null => "upload {$uploadHit['rules'][0]} pada {$uploadHit['location']}:{$uploadHit['param']}",
             $redirectHit !== null => "redirect ke host lain pada {$redirectHit['location']}:{$redirectHit['param']}",
@@ -193,21 +206,33 @@ final class Firewall
             default => $top ? "{$top['class']} skor {$score}" : 'batas inspeksi',
         };
 
-        // Reputasi: skor tertinggi request ini; 1 untuk temuan non-tanda-tangan (oversize, galat, batas, rate).
+        // Reputasi: skor tertinggi request ini; 1 untuk oversize/galat yang memblokir, rate_limit.points untuk rate limit.
         $rep = 0.0;
         $wouldBan = false;
-        $repCfg = $s['reputation'] ?? [];
-        if (($repCfg['enabled'] ?? true) && $ban === null) {
+        if ($repOn && $ban === null && ! $shadowBan) {
             // Temuan di bawah ambang blokir hanya tanda: menambah flag_points (bawaan 1), bukan skornya. Kalau tidak,
             // beberapa request wajar yang kebetulan terbaca skor 3 (mis. "%{name}") cukup untuk mem-ban pengguna asli.
+            // Upload dan redirect yang memblokir (berapa pun block_threshold) dihitung sebagai serangan yang memblokir:
+            // dulu dengan block_threshold > 4 keduanya hanya menambah flag_points, sehingga upload shell berulang tidak
+            // pernah berujung ban.
             $points = match (true) {
                 $score >= $block => (float) $score,
+                $uploadHit !== null || $redirectHit !== null => (float) max($score, self::UPLOAD_SCORE),
                 $score > 0 => (float) ($repCfg['flag_points'] ?? 1),
                 $limited => (float) ($rate['points'] ?? 1),
-                default => 1.0,
+                // Hanya oversize/galat/batas: 1 poin bila memang memblokir. Bila admin memilih oversize_action=flag
+                // atau on_error=allow (nilai besar sah, mis. artikel 170 KB yang di-autosave), dulu tetap 1 poin per
+                // request, dan 15 simpanan beruntun berujung ban. Batas max_params/max_depth tidak pernah memblokir.
+                $nonSignatureBlocks => 1.0,
+                default => 0.0,
             };
-            $rep = $this->state->reputationAdd($subject, $points, (int) ($repCfg['half_life'] ?? 600));
-            $wouldBan = $rep >= (float) ($repCfg['ban_threshold'] ?? 15);
+            $halfLife = (int) ($repCfg['half_life'] ?? 600);
+            if ($points > 0) {
+                $rep = $this->state->reputationAdd($subject, $points, $halfLife);
+                $wouldBan = $rep >= (float) ($repCfg['ban_threshold'] ?? 15);
+            } else {
+                $rep = $this->state->reputation($subject, $halfLife); // tanpa poin: tidak ada pelanggaran baru, tidak ada ban
+            }
         }
 
         $action = 'flag';
@@ -215,41 +240,104 @@ final class Firewall
         $banId = null;
         if ($enforce) {
             if ($wouldBan) {
-                try {
-                    $offense = $this->bans->offenses($subject, (int) ($repCfg['offense_memory'] ?? 2592000)) + 1;
-                    $durations = $repCfg['ban_durations'] ?? [600, 3600, 86400, 604800];
-                    $seconds = $durations[min($offense, count($durations)) - 1] ?? null;
-                    $banId = $this->bans->ban($subject, 'reputasi '.round($rep, 2).": {$reason}", 'auto', $seconds, $offense);
-                    $this->state->reputationReset($subject);
-                    $action = 'ban';
-                } catch (\Throwable $e) {
-                    report($e); // ban gagal disimpan: request ini tetap diblokir, reputasi tetap tinggi
+                // Satu ban per ledakan request paralel. Semua request yang sedang berjalan sudah membaca reputasi >= ambang
+                // sebelum reputationReset di bawah: tanpa kunci ini masing-masing menulis ban sendiri, dan offenses()
+                // menghitung ban-ban itu sebagai pelanggaran berulang (8 request paralel = ban ke-4, 7 hari, pada
+                // pelanggaran pertama). Yang kalah tetap diblokir; subjeknya sedang (atau baru saja) di-ban.
+                if (! $this->claim(self::BAN_CLAIM.$subject, self::BAN_CLAIM_TTL)) {
                     $action = 'block';
+                } else {
+                    try {
+                        [$offense, $seconds] = $this->banLength($subject, $repCfg);
+                        $banId = $this->bans->ban($subject, 'reputasi '.round($rep, 2).": {$reason}", 'auto', $seconds, $offense);
+                        $this->state->reputationReset($subject);
+                        $action = 'ban';
+                    } catch (\Throwable $e) {
+                        // ban gagal disimpan: request ini tetap diblokir, reputasi tetap tinggi, dan kuncinya dilepas
+                        // supaya request berikutnya mencoba mem-ban lagi.
+                        $this->release(self::BAN_CLAIM.$subject);
+                        report($e);
+                        $action = 'block';
+                    }
                 }
             } elseif ($wouldBlock) {
                 $action = 'block';
             }
         } else {
+            if ($wouldBan && $this->claims()) {
+                // Shadow meniru enforce: reputasi di-reset dan subjek dianggap di-ban selama durasi yang akan dipakai
+                // enforce. Request paralel yang kalah mencatat would=block, seperti pada enforce. Store tanpa ClaimStore:
+                // perilaku lama (tanpa ban simulasi, reputasi tidak di-reset).
+                try {
+                    [, $seconds] = $this->banLength($subject, $repCfg);
+                } catch (\Throwable $e) {
+                    report($e); // tabel ban tidak terbaca: pakai durasi tingkat pertama
+                    $first = self::banDurations($repCfg)[0];
+                    $seconds = $first === null ? null : (int) $first;
+                }
+                if ($this->claim(self::SHADOW_BAN.$subject, $seconds ?? self::PERMANENT_SHADOW_TTL)) {
+                    $this->state->reputationReset($subject);
+                } else {
+                    $wouldBan = false;
+                }
+            }
             $would = $wouldBan ? 'ban' : ($wouldBlock ? 'block' : null);
         }
 
         $this->stats->hit($action === 'flag' ? 'flagged' : 'blocked');
         // Request yang hanya melewati rate limit (tanpa temuan baru) tidak ditulis: banjir tidak boleh membanjiri DB.
-        $eventId = $findings === [] ? null : $this->record($request, $client, $action, $mode, $would, $top, $score, $findings, $rep);
+        // Shadow selama ban simulasi juga tidak menulis event, seperti subjek yang di-ban pada enforce: tanpa ini satu IP
+        // yang memindai di shadow menulis satu baris per request (300 request = 9,6 MB findings).
+        $eventId = $findings === [] || $shadowBan ? null : $this->record($request, $client, $action, $mode, $would, $top, $score, $findings, $rep);
         $status = $action !== 'ban' && $limited && $score < $block && ! $error ? 429 : null;
 
         return new Verdict($action, $reason, $score, $top['class'] ?? null, $findings, $eventId, $would, $banId, $status);
     }
 
-    /** Segmen terakhir nama bersarang bila cocok dengan kunci redirect paket aturan, selain itu null. */
-    private function redirectLeaf(string $name): ?string
+    /** Segmen terakhir nama bersarang bila cocok dengan gerbang nama utuh paket aturan (leafGates), selain itu null. */
+    private function gatedLeaf(string $name): ?string
     {
         if (! preg_match('/[.\[]([^.\[\]]+)\]?$/', $name, $m)) {
             return null;
         }
         $leaf = strtolower(trim($m[1]));
+        foreach ($this->leafGates() as $gate) {
+            if (preg_match($gate, $leaf) === 1) {
+                return $leaf;
+            }
+        }
 
-        return preg_match($this->engine->pack()['redirectRx'], $leaf) === 1 ? $leaf : null;
+        return null;
+    }
+
+    /** @var list<string>|null */
+    private ?array $leafGates = null;
+
+    /**
+     * Gerbang nama yang ditambatkan ke nama utuh (^...$): kunci redirect paket dan keyRx aturan seperti crlf.mail_inject
+     * (^email$, ^reply_to$, ...). Gerbang yang cocok dengan "path" (aturan recon.*, ^path$) tidak ikut: itu khusus item
+     * path URL dari Extractor, dan field body bernama "path" (mis. {"image":{"path":"backup.zip"}}) bukan path URL.
+     * Gerbang yang sudah menerima nama bersarang ((?:^|\.)name$, upload.config_name) juga tidak perlu dinilai ulang.
+     *
+     * @return list<string>
+     */
+    private function leafGates(): array
+    {
+        if ($this->leafGates !== null) {
+            return $this->leafGates;
+        }
+        $pack = $this->engine->pack();
+        $gates = [$pack['redirectRx']];
+        foreach ($pack['classes'] as $class) {
+            foreach ($class['rules'] as $rule) {
+                $rx = $rule['keyRx'] ?? null;
+                if (is_string($rx) && str_starts_with($rx, '/^') && preg_match($rx, 'path') !== 1) {
+                    $gates[] = $rx;
+                }
+            }
+        }
+
+        return $this->leafGates = array_values(array_unique($gates));
     }
 
     /**
@@ -290,6 +378,75 @@ final class Firewall
 
     /** Skor temuan upload dan redirect yang memblokir: setara aturan berbobot 4 (dicatat dan menambah reputasi seperti serangan yang memblokir). */
     private const UPLOAD_SCORE = 4;
+
+    /** State store mendukung ClaimStore (FailSafeState: store di dalamnya). */
+    private function claims(): bool
+    {
+        $state = $this->state instanceof FailSafeState ? $this->state->inner() : $this->state;
+
+        return $state instanceof ClaimStore;
+    }
+
+    /** Tanpa ClaimStore: true, perilaku lama (setiap request yang melewati ambang mem-ban). */
+    private function claim(string $key, int $ttl): bool
+    {
+        return $this->state instanceof ClaimStore ? $this->state->claim($key, $ttl) : true;
+    }
+
+    private function claimed(string $key): bool
+    {
+        return $this->state instanceof ClaimStore && $this->state->claimed($key);
+    }
+
+    private function release(string $key): void
+    {
+        if ($this->state instanceof ClaimStore) {
+            $this->state->release($key);
+        }
+    }
+
+    /** Awalan kunci ClaimStore: "sedang mem-ban subjek ini" (enforce) dan ban simulasi (shadow). */
+    public const BAN_CLAIM = 'ban:';
+
+    public const SHADOW_BAN = 'shadow-ban:';
+
+    /**
+     * Umur kunci BAN_CLAIM. Harus lebih lama dari jeda antara reputationAdd() dan claim() pada request yang sedang
+     * berjalan (milidetik), supaya request paralel yang membaca reputasi lama tidak mem-ban lagi setelah reset.
+     */
+    public const BAN_CLAIM_TTL = 30;
+
+    /** Ban simulasi shadow untuk durasi permanen (null): satu tahun. */
+    private const PERMANENT_SHADOW_TTL = 31536000;
+
+    private const BAN_DURATIONS = [600, 3600, 86400, 604800];
+
+    /**
+     * Pelanggaran ke-berapa dan durasi ban untuk subjek ini (null = permanen). Pelanggaran di atas jumlah tingkat
+     * memakai tingkat terakhir. ban_durations kosong memakai bawaan: dulu indeks -1 menghasilkan null, ban permanen.
+     *
+     * @param array<string,mixed> $repCfg
+     * @return array{0:int,1:?int}
+     */
+    private function banLength(string $subject, array $repCfg): array
+    {
+        $offense = $this->bans->offenses($subject, (int) ($repCfg['offense_memory'] ?? 2592000)) + 1;
+        $durations = self::banDurations($repCfg);
+        $seconds = $durations[min($offense, count($durations)) - 1];
+
+        return [$offense, $seconds === null ? null : (int) $seconds];
+    }
+
+    /**
+     * @param array<string,mixed> $repCfg
+     * @return non-empty-list<mixed>
+     */
+    private static function banDurations(array $repCfg): array
+    {
+        $durations = array_values((array) ($repCfg['ban_durations'] ?? self::BAN_DURATIONS));
+
+        return $durations === [] ? self::BAN_DURATIONS : $durations;
+    }
 
     /** Ukuran yang selalu dipindai utuh tanpa memakan anggaran (batas lama per nilai). */
     private const FREE_BYTES = 8192;
@@ -349,7 +506,7 @@ final class Firewall
     {
         $path = ltrim($request->path(), '/');
         $panel = trim((string) ($s['panel']['path'] ?? 'waf'), '/');
-        if (($s['panel']['enabled'] ?? true) && ($path === $panel || str_starts_with($path, $panel.'/'))) {
+        if (($s['panel']['enabled'] ?? true) && ($path === $panel || str_starts_with($path, $panel.'/')) && $this->panelRoute($request)) {
             return true; // panel dilindungi Gate; isinya (pola, payload contoh) tidak boleh memicu ban admin sendiri
         }
         $paths = $s['except']['paths'] ?? [];
@@ -358,6 +515,24 @@ final class Firewall
         }
 
         return IpRanges::contains($ip, IpRanges::expand($s['except']['ips'] ?? []));
+    }
+
+    /**
+     * Request ini benar-benar menuju halaman panel (route milik PanelController). Awalan path saja tidak cukup: dulu
+     * setiap /waf/... dilewati, sehingga di aplikasi dengan Route::fallback() atau route catch-all ("/{any}" untuk SPA,
+     * halaman CMS) /waf/apa-saja?q=<payload> sampai ke kode aplikasi tanpa diperiksa dan tanpa cek ban. Path berawalan
+     * panel yang tidak cocok dengan route panel (404, method lain, fallback aplikasi) diperiksa seperti request lain.
+     * Dicocokkan hanya untuk path berawalan panel; middleware global berjalan sebelum routing, jadi route belum ada.
+     */
+    private function panelRoute(Request $request): bool
+    {
+        try {
+            $route = app('router')->getRoutes()->match($request);
+        } catch (\Throwable) {
+            return false; // tidak ada route (404) atau method tidak diizinkan (405)
+        }
+
+        return str_starts_with($route->getActionName(), Http\Controllers\PanelController::class.'@');
     }
 
     /**

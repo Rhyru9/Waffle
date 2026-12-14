@@ -175,6 +175,7 @@ return [
         'redis_connection' => env('WAFFLE_REDIS_CONNECTION', 'default'),
         'cache_store' => null,       // untuk driver cache dan pengaturan panel; null = default
         'retention_days' => 30,      // `php artisan waffle:prune` menghapus event yang lebih tua
+        'auto_prune' => env('WAFFLE_AUTO_PRUNE', true), // jadwalkan waffle:prune harian di scheduler Laravel (schedule:run)
         'store_value_bytes' => 512,  // potongan nilai yang disimpan di event (untuk analisis, bukan nilai penuh)
     ],
 

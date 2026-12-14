@@ -14,9 +14,13 @@ ambangnya, dan cara mengalibrasi bila field bersintaks (kode, log, markdown) mem
 
 - Poin per request (`adapters/laravel/src/Firewall.php`, blok `$points`):
   - skor ≥ `block_threshold` → poin = **skor** (4, 5, 6, …)
+  - upload berbahaya atau redirect ke host lain yang memblokir (`redirect.action` = `block`) → poin = **4** (atau skor
+    request bila lebih tinggi), berapa pun `block_threshold`
   - 0 < skor < `block_threshold` (yaitu skor 3) → poin = **`flag_points`** (bawaan 1)
   - hanya rate-limit → poin = `rate_limit.points` (bawaan 1)
-  - bukan temuan tanda tangan (oversize/galat/batas) → 1
+  - bukan temuan tanda tangan (oversize/galat) yang **memblokir** (`limits.oversize_action` / `on_error` = `block`) → 1;
+    bila tidak memblokir (`flag`, `skip`, `allow`) dan batas `max_params`/`max_depth` → 0. Pilihan "cukup dicatat"
+    tidak boleh berujung ban: dulu 15 simpanan artikel besar beruntun dengan `oversize_action=flag` mem-ban penulisnya.
 - Peluruhan eksponensial (`State/RedisState.php` skrip `REP_ADD`, `State/CacheState.php`):
 
   `R = R · 0.5^(Δt / half_life) + poin`
@@ -26,8 +30,18 @@ ambangnya, dan cara mengalibrasi bila field bersintaks (kode, log, markdown) mem
   (s = awal jendela 8 half-life). Request paralel dari satu IP tidak lagi saling menimpa (`test/state.php`).
 - Ban bila `R ≥ ban_threshold` (bawaan **15**). Durasi naik bertahap:
   `ban_durations` = 600, 3600, 86400, 604800 detik; `offense_memory` 30 hari.
-- **Ban hanya terjadi pada mode `enforce`.** Di `shadow`, verdict tetap `flag`; `would` = `ban`
-  dicatat di event tetapi tidak ada ban.
+  - Tingkat = jumlah ban otomatis subjek itu dalam `offense_memory` + 1. Ban yang **dicabut** admin (panel atau
+    `waffle:unban`) tidak dihitung: pencabutan dianggap koreksi false positive. Ban yang berakhir sendiri tetap dihitung.
+  - Satu ledakan request paralel menghasilkan **satu** ban. Request lain yang melewati ambang pada saat yang sama
+    diblokir (`action` = `block`) tanpa menulis ban kedua (kunci atomik `ClaimStore`, umur 30 detik;
+    `test/burst.php`). Dulu 8 request paralel menulis 4 ban sekaligus, sehingga pelanggaran pertama langsung 7 hari.
+  - `ban_durations` kosong memakai bawaan di atas.
+- **Ban hanya terjadi pada mode `enforce`.** Di `shadow`, verdict tetap `flag`; `would` = `ban` dicatat di event
+  tetapi tidak ada ban. Shadow meniru enforce: setelah `would` = `ban`, reputasi di-reset dan subjek dianggap di-ban
+  selama durasi yang akan dipakai enforce, jadi temuannya selama itu dicatat `would` = `block` tanpa menambah poin.
+  Jumlah `would` = `ban` di shadow sama dengan jumlah ban yang akan dijatuhkan enforce. Selama ban simulasi, temuan
+  subjek itu juga tidak ditulis ke `waffle_events` (seperti subjek yang di-ban pada enforce), supaya pemindaian di
+  shadow tidak membanjiri database.
 
 ## Tabel ambang (half_life 600, ban_threshold 15)
 

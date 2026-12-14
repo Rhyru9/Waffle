@@ -11,7 +11,7 @@ use Illuminate\Redis\Connections\Connection;
  *
  * Bekerja dengan phpredis dan predis. Kunci memakai awalan sendiri (waffle:) di samping prefix koneksi Laravel.
  */
-final class RedisState implements StateStore
+final class RedisState implements StateStore, ClaimStore
 {
     private const REP_ADD = <<<'LUA'
 local t = redis.call('TIME')
@@ -49,6 +49,12 @@ LUA;
 local n = redis.call('INCRBY', KEYS[1], tonumber(ARGV[2]))
 if n == tonumber(ARGV[2]) then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])) end
 return n
+LUA;
+
+    // SET NX EX: atomik; mengembalikan 1 hanya bila kunci baru dibuat.
+    private const CLAIM = <<<'LUA'
+if redis.call('SET', KEYS[1], '1', 'EX', tonumber(ARGV[1]), 'NX') then return 1 end
+return 0
 LUA;
 
     public function __construct(private Connection $redis)
@@ -131,6 +137,21 @@ LUA;
         }
 
         return $out;
+    }
+
+    public function claim(string $key, int $ttl): bool
+    {
+        return (int) $this->redis->eval(self::CLAIM, 1, 'waffle:claim:'.$key, max(1, $ttl)) === 1;
+    }
+
+    public function claimed(string $key): bool
+    {
+        return (int) $this->redis->exists('waffle:claim:'.$key) > 0;
+    }
+
+    public function release(string $key): void
+    {
+        $this->redis->del('waffle:claim:'.$key);
     }
 
     public function driver(): string

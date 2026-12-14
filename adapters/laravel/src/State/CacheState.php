@@ -29,7 +29,7 @@ use Illuminate\Contracts\Cache\Repository as Cache;
  * `waffle:*` yang sudah kedaluwarsa dihapus sesekali (purgeExpired, peluang 1/GC_ODDS per penambahan, dan oleh
  * `php artisan waffle:prune`). BanList tidak menyimpan cache per alamat di store seperti ini (lihat expiresKeys).
  */
-final class CacheState implements StateStore
+final class CacheState implements StateStore, ClaimStore
 {
     /** Panjang jendela akumulator dalam satuan half-life. */
     private const SPAN = 8;
@@ -271,6 +271,25 @@ final class CacheState implements StateStore
         }
 
         return $out;
+    }
+
+    /**
+     * add() cache: atomik di database (INSERT pada kunci unik), file (lock berkas eksklusif), Redis, memcached dan
+     * DynamoDB. SQLite yang tetap sibuk dianggap gagal mengambil: pemanggil mencoba lagi pada request berikutnya.
+     */
+    public function claim(string $key, int $ttl): bool
+    {
+        return $this->retryBusy(fn () => $this->cache->add('waffle:claim:'.$key, 1, max(1, $ttl)), false) === true;
+    }
+
+    public function claimed(string $key): bool
+    {
+        return $this->cache->get('waffle:claim:'.$key) !== null;
+    }
+
+    public function release(string $key): void
+    {
+        $this->cache->forget('waffle:claim:'.$key);
     }
 
     public function driver(): string

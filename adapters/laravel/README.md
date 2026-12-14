@@ -183,6 +183,9 @@ langsung (`REMOTE_ADDR`) berasal dari `client_ip.trusted_proxies`:
   ditulis klien sendiri dan diabaikan. Entri rusak menghentikan pembacaan (tidak menebak ke kiri).
 - Header penerusan dari klien yang tidak tepercaya diabaikan dan event-nya ditandai `spoof` di panel. Penyerang tidak
   bisa memilih IP orang lain untuk di-ban, dan tidak bisa lolos dari ban dengan IP palsu per request.
+- `php artisan waffle:doctor` memeriksa event 7 hari terakhir: event dari proxy tepercaya tanpa `X-Forwarded-For`, atau
+  yang IP-nya diambil dari `Forwarded`, berarti proxy tidak menulis `X-Forwarded-For` dan IP klien bisa dipalsukan.
+  Entri `trusted_proxies` yang bukan IP, CIDR, atau preset juga dilaporkan.
 - IPv6 dinormalisasi (`::ffff:1.2.3.4` menjadi `1.2.3.4`, port dan zona dibuang). Reputasi dan ban IPv6 berlaku untuk
   seluruh jaringan `/64` (`client_ip.ipv6_prefix`), karena satu pelanggan memegang satu /64.
 
@@ -235,7 +238,7 @@ Untuk memasang hanya di route tertentu: `WAFFLE_GLOBAL=false`, lalu pakai middle
 | `waffle:status` | mode, ambang, ban aktif, driver state, proxy tepercaya, rate limit |
 | `waffle:ban {ip/cidr} --minutes= --reason=` | ban manual (kosong = permanen) |
 | `waffle:unban {ip/cidr}` | cabut ban + nolkan reputasi (IPv6: seluruh /64) |
-| `waffle:prune --days=` | hapus event lama; jadwalkan harian |
+| `waffle:prune --days=` | hapus event lama; dijadwalkan harian otomatis lewat `schedule:run` (matikan: `WAFFLE_AUTO_PRUNE=false`) |
 | `waffle:hash-password` | buat hash untuk `WAFFLE_PASSWORD_HASH` (panel auth) |
 | `waffle:doctor` | cetak PHP/PCRE/bitness/JIT dan uji kompilasi semua aturan |
 

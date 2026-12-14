@@ -5,6 +5,8 @@ declare(strict_types=1);
 // Beberapa proses (pcntl_fork) menambah poin ke subjek yang sama pada store bersama (file dan database SQLite, dua store
 // yang dipakai instalasi tanpa Redis). Implementasi baca-ubah-tulis kehilangan sebagian besar poin di sini.
 // Lalu peluruhan diperiksa dengan jam buatan: half-life, pergantian jendela akumulator, dan reset.
+// Juga claim (kunci sekali-ambil untuk satu ban per ledakan request paralel): tepat satu pemenang di antara proses
+// paralel, lalu dilepas dan kedaluwarsa.
 // Run: php adapters/laravel/test/state.php (butuh composer install; bagian paralel butuh pcntl, store database butuh
 // pdo_sqlite. Tanpa keduanya bagian itu dilewati, seperti di Windows).
 
@@ -108,6 +110,42 @@ if (function_exists('pcntl_fork')) {
             $fail("paralel $label", "$dropped dari ".(2 * $want)." penambahan dibuang (lebih dari 5%): retry SQLite tidak bekerja");
         }
     }
+
+    // claim: dari WORKERS proses yang mengambil kunci yang sama bersamaan, tepat satu yang menang. Firewall memakai ini
+    // agar satu ledakan request paralel menghasilkan satu ban (dulu 8 request paralel menulis 4 ban, offense 1-4).
+    foreach ($stores as $label => $make) {
+        $start = microtime(true) + 0.5;
+        $pids = [];
+        for ($w = 0; $w < WORKERS; $w++) {
+            $pid = pcntl_fork();
+            if ($pid === 0) {
+                try {
+                    $state = new CacheState($make());
+                    while (microtime(true) < $start) {
+                        usleep(100);
+                    }
+                    exit($state->claim('race-'.$label, 30) ? 1 : 0);
+                } catch (\Throwable $e) {
+                    fwrite(STDERR, "  proses anak: ".$e->getMessage()."\n");
+                    exit(255);
+                }
+            }
+            $pids[] = $pid;
+        }
+        $won = $crashed = 0;
+        foreach ($pids as $pid) {
+            pcntl_waitpid($pid, $status);
+            $code = pcntl_wifexited($status) ? pcntl_wexitstatus($status) : 255;
+            $code === 255 ? $crashed++ : $won += $code;
+        }
+        printf("  %-8s claim paralel: %d dari %d proses menang\n", $label, $won, WORKERS);
+        if ($won !== 1 || $crashed > 0) {
+            $fail("claim paralel $label", "$won pemenang (harap 1), $crashed proses gagal");
+        }
+        if (! (new CacheState($make()))->claimed('race-'.$label)) {
+            $fail("claim paralel $label", 'kunci tidak terbaca sebagai dipegang');
+        }
+    }
 } else {
     echo "  (pcntl tidak ada: bagian paralel dilewati)\n";
 }
@@ -159,6 +197,26 @@ $near('reset IPv6 hl 600', $state->reputation('2001:db8::/64', $hl), 0.0, 0.0001
 $near('reset IPv6 hl 300', $state->reputation('2001:db8::/64', 300), 0.0, 0.0001);
 $near('setelah reset bisa naik lagi', $state->reputationAdd('2001:db8::/64', 2.0, $hl), 2.0);
 $near('poin pecahan', $state->reputationAdd('frac', 0.25, $hl), 0.25, 0.001);
+
+// claim berurutan (store array, jam Carbon): sekali ambil, dilepas, kedaluwarsa
+Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::now());
+$claims = new CacheState(new Repository(new Illuminate\Cache\ArrayStore));
+$steps = [
+    'ambil pertama' => $claims->claim('k', 30) === true,
+    'ambil kedua ditolak' => $claims->claim('k', 30) === false,
+    'terbaca dipegang' => $claims->claimed('k') === true,
+    'kunci lain bebas' => $claims->claim('k2', 30) === true && $claims->claimed('k3') === false,
+];
+$claims->release('k');
+$steps['dilepas'] = $claims->claimed('k') === false && $claims->claim('k', 30) === true;
+Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::now()->addSeconds(31));
+$steps['kedaluwarsa'] = $claims->claimed('k') === false && $claims->claim('k', 30) === true;
+Illuminate\Support\Carbon::setTestNow();
+foreach ($steps as $name => $ok) {
+    if (! $ok) {
+        $fail("claim: $name", 'salah');
+    }
+}
 
 if ($failed > 0) {
     fwrite(STDERR, "$failed state test(s) failed\n");

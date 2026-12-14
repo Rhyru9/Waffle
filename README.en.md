@@ -255,7 +255,7 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 |---|---|
 | `waffle:cache` | Verify and compile the rules (`--clear` removes the cache) |
 | `waffle:status` | Mode, thresholds, active bans, storage and proxies |
-| `waffle:doctor` | Check PHP, PCRE and every rule, for support reports |
+| `waffle:doctor` | Check PHP, PCRE, every rule, and the client IP source (proxies that do not write `X-Forwarded-For`), for support reports |
 | `waffle:ban` · `waffle:unban` | Ban or unban an IP, IPv6 network or CIDR range |
 | `waffle:prune` | Delete old events |
 | `waffle:hash-password` | Create the dashboard password hash |

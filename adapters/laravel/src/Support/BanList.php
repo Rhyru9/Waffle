@@ -4,6 +4,8 @@ namespace Waffle\Laravel\Support;
 
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Carbon;
+use Waffle\Laravel\Firewall;
+use Waffle\Laravel\State\ClaimStore;
 use Waffle\Laravel\State\StateStore;
 
 /**
@@ -80,15 +82,27 @@ final class BanList
         $n = $this->activeQuery()->where('ip', $target)->update(['lifted_at' => now(), 'updated_at' => now()]);
         $this->state->banForget($target);
         $this->state->rangesForget();
+        // Kunci "sedang mem-ban" (Firewall::BAN_CLAIM_TTL) dan ban simulasi shadow ikut dilepas: subjek yang dibebaskan
+        // admin dinilai dari awal, bukan tertahan sisa kunci lama.
+        if ($this->state instanceof ClaimStore) {
+            $this->state->release(Firewall::BAN_CLAIM.$target);
+            $this->state->release(Firewall::SHADOW_BAN.$target);
+        }
 
         return $n;
     }
 
+    /**
+     * Jumlah ban otomatis subjek ini dalam $withinSeconds terakhir, untuk eskalasi durasi. Ban yang dicabut (lifted_at)
+     * tidak dihitung: pencabutan berarti admin menilai ban itu keliru (biasanya false positive), jadi tidak boleh membuat
+     * ban berikutnya lebih lama. Ban yang berakhir sendiri (expires_at) tetap dihitung.
+     */
     public function offenses(string $subject, int $withinSeconds): int
     {
         return $this->db->table('waffle_bans')
             ->where('ip', $subject)
             ->where('source', 'auto')
+            ->whereNull('lifted_at')
             ->where('created_at', '>=', now()->subSeconds($withinSeconds))
             ->count();
     }

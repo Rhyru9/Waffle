@@ -255,7 +255,7 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 |---|---|
 | `waffle:cache` | Verifikasi dan kompilasi aturan (`--clear` menghapus cache) |
 | `waffle:status` | Mode, ambang, ban aktif, penyimpanan, dan proxy |
-| `waffle:doctor` | Periksa PHP, PCRE, dan setiap aturan, untuk laporan dukungan |
+| `waffle:doctor` | Periksa PHP, PCRE, setiap aturan, dan sumber IP klien (proxy yang tidak menulis `X-Forwarded-For`), untuk laporan dukungan |
 | `waffle:ban` · `waffle:unban` | Ban atau cabut ban IP, jaringan IPv6, atau rentang CIDR |
 | `waffle:prune` | Hapus event lama |
 | `waffle:hash-password` | Buat hash kata sandi dasbor |

@@ -152,6 +152,14 @@ final class WaffleServiceProvider extends ServiceProvider
             ], fn () => $this->loadRoutesFrom(self::ROOT.'/routes/panel.php'));
         }
 
+        // waffle:prune harian lewat scheduler aplikasi (butuh `php artisan schedule:run` dari cron, seperti tugas Laravel
+        // lain). Tanpa ini retention_days tidak berlaku sampai developer menjadwalkannya sendiri, dan waffle_events
+        // tumbuh tanpa batas. Menjadwalkannya dua kali (juga di routes/console.php) aman: prune idempoten.
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule): void {
+            if (config('waffle.storage.auto_prune', true)) {
+                $schedule->command('waffle:prune')->daily();
+            }
+        });
         if ($this->app->runningInConsole()) {
             $this->publishes([self::ROOT.'/config/waffle.php' => config_path('waffle.php')], 'waffle-config');
             $this->publishes([self::ROOT.'/database/migrations' => database_path('migrations')], 'waffle-migrations');

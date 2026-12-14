@@ -3,9 +3,9 @@
 namespace Waffle\Laravel\Console;
 
 use Illuminate\Console\Command;
-use Symfony\Component\HttpFoundation\IpUtils;
 use Waffle\Laravel\Support\BanList;
 use Waffle\Laravel\Support\IpRanges;
+use Waffle\Laravel\Support\Settings;
 
 final class BanCommand extends Command
 {
@@ -13,7 +13,10 @@ final class BanCommand extends Command
 
     protected $description = 'Ban sebuah IP secara manual';
 
-    public function handle(BanList $bans): int
+    /** Batas durasi sama dengan form ban di panel (PanelController::ban): 1 menit sampai 10 tahun. */
+    private const MAX_MINUTES = 5256000;
+
+    public function handle(BanList $bans, Settings $settings): int
     {
         $ip = BanList::canonical((string) $this->argument('ip'));
         if ($ip === null) {
@@ -21,11 +24,20 @@ final class BanCommand extends Command
 
             return self::FAILURE;
         }
-        if (! str_contains($ip, '/') && IpUtils::checkIp($ip, IpRanges::expand((array) config('waffle.except.ips', [])))) {
+        $minutes = $this->option('minutes');
+        $minutes = $minutes === '' ? null : $minutes; // --minutes= kosong = permanen, sama dengan tanpa opsi
+        if ($minutes !== null && (! ctype_digit((string) $minutes) || (int) $minutes < 1 || (int) $minutes > self::MAX_MINUTES)) {
+            // Dulu "abc" atau "0" diam-diam menjadi ban 1 menit, sementara pesannya menulis "selama abc menit".
+            $this->error('--minutes harus bilangan bulat 1-'.self::MAX_MINUTES.' (kosongkan untuk ban permanen): '.$minutes);
+
+            return self::FAILURE;
+        }
+        // except.ips efektif: config ditimpa pengaturan panel, seperti yang dipakai Firewall.
+        $except = IpRanges::expand((array) $settings->get('except.ips', []));
+        if (! str_contains($ip, '/') && IpRanges::contains($ip, $except)) {
             $this->warn("{$ip} ada di except.ips: ban dicatat, tetapi firewall tidak memeriksa IP ini.");
         }
-        $minutes = $this->option('minutes');
-        $seconds = $minutes === null ? null : max(1, (int) $minutes) * 60;
+        $seconds = $minutes === null ? null : (int) $minutes * 60;
         $id = $bans->ban($ip, (string) $this->option('reason'), 'manual', $seconds);
         $this->info("{$ip} di-ban (#{$id}) ".($seconds === null ? 'permanen' : "selama {$minutes} menit").'.');
 

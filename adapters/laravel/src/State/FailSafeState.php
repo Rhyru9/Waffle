@@ -10,7 +10,7 @@ namespace Waffle\Laravel\State;
  * Selama store mati: deteksi dan ban dari database tetap berjalan (BanList membaca tabel saat cache kosong); rate limit,
  * reputasi (ban otomatis) dan statistik berhenti sampai store kembali.
  */
-final class FailSafeState implements StateStore
+final class FailSafeState implements StateStore, ClaimStore
 {
     public const RETRY_SECONDS = 30;
 
@@ -93,6 +93,33 @@ final class FailSafeState implements StateStore
     public function counts(array $keys): array
     {
         return $this->guard(fn () => $this->inner->counts($keys), array_fill_keys($keys, 0));
+    }
+
+    /**
+     * Store mati, atau store dalam tanpa ClaimStore: anggap kunci berhasil diambil, sehingga ban tetap dijatuhkan seperti
+     * sebelum ada claim (yang hilang hanya pencegahan ban ganda pada request paralel). Selama store mati reputasi
+     * bernilai 0, jadi jarang terpanggil.
+     */
+    public function claim(string $key, int $ttl): bool
+    {
+        $inner = $this->inner;
+
+        return $inner instanceof ClaimStore ? $this->guard(fn () => $inner->claim($key, $ttl), true) : true;
+    }
+
+    public function claimed(string $key): bool
+    {
+        $inner = $this->inner;
+
+        return $inner instanceof ClaimStore && $this->guard(fn () => $inner->claimed($key), false);
+    }
+
+    public function release(string $key): void
+    {
+        $inner = $this->inner;
+        if ($inner instanceof ClaimStore) {
+            $this->guard(fn () => $inner->release($key), null);
+        }
     }
 
     public function driver(): string

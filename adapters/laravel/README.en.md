@@ -180,6 +180,9 @@ the direct connection (`REMOTE_ADDR`) comes from `client_ip.trusted_proxies`:
   left).
 - Forwarding headers from an untrusted client are ignored and the event is marked `spoof` in the panel. An attacker
   cannot choose someone else's IP to be banned, and cannot escape a ban with a fake per-request IP.
+- `php artisan waffle:doctor` checks the last 7 days of events: events from a trusted proxy without `X-Forwarded-For`,
+  or whose IP came from `Forwarded`, mean the proxy does not write `X-Forwarded-For` and the client IP can be forged.
+  `trusted_proxies` entries that are not an IP, CIDR or preset are reported too.
 - IPv6 is normalized (`::ffff:1.2.3.4` becomes `1.2.3.4`, port and zone are dropped). Reputation and bans for IPv6
   apply to the whole `/64` network (`client_ip.ipv6_prefix`), since one subscriber holds one /64.
 
@@ -232,7 +235,7 @@ To install only on specific routes: `WAFFLE_GLOBAL=false`, then use the `waffle`
 | `waffle:status` | mode, thresholds, active bans, state driver, trusted proxies, rate limit |
 | `waffle:ban {ip/cidr} --minutes= --reason=` | manual ban (empty = permanent) |
 | `waffle:unban {ip/cidr}` | lift a ban + reset reputation (IPv6: the whole /64) |
-| `waffle:prune --days=` | delete old events; schedule daily |
+| `waffle:prune --days=` | delete old events; scheduled daily automatically via `schedule:run` (disable: `WAFFLE_AUTO_PRUNE=false`) |
 | `waffle:hash-password` | create a hash for `WAFFLE_PASSWORD_HASH` (panel auth) |
 | `waffle:doctor` | print PHP/PCRE/bitness/JIT and test compiling every rule |
 

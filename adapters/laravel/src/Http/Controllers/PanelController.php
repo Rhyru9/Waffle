@@ -288,6 +288,11 @@ final class PanelController extends Controller
             if ($key === 'detect_threshold' && ($value === null || $value === '')) {
                 $value = null; // kosong = ambang paket aturan
             }
+            if ($spec['type'] === 'list' && ($value === null || $value === '')) {
+                // Textarea kosong (ConvertEmptyStringsToNull menjadikannya null) berarti daftar kosong, bukan "kembali ke
+                // config": dulu mengosongkan except.ips atau trusted_proxies diam-diam mengembalikan nilai config/.env.
+                $value = [];
+            }
             $values[$key] = $value;
         }
         // Divalidasi semua lalu disimpan atomik; nilai yang sama dengan config/.env tidak dibekukan sebagai timpaan.

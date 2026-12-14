@@ -863,6 +863,337 @@ $swap('array');
 app(Waffle\Laravel\Support\BanList::class)->lift('198.51.100.77');
 $settings = app(Waffle\Laravel\Support\Settings::class);
 
+// --- reputasi dan ban (regresi): satu ban per ledakan request paralel, ban yang dicabut tidak ikut eskalasi, poin upload
+// pada block_threshold > 4, ban simulasi di shadow, ban_durations kosong. Jam dimajukan dengan Carbon::setTestNow
+// (ban, kunci claim dan cache array mengikuti jam ini; peluruhan reputasi memakai jam asli, cukup kecil di sini).
+$settings->setMany(['mode' => 'enforce', 'block_threshold' => 4, 'rate_limit.enabled' => false, 'reputation.enabled' => true]);
+$bans = app(Waffle\Laravel\Support\BanList::class);
+$state = app(Waffle\Laravel\State\StateStore::class);
+$travel = fn (int $seconds) => Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::now()->addSeconds($seconds));
+$attack = function (string $addr) use ($kernel, $req, $sqli): array {
+    $r = $req('GET', ['id' => $sqli], ['REMOTE_ADDR' => $addr]);
+    $status = $kernel->handle($r)->getStatusCode();
+
+    return [$status, $r->attributes->get('waffle.verdict')];
+};
+$untilBan = function (string $addr) use ($attack): bool {
+    for ($i = 0; $i < 6; $i++) {
+        if ($attack($addr)[1]?->action === 'ban') {
+            return true;
+        }
+    }
+
+    return false;
+};
+$banRows = fn (string $addr): array => DB::table('waffle_bans')->where('ip', $addr)->orderBy('id')->get()->all();
+$length = fn (object $row): ?int => $row->expires_at === null ? null
+    : Illuminate\Support\Carbon::parse($row->expires_at)->getTimestamp() - Illuminate\Support\Carbon::parse($row->created_at)->getTimestamp();
+$describe = fn (array $rows): string => json_encode(array_map(fn ($r) => ['offense' => (int) $r->offense, 'detik' => $length($r)], $rows));
+
+// eskalasi tetap berjalan untuk ban yang berakhir sendiri: 600 s, lalu 3600 s
+$who = '192.0.2.10';
+$first = $untilBan($who);
+$travel(700);
+$second = $untilBan($who);
+$rows = $banRows($who);
+if (! $first || ! $second || count($rows) !== 2 || (int) $rows[0]->offense !== 1 || $length($rows[0]) !== 600
+    || (int) $rows[1]->offense !== 2 || $length($rows[1]) !== 3600) {
+    $fail('ban: eskalasi setelah ban berakhir', $describe($rows));
+}
+
+// ban yang dicabut admin (PanelController::unban) tidak menaikkan tingkat ban berikutnya, dan kuncinya ikut dilepas
+$who = '192.0.2.11';
+$untilBan($who);
+$bans->lift($who);
+$state->reputationReset($who);
+$again = $untilBan($who);
+$rows = $banRows($who);
+if (! $again || count($rows) !== 2 || (int) $rows[1]->offense !== 1 || $length($rows[1]) !== 600) {
+    $fail('ban: ban yang dicabut tidak ikut eskalasi', ($again ? '' : 'tidak di-ban lagi setelah dicabut; ').$describe($rows));
+}
+
+// request paralel lain sedang mem-ban subjek ini (kunci dipegang): request ini diblokir tanpa menulis ban kedua
+$who = '192.0.2.12';
+$state->claim(Waffle\Laravel\Firewall::BAN_CLAIM.$who, Waffle\Laravel\Firewall::BAN_CLAIM_TTL);
+$attack($who);
+[$status, $verdict] = $attack($who);
+if ($status !== 403 || $verdict?->action !== 'block' || $banRows($who) !== []) {
+    $fail('ban: kunci dipegang request lain', "status $status, action ".var_export($verdict?->action, true).', '.count($banRows($who)).' ban');
+}
+$travel(Waffle\Laravel\Firewall::BAN_CLAIM_TTL + 1);
+[, $verdict] = $attack($who); // kunci kedaluwarsa, reputasi masih di atas ambang
+if ($verdict?->action !== 'ban' || count($banRows($who)) !== 1) {
+    $fail('ban: setelah kunci kedaluwarsa', 'action '.var_export($verdict?->action, true).', '.count($banRows($who)).' ban');
+}
+
+// ban gagal disimpan: request diblokir dan kunci dilepas, request berikutnya mem-ban
+$who = '192.0.2.13';
+$attack($who);
+DB::statement('ALTER TABLE waffle_bans RENAME TO waffle_bans_off');
+[$status, $verdict] = $attack($who);
+DB::statement('ALTER TABLE waffle_bans_off RENAME TO waffle_bans');
+[, $next] = $attack($who);
+if ($status !== 403 || $verdict?->action !== 'block' || $next?->action !== 'ban') {
+    $fail('ban: gagal disimpan lalu dicoba lagi', "status $status, action ".var_export($verdict?->action, true).', berikutnya '.var_export($next?->action, true));
+}
+
+// upload shell pada block_threshold 8: diblokir dan menambah 4 poin (bukan flag_points 1), sehingga berulang -> ban
+$settings->setMany(['block_threshold' => 8]);
+$who = '192.0.2.14';
+$shell = fn () => Request::create('/probe', 'POST', [], [], ['f' => $file('shell.php')], ['REMOTE_ADDR' => $who]);
+$kernel->handle($r = $shell());
+$points = $state->reputation($who, 600);
+for ($i = 0; $i < 3; $i++) {
+    $kernel->handle($r = $shell());
+}
+if (abs($points - 4.0) > 0.01 || $r->attributes->get('waffle.verdict')?->action !== 'ban') {
+    $fail('ban: poin upload pada block_threshold 8', sprintf('poin %.2f (harap 4), upload ke-4: %s', $points, var_export($r->attributes->get('waffle.verdict')?->action, true)));
+}
+$settings->setMany(['block_threshold' => 4]);
+
+// shadow meniru enforce: satu would=ban, lalu would=block tanpa poin selama ban simulasi; tidak ada ban sungguhan
+$settings->setMany(['mode' => 'shadow']);
+$who = '192.0.2.15';
+$would = [];
+for ($i = 0; $i < 6; $i++) {
+    $would[] = $attack($who)[1]?->would;
+}
+$want = ['block', 'ban', 'block', 'block', 'block', 'block'];
+if ($would !== $want || $banRows($who) !== [] || $state->reputation($who, 600) > 0.01) {
+    $fail('shadow: ban simulasi', 'would '.json_encode($would).', '.count($banRows($who)).' ban, reputasi '.$state->reputation($who, 600));
+}
+$travel(601); // ban simulasi 600 s berakhir: reputasi dihitung lagi dari nol
+$would = [$attack($who)[1]?->would, $attack($who)[1]?->would];
+if ($would !== ['block', 'ban']) {
+    $fail('shadow: setelah ban simulasi berakhir', 'would '.json_encode($would));
+}
+$bans->lift($who); // pencabutan juga mengakhiri ban simulasi
+$after = [$attack($who)[1], $attack($who)[1]];
+if (str_starts_with((string) $after[0]?->reason, 'ip akan di-ban') || $after[1]?->would !== 'ban') {
+    $fail('shadow: dicabut', 'alasan '.var_export($after[0]?->reason, true).', would berikutnya '.var_export($after[1]?->would, true));
+}
+$settings->setMany(['mode' => 'enforce']);
+
+// ban_durations kosong: tingkat bawaan (600 s), bukan ban permanen
+config(['waffle.reputation.ban_durations' => []]);
+$settings->flush();
+$who = '192.0.2.16';
+$untilBan($who);
+$rows = $banRows($who);
+if (count($rows) !== 1 || $length($rows[0]) !== 600) {
+    $fail('ban: ban_durations kosong', $describe($rows));
+}
+config(['waffle.reputation.ban_durations' => [600, 3600, 86400, 604800]]);
+$settings->flush();
+
+// StateStore buatan sendiri tanpa ClaimStore tetap berjalan dengan perilaku lama
+$plain = new class implements Waffle\Laravel\State\StateStore {
+    public function reputationAdd(string $s, float $p, int $h): float { return 20.0; }
+    public function reputation(string $s, int $h): float { return 20.0; }
+    public function reputationReset(string $s): void {}
+    public function banGet(string $s): array|false|null { return null; }
+    public function banPut(string $s, array|false $e, int $t): void {}
+    public function banForget(string $s): void {}
+    public function rangesGet(): ?array { return null; }
+    public function rangesPut(array $r, int $t): void {}
+    public function rangesForget(): void {}
+    public function hit(string $s, int $w): int { return 0; }
+    public function count(string $k, int $t, int $by = 1): void {}
+    public function counts(array $k): array { return []; }
+    public function driver(): string { return 'plain'; }
+};
+$wrapped = new Waffle\Laravel\State\FailSafeState($plain);
+$plainBans = new Waffle\Laravel\Support\BanList($wrapped, DB::connection());
+$plainFw = new Waffle\Laravel\Firewall(app(Waffle\Laravel\Engine::class), $settings, $plainBans, $wrapped, new Waffle\Laravel\Support\Stats($wrapped), DB::connection());
+$enforced = $plainFw->evaluate($req('GET', ['id' => $sqli], ['REMOTE_ADDR' => '192.0.2.17']));
+$plainBans->lift('192.0.2.17');
+$settings->setMany(['mode' => 'shadow']);
+$shadowed = [$plainFw->evaluate($req('GET', ['id' => $sqli], ['REMOTE_ADDR' => '192.0.2.18']))->would,
+    $plainFw->evaluate($req('GET', ['id' => $sqli], ['REMOTE_ADDR' => '192.0.2.18']))->would];
+if ($enforced->action !== 'ban' || $shadowed !== ['ban', 'ban']) {
+    $fail('state tanpa ClaimStore', 'enforce '.$enforced->action.', shadow '.json_encode($shadowed));
+}
+Illuminate\Support\Carbon::setTestNow();
+
+// --- panel: hanya route panel yang dikecualikan. Dulu setiap /waf/... dilewati, jadi di aplikasi dengan route fallback
+// atau catch-all, /waf/apa-saja?q=<payload> sampai ke kode aplikasi tanpa diperiksa (dan tanpa cek ban).
+$settings->setMany(['mode' => 'enforce']);
+Illuminate\Support\Facades\Route::fallback(fn () => 'fallback aplikasi');
+app('router')->getRoutes()->refreshNameLookups();
+$panelCase = function (string $name, string $method, string $uri, string $want) use ($kernel, $sqli, $fail): void {
+    $r = Request::create($uri, $method, ['q' => $sqli], [], [], ['REMOTE_ADDR' => '192.0.2.'.random_int(100, 250)]);
+    $response = $kernel->handle($r);
+    $got = $r->attributes->get('waffle.verdict')?->action;
+    if ($got !== $want || ($want === 'block' && $response->getStatusCode() !== 403)) {
+        $fail("panel: $name", 'action '.var_export($got, true).', HTTP '.$response->getStatusCode().", harap $want");
+    }
+};
+$panelCase('awalan /waf ke route fallback aplikasi diperiksa', 'GET', '/waf/apa-saja', 'block');
+$panelCase('/waf/events/<bukan angka> (fallback) diperiksa', 'GET', '/waf/events/1x', 'block');
+$panelCase('method yang bukan milik route panel diperiksa', 'DELETE', '/waf/events', 'block');
+$panelCase('halaman panel tetap dikecualikan', 'GET', '/waf/events', 'allow');
+$panelCase('beranda panel tetap dikecualikan', 'GET', '/waf', 'allow');
+$panelCase('form panel tetap dikecualikan', 'POST', '/waf/settings', 'allow');
+
+// --- waffle:doctor: bukti proxy tepercaya yang tidak menulis X-Forwarded-For (IP bisa dipalsukan klien)
+$doctor = function () use ($app): string {
+    Illuminate\Support\Facades\Artisan::call('waffle:doctor');
+
+    return Illuminate\Support\Facades\Artisan::output();
+};
+$event = fn (string $remote, string $source) => DB::table('waffle_events')->insert([
+    'created_at' => now(), 'ip' => '203.0.113.200', 'remote_ip' => $remote, 'ip_source' => $source, 'method' => 'GET',
+    'path' => '/probe', 'action' => 'block', 'mode' => 'enforce', 'class' => 'sqli', 'score' => 9, 'findings' => '[]',
+]);
+DB::table('waffle_events')->whereIn('ip_source', ['remote_addr', 'forwarded'])->delete();
+$event('127.0.0.1', 'x-forwarded-for');
+$event('198.51.100.9', 'remote_addr'); // pengunjung langsung, bukan dari proxy tepercaya: wajar
+$clean = $doctor();
+$event('127.0.0.1', 'remote_addr');
+$event('127.0.0.1', 'forwarded');
+$dirty = $doctor();
+if (! str_contains($clean, 'tidak ada tanda proxy') || str_contains($clean, 'tanpa X-Forwarded-For (')
+    || ! str_contains($dirty, '1 event (7 hari) datang dari proxy tepercaya tanpa X-Forwarded-For (127.0.0.1)')
+    || ! str_contains($dirty, '1 event (7 hari) memakai IP dari header Forwarded')) {
+    $fail('doctor: proxy tanpa X-Forwarded-For', "bersih:\n$clean\nbermasalah:\n$dirty");
+}
+config(['waffle.client_ip.trusted_proxies' => ['127.0.0.1', 'proxi-lokal', 'cloudflare']]);
+$settings->flush();
+if (! str_contains($doctor(), 'bukan IP, CIDR, atau preset (diabaikan): proxi-lokal')) {
+    $fail('doctor: entri trusted_proxies tidak sah', 'tidak dilaporkan');
+}
+config(['waffle.client_ip.trusted_proxies' => []]);
+$settings->flush();
+if (! str_contains($doctor(), 'ip klien: REMOTE_ADDR')) {
+    $fail('doctor: tanpa proxy tepercaya', 'tidak dilaporkan');
+}
+config(['waffle.client_ip.trusted_proxies' => ['127.0.0.1', '::1']]);
+$settings->flush();
+DB::table('waffle_events')->whereIn('ip_source', ['remote_addr', 'forwarded'])->delete();
+
+// --- panel: textarea daftar yang dikosongkan menyimpan daftar kosong (dulu kembali ke nilai config/.env)
+config(['waffle.panel.auth.enabled' => true, 'waffle.panel.auth.username' => 'admin', 'waffle.panel.auth.password' => 'rahasia-tes',
+    'waffle.panel.auth.require_https' => false, 'waffle.except.ips' => ['10.9.0.0/16']]);
+$settings->flush();
+$saveSettings = function (array $fields) use ($kernel): int {
+    $form = ['mode' => 'enforce', 'block_threshold' => '4', 'reputation__enabled' => '1', 'reputation__ban_threshold' => '15',
+        'reputation__half_life' => '600', 'limits__oversize_action' => 'block', 'on_error' => 'block', 'rate_limit__max' => '300',
+        'rate_limit__per' => '60', 'except__paths' => '', 'except__ips' => '', 'client_ip__trusted_proxies' => '127.0.0.1, ::1'];
+    $r = Request::create('/waf/settings', 'POST', $fields + $form, [], [], ['REMOTE_ADDR' => '127.0.0.1', 'PHP_AUTH_USER' => 'admin',
+        'PHP_AUTH_PW' => 'rahasia-tes', 'HTTP_REFERER' => 'http://localhost/waf/settings']);
+
+    return $kernel->handle($r)->getStatusCode();
+};
+$saveSettings(['except__ips' => '10.9.0.0/16, 192.0.2.0/24']);
+$settings->flush();
+$filled = $settings->get('except.ips');
+$saveSettings(['except__ips' => '', 'client_ip__trusted_proxies' => '']);
+$settings->flush();
+if ($filled !== ['10.9.0.0/16', '192.0.2.0/24'] || $settings->get('except.ips') !== [] || $settings->get('client_ip.trusted_proxies') !== []) {
+    $fail('panel: daftar dikosongkan', 'terisi '.json_encode($filled).', except.ips '.json_encode($settings->get('except.ips'))
+        .', trusted_proxies '.json_encode($settings->get('client_ip.trusted_proxies')));
+}
+$check('panel: IP dari except.ips config diperiksa lagi setelah daftar dikosongkan', $req('GET', ['q' => $sqli], ['REMOTE_ADDR' => '10.9.1.1']), $blocked);
+$settings->setMany(array_fill_keys(array_keys(Settings::EDITABLE), null));
+config(['waffle.panel.auth.enabled' => false, 'waffle.except.ips' => []]);
+$settings->setMany(['mode' => 'enforce', 'rate_limit.enabled' => false]);
+
+// --- oversize/batas yang tidak memblokir tidak menambah reputasi (dulu oversize_action=flag tetap berujung ban)
+$article = str_repeat('Lorem ipsum dolor sit amet, consectetur adipiscing elit. ', 3000); // ±170 KB
+$settings->setMany(['limits.oversize_action' => 'flag']);
+$who = '192.0.2.30';
+$saved = [];
+for ($i = 0; $i < 18; $i++) {
+    $r = Request::create('/probe', 'POST', ['body' => $article], [], [], ['REMOTE_ADDR' => $who]);
+    $saved[] = $kernel->handle($r)->getStatusCode().'/'.$r->attributes->get('waffle.verdict')?->action;
+}
+if (array_unique($saved) !== ['200/flag'] || $state->reputation($who, 600) > 0.01) {
+    $fail('oversize flag: tidak berujung ban', implode(' ', $saved).', reputasi '.$state->reputation($who, 600));
+}
+$settings->setMany(['limits.oversize_action' => 'block']);
+$who = '192.0.2.31';
+$check('oversize block: tetap 403', Request::create('/probe', 'POST', ['body' => $article], [], [], ['REMOTE_ADDR' => $who]), $blocked);
+if (abs($state->reputation($who, 600) - 1.0) > 0.01) {
+    $fail('oversize block: tetap 1 poin', 'reputasi '.$state->reputation($who, 600));
+}
+$wide = [];
+for ($i = 0; $i < 1100; $i++) {
+    $wide["f$i"] = 'x';
+}
+$who = '192.0.2.32';
+$check('max_params terlampaui (form wajar): ditandai, lewat', $req('POST', $wide, ['REMOTE_ADDR' => $who]), ['status' => 200, 'action' => 'flag']);
+if ($state->reputation($who, 600) > 0.01) {
+    $fail('max_params: tanpa poin reputasi', 'reputasi '.$state->reputation($who, 600));
+}
+
+// --- shadow: selama ban simulasi tidak menulis event (dulu satu baris per request, 300 request = 9,6 MB)
+$settings->setMany(['mode' => 'shadow']);
+$who = '192.0.2.33';
+for ($i = 0; $i < 8; $i++) {
+    $attack($who);
+}
+$rows = DB::table('waffle_events')->where('ip', $who)->pluck('would')->all();
+if ($rows !== ['block', 'ban']) {
+    $fail('shadow: tanpa event selama ban simulasi', 'event '.json_encode($rows));
+}
+$settings->setMany(['mode' => 'enforce']);
+
+// --- header email di field bersarang dinilai dengan nama daunnya (dulu skor 3, ditandai saja), tetapi field body
+// bersarang bernama "path" tidak dinilai sebagai path URL (aturan recon.*)
+$mail = "victim@example.com\r\nBcc: spam@evil.example";
+$check('email bersarang: user[email]', $req('POST', ['user' => ['email' => $mail]], $ip()), $blocked);
+$asJson = fn (array $body) => $req('POST', [], $ip() + ['CONTENT_TYPE' => 'application/json'], json_encode($body));
+$check('email bersarang: JSON data.0.reply_to', $asJson(['data' => [['reply_to' => $mail]]]), $blocked);
+$check('path bersarang di body bukan path URL', $asJson(['file' => ['path' => '/.env'], 'image' => ['path' => 'backup.zip']]),
+    ['status' => 200, 'action' => 'allow']);
+
+// --- waffle:ban: --minutes divalidasi, except.ips dari pengaturan panel
+$artisan = function (array $args): array {
+    $code = Illuminate\Support\Facades\Artisan::call('waffle:ban', $args);
+
+    return [$code, Illuminate\Support\Facades\Artisan::output()];
+};
+foreach (['abc', '0', '-5', '1.5', '5256001'] as $bad) {
+    [$code] = $artisan(['ip' => '192.0.2.40', '--minutes' => $bad]);
+    if ($code !== 1) {
+        $fail("waffle:ban --minutes=$bad", "exit $code, harap 1");
+    }
+}
+if ($banRows('192.0.2.40') !== []) {
+    $fail('waffle:ban: durasi tidak sah tidak menulis ban', count($banRows('192.0.2.40')).' ban');
+}
+$artisan(['ip' => '192.0.2.41', '--minutes' => '30']);
+$artisan(['ip' => '192.0.2.42', '--minutes' => '']);
+$thirty = $banRows('192.0.2.41');
+$forever = $banRows('192.0.2.42');
+if (count($thirty) !== 1 || $length($thirty[0]) !== 1800 || count($forever) !== 1 || $forever[0]->expires_at !== null) {
+    $fail('waffle:ban: durasi', '30 menit '.$describe($thirty).', kosong '.$describe($forever));
+}
+$settings->setMany(['except.ips' => ['192.0.2.43']]);
+[, $out] = $artisan(['ip' => '192.0.2.43']);
+if (! str_contains($out, 'ada di except.ips')) {
+    $fail('waffle:ban: except.ips dari panel', trim($out));
+}
+$settings->setMany(['except.ips' => null]);
+foreach (['192.0.2.41', '192.0.2.42', '192.0.2.43'] as $lifted) {
+    $bans->lift($lifted);
+}
+
+// --- waffle:prune dijadwalkan harian otomatis (WAFFLE_AUTO_PRUNE=false mematikannya)
+$scheduled = function () use ($app): array {
+    $app->forgetInstance(Illuminate\Console\Scheduling\Schedule::class);
+    $schedule = $app->make(Illuminate\Console\Scheduling\Schedule::class);
+
+    return array_values(array_map(fn ($e) => $e->expression, array_filter($schedule->events(), fn ($e) => str_contains((string) $e->command, 'waffle:prune'))));
+};
+$on = $scheduled();
+config(['waffle.storage.auto_prune' => false]);
+$off = $scheduled();
+config(['waffle.storage.auto_prune' => true]);
+if ($on !== ['0 0 * * *'] || $off !== []) {
+    $fail('waffle:prune terjadwal', 'aktif '.json_encode($on).', dimatikan '.json_encode($off));
+}
+
 $settings->setMany(['mode' => 'shadow']);
 
 if ($failed > 0) {

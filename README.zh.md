@@ -255,7 +255,7 @@ const hit = inspect('q', "' OR 1=1 -- ", pack);
 |---|---|
 | `waffle:cache` | 校验并编译规则（`--clear` 删除缓存） |
 | `waffle:status` | 模式、阈值、生效中的封禁、存储和代理 |
-| `waffle:doctor` | 检查 PHP、PCRE 和每条规则，用于支持报告 |
+| `waffle:doctor` | 检查 PHP、PCRE、每条规则以及客户端 IP 来源（未写入 `X-Forwarded-For` 的代理），用于支持报告 |
 | `waffle:ban` · `waffle:unban` | 封禁或解封 IP、IPv6 网段或 CIDR 范围 |
 | `waffle:prune` | 删除旧事件 |
 | `waffle:hash-password` | 生成仪表盘密码哈希 |
